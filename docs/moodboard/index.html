@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>COLD CASE — mood board</title>
+<title>COLD CASE — lo-fi noir for the FM-1</title>
 <link rel="icon" type="image/png" href="img/favicon.png">
 <meta name="description" content="COLD CASE: lo-fi noir firmware for the M-VAVE FM-1. A rain-soaked 1-bit pixel city where a noir jazz band plays the case.">
 <meta property="og:title" content="COLD CASE">
@@ -12,218 +12,218 @@
 <meta property="og:url" content="https://saulofilho.github.io/cold-case-fm1/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#0b0b0c; --paper:#ece6d6; --blood:#d3121c; --grey:#8d887d; --rule:#2a2a2a;
+  --card:#111112; --line:#3b3832;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--ink);color:var(--paper)}
 body{font:16px/1.55 "Courier Prime",ui-monospace,Menlo,monospace;overflow-x:hidden}
-a{color:var(--paper)}
-.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
-header{padding:40px 0 8px;position:relative}
-.splash{display:block;width:100%;max-width:480px;height:auto;image-rendering:pixelated;margin:0 0 18px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-h1{font:400 clamp(72px,16vw,190px)/.82 Anton,Impact,sans-serif;margin:0;letter-spacing:.01em;color:var(--paper);
-   transform:skewX(-6deg);transform-origin:left}
-h1 b{color:var(--blood);font-weight:400}
-.kicker{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--grey)}
-.lede{font-size:19px;max-width:720px;margin:18px 0 0}
-h2{font:400 44px/1 Anton,Impact,sans-serif;margin:64px 0 14px;letter-spacing:.02em}
-h2 small{font:400 14px "Courier Prime",monospace;color:var(--grey);letter-spacing:.2em;margin-left:10px;vertical-align:middle}
-h3{font:700 15px "Courier Prime",monospace;letter-spacing:.18em;text-transform:uppercase;margin:0 0 6px}
-p{margin:0 0 12px}
+a{color:var(--paper);text-decoration-color:var(--blood);text-underline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+canvas.px{display:inline-block;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .red{color:var(--blood)}
-/* ---------- the machine ---------- */
-.stage{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:28px;margin-top:28px;align-items:start}
-@media (max-width:860px){.stage{grid-template-columns:1fr}}
-.bezel{background:#151515;border:1px solid #303030;border-radius:14px;padding:18px;box-shadow:0 30px 60px -30px #000, inset 0 1px 0 #2c2c2c}
-.bezel .top{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.25em;color:var(--grey);margin-bottom:10px}
-.bezel .top i{font-style:normal;color:var(--blood)}
-canvas#scr{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;image-rendering:crisp-edges;background:var(--ink);
-  border-radius:4px;outline:1px solid #000}
-.ctl{display:flex;flex-direction:column;gap:18px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button{font:700 14px "Courier Prime",monospace;letter-spacing:.08em;background:transparent;color:var(--paper);
-  border:1.5px solid var(--paper);padding:9px 12px;cursor:pointer;border-radius:2px;text-transform:uppercase}
-button:hover{background:#1d1d1d}
-button.on{background:var(--paper);color:var(--ink)}
-button.big{font:400 28px Anton,Impact,sans-serif;letter-spacing:.06em;padding:10px 22px;border-width:2px}
-button.big.on{background:var(--blood);border-color:var(--blood);color:var(--paper)}
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none}
+.brand small{font-size:12px;letter-spacing:.25em;color:var(--grey)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{font:700 12px "Courier Prime",monospace;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;
+  border:2px solid var(--paper);padding:3px 9px;border-radius:2px}
+nav a:hover,nav a.on{background:var(--paper);color:var(--ink)}
+.dots{border:0;border-top:4px dotted #4a463e;margin:0}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:36px;padding:30px 0 34px;align-items:start}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.bezel{background:#151515;border:2px solid var(--line);border-radius:6px;padding:12px}
+.bezel .bar{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.22em;color:var(--grey);margin-bottom:8px}
+.bezel .bar i{font-style:normal;color:var(--blood)}
+canvas#scr{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;image-rendering:crisp-edges;background:var(--ink)}
+.title{margin:2px 0 14px;line-height:0}
+.title canvas{display:block;max-width:100%;height:auto}
+.tag{font-size:18px;margin:16px 0 12px}
+.lede{color:#cfc9ba;margin:0 0 20px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;font:700 18px "Courier Prime",monospace;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--paper);background:transparent;border:2px solid var(--paper);padding:9px 16px;
+  border-radius:2px;cursor:pointer;text-decoration:none}
+.btn:hover{background:#1d1d1d}
+.btn.main{background:var(--blood);border-color:var(--blood)}
+.btn.main:hover{background:#a90e16}
+.btn.off{border-color:var(--line);color:var(--grey);cursor:default}
+/* the desk: controls under the screen */
+.desk{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.desk button{font:700 12px "Courier Prime",monospace;letter-spacing:.08em;text-transform:uppercase;background:transparent;
+  color:var(--paper);border:1.5px solid #6b665c;padding:5px 8px;cursor:pointer;border-radius:2px}
+.desk button:hover{border-color:var(--paper)}
+.desk button.on{background:var(--paper);border-color:var(--paper);color:var(--ink)}
 .ink button.on{background:var(--blood);border-color:var(--blood);color:var(--paper)}
-label.k{font-size:12px;letter-spacing:.25em;color:var(--grey);text-transform:uppercase;display:block;margin-bottom:6px}
-input[type=range]{width:100%;accent-color:var(--paper)}
-.readout{font-size:13px;color:var(--grey);letter-spacing:.12em;min-height:1.5em}
-.keys{font-size:13px;color:var(--grey)}
-kbd{border:1px solid #555;border-bottom-width:2px;padding:0 5px;border-radius:3px;font:12px "Courier Prime",monospace;color:var(--paper)}
-/* ---------- sections ---------- */
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.card{border-top:2px solid var(--paper);padding-top:12px}
-.card.r{border-top-color:var(--blood)}
-.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
-.sw div{height:120px;border:1px solid #333;display:flex;align-items:flex-end;padding:10px;font-size:13px;letter-spacing:.1em}
+label.k{font-size:11px;letter-spacing:.22em;color:var(--grey);text-transform:uppercase;display:block;margin-bottom:5px}
+input[type=range]{width:100%;accent-color:var(--blood)}
+.readout{font-size:12px;color:var(--grey);letter-spacing:.1em;min-height:1.4em}
+.keys{font-size:12px;color:var(--grey)}
+kbd{border:1px solid #555;border-bottom-width:2px;padding:0 4px;border-radius:3px;font:11px "Courier Prime",monospace;color:var(--paper)}
+/* sections */
+section{padding:34px 0 8px}
+h2.h{margin:0 0 18px;line-height:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{border:2px solid var(--line);background:var(--card);padding:14px 16px}
+.card.r{border-color:var(--blood)}
+.card h3{font:700 15px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}
+.card h3 span{color:var(--blood);margin-right:8px}
+.card p{margin:0;font-size:15px;color:#d4cebf}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:700px){.shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+.shots figure{margin:0}
+.shots canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;image-rendering:crisp-edges;
+  border:2px solid var(--line);background:var(--ink);cursor:pointer}
+.shots canvas:hover{border-color:var(--paper)}
+.shots figcaption{font-size:13px;color:var(--grey);padding-top:7px;line-height:1.4}
+.shots figcaption b{color:var(--paper);letter-spacing:.08em}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.sw div{height:90px;border:2px solid var(--line);display:flex;align-items:flex-end;padding:8px;font-size:12px;letter-spacing:.1em}
 .dither{background-image:repeating-conic-gradient(var(--paper) 0 25%,var(--ink) 0 50%);background-size:4px 4px;image-rendering:pixelated}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule)}
-th{font-size:12px;letter-spacing:.2em;color:var(--grey);text-transform:uppercase;font-weight:400}
-td b{letter-spacing:.05em}
-.scroll{overflow-x:auto}
-.refs{columns:4 220px;column-gap:12px}
-.refs figure{margin:0 0 12px;break-inside:avoid;background:#111;border:1px solid #222}
+.warn{border:2px solid var(--blood);padding:16px 18px 6px;background:var(--card)}
+.warn li{margin-bottom:10px}
+.warn li::marker,.lessons li::marker{color:var(--blood)}
+.lessons li{margin-bottom:8px}
+.refs{columns:4 200px;column-gap:12px;margin-top:16px}
+.refs figure{margin:0 0 12px;break-inside:avoid;border:2px solid var(--line)}
 .refs img{display:block;width:100%;height:auto}
-.refs figcaption{font-size:12px;padding:8px 10px;color:var(--grey);line-height:1.4}
-.refs figcaption b{color:var(--paper)}
-.rules li{margin-bottom:8px}
-.rules li::marker{color:var(--blood)}
-.chap{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;counter-reset:c}
-.chap div{border:1px solid #333;padding:12px;font-size:14px}
-.chap div::before{counter-increment:c;content:"CENA " counter(c);display:block;font-size:11px;letter-spacing:.25em;color:var(--blood)}
-.chap b{display:block;font:400 22px Anton,Impact,sans-serif;letter-spacing:.04em;margin:4px 0}
-footer{margin:80px 0 40px;color:var(--grey);font-size:13px;border-top:1px solid var(--rule);padding-top:16px}
-.rain-bg{position:fixed;inset:0;pointer-events:none;opacity:.07;z-index:-1;
-  background-image:repeating-linear-gradient(105deg,transparent 0 14px,var(--paper) 14px 15px,transparent 15px 40px)}
+.refs figcaption{font-size:12px;padding:6px 8px;color:var(--grey)}
+footer{margin:46px 0 30px;color:var(--grey);font-size:13px;padding-top:16px}
+footer p{margin:12px 0 0;max-width:720px}
 </style>
 </head>
 <body>
-<div class="rain-bg"></div>
 <div class="wrap">
 
-<header>
-  <img class="splash" src="img/splash.png" width="480" height="376" alt="COLD CASE boot screen: the name in pixel letters, rain behind it, one red full stop">
-  <div class="kicker">firmware for the M-VAVE FM-1 · mood board · lo-fi noir</div>
-  <h1 class="sr">COLD CASE.</h1>
-  <p class="lede">A black-and-white city, at night, in the rain. Every song is <b>a case</b> and every part of the
-  song is <b>a scene</b>: the office, the alley, the stakeout car, the club, the interrogation room, the cemetery.
-  You play a lo-fi noir band (brushes, upright bass, electric piano, muted trumpet) and the scene moves with it.
-  Only one thing on screen has colour: the <span class="red">red ink</span> marks the track you pick.</p>
-</header>
+<div class="top">
+  <a class="brand" href="#top" aria-label="COLD CASE home"><span data-px="COLD CASE" data-s="3" data-c="1"></span><small>FOR THE FM-1</small></a>
+  <nav aria-label="Site">
+    <a href="#top" class="on">Home</a>
+    <a href="#try">Try</a>
+    <a href="#evidence">Scenes</a>
+    <a href="https://github.com/saulofilho/cold-case-fm1">Source</a>
+  </nav>
+</div>
+<hr class="dots">
 
-<section class="stage" aria-label="Playable prototype">
-  <div class="bezel">
-    <div class="top"><span>COLD CASE · FM-1_955</span><span><i>●</i> 120×120 · 2×</span></div>
-    <canvas id="scr" width="120" height="120" aria-label="Firmware screen: animated pixel-art scene"></canvas>
+<main id="top">
+<section class="hero" id="try" aria-label="Playable prototype">
+  <div>
+    <div class="bezel">
+      <div class="bar"><span>COLD CASE · FM-1_955</span><span><i>●</i> 120×120 · 2×</span></div>
+      <canvas id="scr" width="120" height="120" aria-label="Firmware screen: animated pixel-art scene"></canvas>
+    </div>
+    <div class="desk">
+      <div>
+        <label class="k">Scene</label>
+        <div class="row" id="scenes"></div>
+        <div class="row" style="margin-top:6px"><button id="auto" class="on" title="Moves to the next scene every 8 bars">case mode: follow the story</button></div>
+      </div>
+      <div>
+        <label class="k" for="rain">Rain — rain on screen, crackle, worn tape, filter</label>
+        <input id="rain" type="range" min="0" max="100" value="60">
+      </div>
+      <div class="ink">
+        <label class="k">Red ink — which track gets the colour</label>
+        <div class="row" id="ink"></div>
+      </div>
+      <div class="readout" id="readout">stopped · 76 BPM · C minor</div>
+      <div class="keys"><kbd>space</kbd> play/stop · <kbd>1</kbd>–<kbd>6</kbd> scene ·
+        <kbd>A</kbd>–<kbd>K</kbd> piano · <kbd>Z</kbd>–<kbd>,</kbd> trumpet</div>
+    </div>
   </div>
-  <div class="ctl">
-    <div class="row">
-      <button class="big" id="play">▶ open the case</button>
+  <div>
+    <h1 class="title"><span class="sr">COLD CASE.</span>
+      <span data-px="COLD" data-s="16" data-c="1"></span>
+      <span data-px="CASE." data-s="16" data-c="1" data-last="2"></span>
+    </h1>
+    <p class="tag">Lo-fi noir for the M-VAVE FM-1.</p>
+    <p class="lede">A black-and-white city, at night, in the rain. You play a lo-fi noir band (brushes, upright bass,
+      electric piano, muted trumpet) and the screen is a set that moves with every note. Every song is <b>a case</b>,
+      every part of the song <b>a scene</b>, and only one thing on screen has colour: the
+      <span class="red">red ink</span> marks the track you pick.</p>
+    <div class="btns">
+      <button class="btn main" id="play">▶ Open the case</button>
+      <a class="btn" href="https://github.com/saulofilho/cold-case-fm1">⌂ Source</a>
+      <span class="btn off" title="Installs from 1.0">⇩ Install: soon</span>
     </div>
-    <div>
-      <label class="k">Scene</label>
-      <div class="row" id="scenes"></div>
-      <div class="row" style="margin-top:8px"><button id="auto" class="on" title="Moves to the next scene every 8 bars">case mode: follow the story</button></div>
-    </div>
-    <div>
-      <label class="k" for="rain">Rain — rain on screen, crackle, worn tape, filter</label>
-      <input id="rain" type="range" min="0" max="100" value="60">
-    </div>
-    <div class="ink">
-      <label class="k">Red ink — which track gets the colour</label>
-      <div class="row" id="ink"></div>
-    </div>
-    <div class="readout" id="readout">stopped · 76 BPM · C minor</div>
-    <div class="keys">Keys: <kbd>space</kbd> play/stop · <kbd>1</kbd>–<kbd>6</kbd> scene ·
-      <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> piano in C minor ·
-      <kbd>Z</kbd>–<kbd>,</kbd> trumpet</div>
+  </div>
+</section>
+<hr class="dots">
+
+<section aria-labelledby="h-case">
+  <h2 class="h" id="h-case"><span class="sr">The case</span><span data-px="THE CASE" data-s="5" data-c="1"></span></h2>
+  <div class="grid3">
+    <div class="card r"><h3><span>■</span>Red ink</h3><p>The screen is black and paper. One object per scene has colour (the ember, the umbrella, the siren in the mirror, the bar sign, the case file, the rose) and it lights up when the track you pick plays.</p></div>
+    <div class="card"><h3><span>■</span>Rain</h3><p>One control for sound and picture: more rain on screen is more crackle, more worn tape, a darker filter and, at the top, lightning with thunder.</p></div>
+    <div class="card"><h3><span>■</span>Six scenes</h3><p>Office, alley, car, club, interrogation, cemetery. Each has its own set, its own arrangement and a comic-book caption. Case mode moves on every 8 bars.</p></div>
+    <div class="card"><h3><span>■</span>The band</h3><p>Brushes, a plucked upright bass, a two-operator electric piano and a muted trumpet, all on one chord plan in C minor, 76 BPM, swung.</p></div>
+    <div class="card"><h3><span>■</span>Never robotic</h3><p>Every note varies in timing, force and tone: the snare drags, the piano rolls its chords, the trumpet scoops up into the note.</p></div>
+    <div class="card"><h3><span>■</span>Stakeout</h3><p>Stop playing and the city carries on by itself, the band in loops that drift apart.</p></div>
   </div>
 </section>
 
-<h2>The case <small>the song as a story</small></h2>
-<p>COLD CASE's song mode is a <b>case</b> in six scenes. Each scene has its own animated set, its own arrangement
-(who plays, who rests) and a comic-book caption. In the prototype, case mode moves to the next scene every 8 bars.</p>
-<div class="chap">
-  <div><b>OFFICE</b>Blinds, street light in stripes, smoke. Piano and bass, no drums.</div>
-  <div><b>ALLEY</b>One street lamp, wet brick, someone with an umbrella. Drums come in. A siren far away.</div>
-  <div><b>CAR</b>Stakeout. The wipers sweep the glass in time. Police in the rear-view mirror.</div>
-  <div><b>CLUB</b>Spotlight and smoke. The whole band; the trumpet solos.</div>
-  <div><b>INTERROGATION</b>Seen from above. The lamp swings with the swing; the light decides what you see.</div>
-  <div><b>CEMETERY</b>Epilogue. Fog, the chapel bell, a rose on a grave. Piano and trumpet.</div>
-</div>
+<section id="evidence" aria-labelledby="h-ev">
+  <h2 class="h" id="h-ev"><span class="sr">The evidence</span><span data-px="THE EVIDENCE" data-s="5" data-c="1"></span></h2>
+  <div class="shots" id="shots"></div>
+</section>
 
-<h2>Drawing rules <small>the screen</small></h2>
-<div class="cols">
-  <div class="card"><h3>1 bit + 1</h3><p>Only black and paper. Grey does not exist: half-tones are <b>dithered</b>
-    (4×4 Bayer) for light, fog and smoke. The third colour, red, shows up on <b>one</b> object per scene.</p></div>
-  <div class="card r"><h3>Red ink</h3><p>The red follows the chosen track: the cigarette ember, the umbrella, the
-    siren in the mirror, the bar sign, the case file, the rose. It lights up when that track plays.</p></div>
-  <div class="card"><h3>Rim light</h3><p>Nobody is drawn from the inside. A body is a black silhouette with <b>one
-    line of light</b> on the side the light comes from (street lamp, window, spotlight).</p></div>
-  <div class="card"><h3>Rain at 72°</h3><p>Rain always falls on the same diagonal and is the layer that ties
-    everything together. It shows stronger inside the light cones. The RAIN control drives the screen and the wear on the sound.</p></div>
-  <div class="card"><h3>Everything moves by sound</h3><p>Nothing drifts on its own. The kick ripples the puddle, the
-    snare makes the lamp flicker, a chord opens the blinds, the wipers sweep every two beats, the lamp swings with the swing.</p></div>
-  <div class="card"><h3>Comic captions</h3><p>The interface talks like noir comic narration: a paper box,
-    typewriter letters. "3 AM. NOBODY CAME OUT." System messages use the same box.</p></div>
-</div>
+<section aria-labelledby="h-rules">
+  <h2 class="h" id="h-rules"><span class="sr">Drawing rules</span><span data-px="DRAWING RULES" data-s="5" data-c="1"></span></h2>
+  <div class="grid3">
+    <div class="card"><h3><span>1</span>1 bit + 1</h3><p>Only black and paper. Grey does not exist: half-tones are dithered (4×4 Bayer) for light, fog and smoke.</p></div>
+    <div class="card"><h3><span>2</span>Rim light</h3><p>Nobody is drawn from the inside. A body is a black silhouette with one line of light on the side the light comes from.</p></div>
+    <div class="card"><h3><span>3</span>Rain at 72°</h3><p>Always the same diagonal, stronger inside the light cones. Outside the light whole drops disappear, never half a streak.</p></div>
+    <div class="card"><h3><span>4</span>Moved by sound</h3><p>Nothing drifts on its own. The kick ripples the puddle, the snare makes the lamp flicker, the wipers sweep every two beats.</p></div>
+    <div class="card"><h3><span>5</span>Comic captions</h3><p>The interface talks like noir narration: a paper box, 3×5 letters. "3 AM. NOBODY CAME OUT."</p></div>
+    <div class="card"><h3><span>6</span>Lightning</h3><p>When the rain is high, the screen flips black for paper for a few frames. The red stays.</p></div>
+  </div>
+  <div class="sw" style="margin-top:14px">
+    <div style="background:var(--ink);color:var(--paper)">INK #0B0B0C</div>
+    <div style="background:var(--paper);color:var(--ink)">PAPER #ECE6D6</div>
+    <div style="background:var(--blood);color:var(--paper)">BLOOD #D3121C</div>
+    <div class="dither" style="color:var(--blood);font-weight:700;text-shadow:0 0 3px #000">DITHER 50 %</div>
+  </div>
+</section>
 
-<h2>Palette</h2>
-<div class="sw">
-  <div style="background:var(--ink);color:var(--paper)">INK #0B0B0C</div>
-  <div style="background:var(--paper);color:var(--ink)">PAPER #ECE6D6</div>
-  <div style="background:var(--blood);color:var(--paper)">BLOOD #D3121C</div>
-  <div class="dither" style="color:var(--blood);font-weight:700;text-shadow:0 0 3px #000">DITHER 50 %</div>
-</div>
+<section aria-labelledby="h-learn">
+  <h2 class="h" id="h-learn"><span class="sr">What it learned</span><span data-px="WHAT IT LEARNED" data-s="5" data-c="1"></span></h2>
+  <p style="color:var(--grey);font-size:14px;margin-top:0">From noir film stills, a noir comic drawing and 1-bit pixel art, kept privately for study.
+    Nothing is copied: COLD CASE's characters, scenes and lettering are all invented.</p>
+  <ul class="lessons">
+    <li><b>Red is an event, not decoration.</b> 1-bit art with red only where something happens.</li>
+    <li><b>Light draws the body.</b> Black silhouettes, one edge of light from the window, the lamp, the spotlight.</li>
+    <li><b>Rain is the texture of the city.</b> One diagonal, everywhere, brightest inside the light.</li>
+    <li><b>Fog and light are dots.</b> Dithered cones and fog banks instead of grey.</li>
+    <li><b>The fewest lines for a face.</b> Glasses and an edge; white bandages on a dark face read like icons.</li>
+    <li><b>Scenes from odd angles.</b> A tilted tiled floor seen from above; a driver framed by the windshield.</li>
+  </ul>
+  <div class="refs" id="refs"></div>
+</section>
 
-<h2>Sound <small>lo-fi noir</small></h2>
-<div class="cols">
-  <div class="card"><h3>Drums — brushes</h3><p>Soft kick, a brushed snare dragged a little behind the beat,
-    hi-hat and ride in swung eighths, a constant swish. Velocity and timing change on every hit.</p></div>
-  <div class="card"><h3>Upright bass</h3><p>Plucked string (Karplus-Strong) with a wooden body and a sub underneath.
-    Generated line: root, fifth, a chromatic approach note into the next chord.</p></div>
-  <div class="card"><h3>Electric piano</h3><p>Two-operator FM with the metallic tine at the attack, slow tremolo,
-    open voicings rolled (each note a few milliseconds after the last).</p></div>
-  <div class="card"><h3>Muted trumpet</h3><p>Sawtooth through formant filters (the nasal harmon mute), breath noise,
-    an attack that scoops up from below, vibrato only on long notes.</p></div>
-  <div class="card r"><h3>The city</h3><p>Rain, vinyl crackle, tape hiss, a distant siren, thunder, a bell.
-    Always behind the band, never in front.</p></div>
-  <div class="card"><h3>Noir harmony</h3><p>C minor: Cm(maj9) → Cm9 → Fm9 → G7(♭9♭13). The minor chord with a major
-    seventh is "the detective chord". Tempo 76, swing 62 %.</p></div>
-</div>
+<section aria-labelledby="h-warn">
+  <h2 class="h" id="h-warn"><span class="sr">Before you go in</span><span data-px="BEFORE YOU GO IN" data-s="5" data-c="1"></span></h2>
+  <div class="warn"><ul>
+    <li>COLD CASE is at <b>0.1</b>: it installs, runs and goes back, but the sound and the screens are still the platform's. The band and the scenes above live on this page for now.</li>
+    <li>Installing replaces the FM-1's firmware and can erase what the current one keeps in flash. The official firmware can always be put back the same way.</li>
+    <li>Free and open source (GPL-3.0), made by one person. Changes are in the <a href="https://github.com/saulofilho/cold-case-fm1/blob/main/CHANGELOG.md">changelog</a>.</li>
+  </ul></div>
+</section>
+</main>
 
-<h2>References <small>sent</small></h2>
-<p style="color:var(--grey);font-size:14px">The reference images (noir film stills, a noir comic drawing, 1-bit pixel
-art) are kept privately for study and are not published. What they taught is below. Nothing is copied: COLD CASE's
-characters, scenes and lettering are all invented.</p>
-<ul class="rules" id="lessons">
-  <li><b>Red is an event, not decoration.</b> 1-bit art with red only where something happens.</li>
-  <li><b>Light draws the body.</b> Black silhouettes, one edge of light from the window, the lamp, the spotlight.</li>
-  <li><b>Rain is the texture of the city.</b> One diagonal, everywhere, brightest inside the light.</li>
-  <li><b>Fog and light are dots.</b> Dithered cones and fog banks instead of grey.</li>
-  <li><b>The fewest lines for a face.</b> Glasses and an edge; white bandages on a dark face read like icons.</li>
-  <li><b>Scenes from odd angles.</b> A tilted tiled floor seen from above; a driver framed by the windshield.</li>
-</ul>
-<div class="refs" id="refs"></div>
-
-<h2>Reference firmwares <small>what each one teaches</small></h2>
-<div class="scroll"><table>
-<thead><tr><th>Firmware</th><th>Licence</th><th>What it is</th><th>What COLD CASE takes</th></tr></thead>
-<tbody>
-<tr><td><b>SIDOU</b> FM-1_964</td><td>GPL-3.0</td><td>SID machine with pixel-art scenes that react to notes</td><td>The best animation pipeline: PNG sprite frames (<code>assets/scene</code>) and scenes driven by sound. PUNCH mode (held effect pads)</td></tr>
-<tr><td><b>Dungeon Tracker</b> FM-1_915</td><td>GPL-3.0</td><td>Groovebox with a dungeon crawler as the home-screen visualizer</td><td>The home screen as a living scene; CC0 LOFI kit; song mode with up to 6 sequences</td></tr>
-<tr><td><b>AMB-1</b></td><td>MPL-2.0</td><td>Generative ambient; tape loops of unequal length</td><td>STAKEOUT mode: hands off, the city keeps playing in loops that drift apart</td></tr>
-<tr><td><b>OberVave</b></td><td>GPL-3.0</td><td>Analog-style poly; tracks launch on the bar like clips</td><td>Scenes change on the bar, never mid-bar; mixer with plate and compressor</td></tr>
-<tr><td><b>Mutable Dreams</b></td><td>GPL-3.0</td><td>Generative modular, Plaits/Rings/Elements</td><td>Rings/Elements for string and metal (upright bass, vibraphone, bell)</td></tr>
-<tr><td><b>CoralFlower</b></td><td>GPL-3.0</td><td>Chord instrument; a pixel flower grows while you play</td><td>The screen changes by accumulation: the case "gets solved" the more you play. <code>eng_lofi.c</code> engine</td></tr>
-<tr><td><b>Niagara Drift</b></td><td>GPL-3.0</td><td>Two drones; key pressure moves into the scene</td><td>Key pressure = deeper into the scene (more rain, more smoke)</td></tr>
-<tr><td><b>ZEN-1</b></td><td>GPL-3.0</td><td>A living window: every movement in the scene becomes a note</td><td>The reverse as an option: the drop on the glass, the passing car, the flickering lamp play notes</td></tr>
-<tr><td><b>h1</b></td><td>MIT</td><td>16 instruments, each an animated screen you play</td><td>One instrument = one whole set; a knob moves sound and picture together</td></tr>
-<tr><td><b>Carnac OS</b></td><td>GPL-3.0</td><td>Wavetable with a monuments-and-rituals theme</td><td>A strong theme end to end, down to the parameter names</td></tr>
-<tr><td><b>Arcturus S6</b></td><td>GPL-3.0</td><td>Self-playing wavetable, green CRT</td><td>One coherent screen language; function generators for the stakeout</td></tr>
-<tr><td><b>FMLarynx</b></td><td>GPL-3.0</td><td>Talking formant synth + 303 sequencer</td><td>Formant per step: a trumpet mute that "talks" (wah-wah)</td></tr>
-</tbody></table></div>
-
-<h2>Neighbours on the Hub <small>where COLD CASE differs</small></h2>
-<div class="scroll"><table>
-<thead><tr><th>Neighbour</th><th>What it does</th><th>Difference</th></tr></thead>
-<tbody>
-<tr><td><b>glitch</b> (ours)</td><td>Neon noir, megacity, tape</td><td>That one is colourful cyberpunk; this one is 1940s–50s noir in 1 bit with an acoustic band</td></tr>
-<tr><td><b>VNL-1</b></td><td>Generative lo-fi DJ groovebox</td><td>No scene, no story; COLD CASE is band + case + screen</td></tr>
-<tr><td><b>OFFWORLD</b>, <b>STRANGER SYNTH</b></td><td>80s film score, rain on neon</td><td>Score synths; COLD CASE is noir jazz with drums</td></tr>
-<tr><td><b>Modular Koi</b>, <b>amb-pond</b></td><td>Rain that answers your phrases</td><td>Calm nature; here the rain is city, crime and tension</td></tr>
-<tr><td><b>DAYV-X</b></td><td>Groovebox with worn tape</td><td>Tape is just one effect in COLD CASE, not the theme</td></tr>
-</tbody></table></div>
-
-<footer>COLD CASE · plan and mood board · 2026-11-30 · all invented, nothing copied from film, comics or games.</footer>
+<footer>
+  <hr class="dots">
+  <p>COLD CASE is <a href="https://github.com/saulofilho/cold-case-fm1">open source</a> (GPL-3.0), built on Felucca by
+  Leo Kuroshita, Hügelton Instruments, and on the work credited in <a href="https://github.com/saulofilho/cold-case-fm1/blob/main/LICENSING.md">LICENSING.md</a>.
+  Original art and words. "M-VAVE" and "FM-1" are trademarks of their owners; COLD CASE is not affiliated with them.</p>
+</footer>
 </div>
 
 <script>
@@ -701,6 +701,24 @@ const rf=document.getElementById('refs');
 REFS.forEach(([f,c])=>{const fg=document.createElement('figure');const im=new Image();im.src='refs/'+f;im.alt=c;im.loading='lazy';
   im.onerror=()=>fg.remove();const cp=document.createElement('figcaption');cp.innerHTML='<b>'+f.split('.')[0]+'</b> · '+c;fg.append(im,cp);rf.appendChild(fg);});
 
+
+/* pixel lettering for the page: the screen's own 3x5 font, blown up (data-px text, data-s scale, data-c ink, data-last ink of the last letter) */
+function pxCanvas(text,s,c,last){const t=norm(text),w=t.length*4-1,cv_=document.createElement('canvas');cv_.width=w*s;cv_.height=5*s;cv_.className='px';
+  const g=cv_.getContext('2d');[...t].forEach((ch,k)=>{const gl=F[ch]||F[' '],col=PAL[k===t.length-1&&last!=null?last:c];g.fillStyle='rgb('+col.join(',')+')';
+    for(let i=0;i<15;i++)if(gl[i]==='1')g.fillRect((k*4+i%3)*s,(i/3|0)*s,s,s);});return cv_;}
+document.querySelectorAll('[data-px]').forEach(el=>{const l=el.dataset.last;el.setAttribute('aria-hidden','true');
+  el.appendChild(pxCanvas(el.dataset.px,+el.dataset.s||4,+el.dataset.c||1,l==null?null:+l));});
+/* the evidence: every scene running at once, small, one redrawn each frame */
+const shots=[],shB=document.getElementById('shots');
+SCENES.forEach((sc,i)=>{const f=document.createElement('figure'),c=document.createElement('canvas');c.width=W;c.height=H;
+  c.title='Play this scene';c.onclick=()=>{setScene(i);document.getElementById('try').scrollIntoView({behavior:'smooth'});};
+  const cap=document.createElement('figcaption');cap.innerHTML='<b>'+(i+1)+' '+sc.name+'</b> · '+sc.cap.toLowerCase().replace(/(^|\. )([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+  f.append(c,cap);shB.appendChild(f);shots.push({c,x:c.getContext('2d'),im:c.getContext('2d').createImageData(W,H),on:false});});
+const io=new IntersectionObserver(es=>es.forEach(e=>{const s=shots.find(o=>o.c===e.target);if(s)s.on=e.isIntersecting;}));
+shots.forEach(s=>io.observe(s.c));
+shots.forEach((s,i)=>{s.on=true;drawShot(i);s.on=false;});   /* a first picture in each, before any is in view */
+function drawShot(i){const s=shots[i];if(!s.on)return;SCENES[i].draw();const d=s.im.data;
+  for(let j=0;j<W*H;j++){const p=PAL[B[j]];d[j*4]=p[0];d[j*4+1]=p[1];d[j*4+2]=p[2];d[j*4+3]=255;}s.x.putImageData(s.im,0,0);}
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;frameN++;
@@ -723,6 +741,7 @@ function frame(now){
   if(now-capT<7000){const c=SCENES[vis].cap;caption(c,Math.max(2,118-(norm(c).length*4+3)),108);}
   const d=img.data;for(let i=0;i<W*H;i++){const p=PAL[B[i]];d[i*4]=p[0];d[i*4+1]=p[1];d[i*4+2]=p[2];d[i*4+3]=255;}
   cx.putImageData(img,0,0);
+  drawShot(frameN%SCENES.length);
   if(frameN%10===0){const bar=S.playing?Math.floor(beatPos/4)%8+1:0;
     document.getElementById('readout').textContent=(S.playing?'playing · bar '+bar+'/8 · '+CH[E.chordIdx].n:'stopped')+' · 76 BPM · C minor · scene '+(vis+1)+'/6';}
   requestAnimationFrame(frame);
