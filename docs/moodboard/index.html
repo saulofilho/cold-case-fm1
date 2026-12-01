@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>COLD CASE — mood board</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<meta name="description" content="COLD CASE: lo-fi noir firmware for the M-VAVE FM-1. A rain-soaked 1-bit pixel city where a noir jazz band plays the case.">
+<meta property="og:title" content="COLD CASE">
+<meta property="og:description" content="Lo-fi noir firmware for the M-VAVE FM-1: a rain-soaked 1-bit pixel city, a noir jazz band, one red ink.">
+<meta property="og:image" content="https://saulofilho.github.io/cold-case-fm1/moodboard/img/og.png">
+<meta property="og:url" content="https://saulofilho.github.io/cold-case-fm1/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -16,6 +23,8 @@ body{font:16px/1.55 "Courier Prime",ui-monospace,Menlo,monospace;overflow-x:hidd
 a{color:var(--paper)}
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
 header{padding:40px 0 8px;position:relative}
+.splash{display:block;width:100%;max-width:480px;height:auto;image-rendering:pixelated;margin:0 0 18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 h1{font:400 clamp(72px,16vw,190px)/.82 Anton,Impact,sans-serif;margin:0;letter-spacing:.01em;color:var(--paper);
    transform:skewX(-6deg);transform-origin:left}
 h1 b{color:var(--blood);font-weight:400}
@@ -81,8 +90,9 @@ footer{margin:80px 0 40px;color:var(--grey);font-size:13px;border-top:1px solid 
 <div class="wrap">
 
 <header>
+  <img class="splash" src="img/splash.png" width="480" height="376" alt="COLD CASE boot screen: the name in pixel letters, rain behind it, one red full stop">
   <div class="kicker">firmware for the M-VAVE FM-1 · mood board · lo-fi noir</div>
-  <h1>COLD CASE<b>.</b></h1>
+  <h1 class="sr">COLD CASE.</h1>
   <p class="lede">A black-and-white city, at night, in the rain. Every song is <b>a case</b> and every part of the
   song is <b>a scene</b>: the office, the alley, the stakeout car, the club, the interrogation room, the cemetery.
   You play a lo-fi noir band (brushes, upright bass, electric piano, muted trumpet) and the scene moves with it.
@@ -171,8 +181,17 @@ footer{margin:80px 0 40px;color:var(--grey);font-size:13px;border-top:1px solid 
 </div>
 
 <h2>References <small>sent</small></h2>
-<p style="color:var(--grey);font-size:14px">Images for study only (folder <code>refs/</code>, kept out of git).
-Nothing is copied: COLD CASE's characters, scenes and lettering are all invented.</p>
+<p style="color:var(--grey);font-size:14px">The reference images (noir film stills, a noir comic drawing, 1-bit pixel
+art) are kept privately for study and are not published. What they taught is below. Nothing is copied: COLD CASE's
+characters, scenes and lettering are all invented.</p>
+<ul class="rules" id="lessons">
+  <li><b>Red is an event, not decoration.</b> 1-bit art with red only where something happens.</li>
+  <li><b>Light draws the body.</b> Black silhouettes, one edge of light from the window, the lamp, the spotlight.</li>
+  <li><b>Rain is the texture of the city.</b> One diagonal, everywhere, brightest inside the light.</li>
+  <li><b>Fog and light are dots.</b> Dithered cones and fog banks instead of grey.</li>
+  <li><b>The fewest lines for a face.</b> Glasses and an edge; white bandages on a dark face read like icons.</li>
+  <li><b>Scenes from odd angles.</b> A tilted tiled floor seen from above; a driver framed by the windshield.</li>
+</ul>
 <div class="refs" id="refs"></div>
 
 <h2>Reference firmwares <small>what each one teaches</small></h2>
