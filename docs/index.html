@@ -29,6 +29,12 @@ section[id],#top{scroll-margin-top:12px}
 .first>.wrap{width:100%;flex:1;display:flex;flex-direction:column}
 .first .hero{flex:1;align-items:center}
 .first .bezel{width:min(100%,calc(100vh - 150px));width:min(100%,calc(100svh - 150px));min-width:min(100%,280px)}
+.teaser{position:relative;height:100vh;height:100svh;background:var(--ink);overflow:hidden}
+#tz{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.tz-down{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);color:var(--paper);text-decoration:none;font-size:22px;
+  border:2px solid var(--paper);width:40px;height:40px;display:grid;place-items:center;background:var(--ink);animation:bob 2s ease-in-out infinite}
+.tz-down:hover{background:var(--paper);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.tz-down{animation:none}}
 .scroll-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);color:var(--grey);font-size:20px;animation:bob 2s ease-in-out infinite}
 @keyframes bob{50%{transform:translate(-50%,6px)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.scroll-hint{animation:none}}
@@ -110,12 +116,19 @@ footer p{margin:12px 0 0;max-width:720px}
 </style>
 </head>
 <body>
+<header class="teaser" id="home">
+  <canvas id="tz" aria-hidden="true"></canvas>
+  <p class="sr">COLD CASE: lo-fi noir firmware for the M-VAVE FM-1.</p>
+  <a class="tz-down" href="#top" aria-label="Go in">↓</a>
+</header>
+
 <div class="first" id="top">
 <div class="wrap">
 <div class="top">
   <a class="brand" href="#top" aria-label="COLD CASE home"><span data-px="COLD CASE" data-s="3" data-c="1"></span><small>FOR THE FM-1</small></a>
   <nav aria-label="Site">
-    <a href="#top" class="on">Home</a>
+    <a href="#home">Home</a>
+    <a href="#top" class="on">Play</a>
     <a href="#case">The case</a>
     <a href="#evidence">Scenes</a>
     <a href="#rules">Rules</a>
@@ -766,6 +779,99 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 setScene(0);requestAnimationFrame(frame);
+
+/* =========================================================
+   TEASER — the first screen: the city in the rain, the name in the sky. Drawn at a low resolution that matches
+   the window's shape (160 rows), blown up with hard pixels. Same inks and rules as the scenes.
+   ========================================================= */
+(function(){
+const tc=document.getElementById('tz');if(!tc)return;
+const tg=tc.getContext('2d');
+let TW=0,TH=220,T=null,TM=null,ti=null,city=[],far=[],drops=[],spl=[],flash=0,nextFlash=0,lampOff=0,tOn=true,last=0;
+const tb=(x,y)=>BAY[((y&3)<<2)|(x&3)];
+const tp=(x,y,c)=>{x|=0;y|=0;if(x>=0&&y>=0&&x<TW&&y<TH)T[y*TW+x]=c;};
+const tdp=(x,y,l,c=1)=>{if(l>0&&tb(x|0,y|0)<l*16)tp(x,y,c);};
+function setup(){
+  const r=tc.getBoundingClientRect(),asp=Math.max(.45,Math.min(3,(r.width||innerWidth)/(r.height||innerHeight)));
+  TW=Math.round(TH*asp);tc.width=TW;tc.height=TH;T=new Uint8Array(TW*TH);TM=new Uint8Array(TW*TH);ti=tg.createImageData(TW,TH);
+  const G=Math.round(TH*.8);let rnd=1955;const R=()=>((rnd=(rnd*16807)%2147483647)/2147483647);
+  city=[];far=[];
+  for(let x=-4;x<TW;){const w=6+R()*12|0,h=20+R()*TH*.22|0;far.push({x,w,h});x+=w+1;}
+  for(let x=-6;x<TW;){const w=10+R()*20|0,h=26+R()*(TH*.42)|0,win=[];
+    for(let wy=G-h+4;wy<G-4;wy+=5)for(let wx=x+2;wx<x+w-3;wx+=4)win.push({x:wx,y:wy,on:R()<.22,ph:R()*100});
+    city.push({x,w,h,win,tank:R()<.18,ant:R()<.25});x+=w+(R()<.3?3:1);}
+  drops=[];const n=Math.round(TW*TH/70);for(let i=0;i<n;i++)drops.push({x:R()*TW*1.2,y:R()*TH,l:3+R()*5|0,s:2+R()*1.6});
+  // the name: as big as fits the sky, centred in the upper part
+  const k=Math.max(2,Math.min(Math.floor(TW*.62/17),Math.floor(TH*.34/11)));
+  ti.k=k;ti.lx=Math.round((TW-(17*k))/2);ti.ly=Math.max(6,Math.round(TH*(TW<TH?.2:.12)));
+  TM.fill(0);
+  const word=(w,x0,y0,mark)=>{[...w].forEach((ch,j)=>{const g=F[ch];for(let i=0;i<15;i++)if(g[i]==='1')
+      for(let yy=0;yy<k;yy++)for(let xx=0;xx<k;xx++){const X=x0+(j*4+i%3)*k+xx,Y=y0+(i/3|0)*k+yy;if(X>=0&&Y>=0&&X<TW&&Y<TH)TM[Y*TW+X]=mark;}});};
+  word('COLD',ti.lx,ti.ly,1);word('CASE',ti.lx,ti.ly+6*k,1);
+  for(let yy=0;yy<k;yy++)for(let xx=0;xx<k;xx++){const X=ti.lx+16*k+xx,Y=ti.ly+6*k+4*k+yy;if(X<TW&&Y<TH)TM[Y*TW+X]=2;}
+  const H2=new Uint8Array(TM);for(let y=0;y<TH;y++)for(let x=0;x<TW;x++){if(TM[y*TW+x])continue;
+    for(let dy=-2;dy<=2&&!H2[y*TW+x];dy++)for(let dx=-2;dx<=2;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<TW&&Y<TH&&TM[Y*TW+X]&&TM[Y*TW+X]!==3){H2[y*TW+x]=3;break;}}}
+  TM.set(H2);
+  ti.G=G;ti.LX=Math.round(TW*.7);ti.MX=Math.round(TW*.8);ti.MY=Math.round(TH*.2);ti.MR=Math.round(TH*.1);
+  if(TW<TH){ti.MX=Math.round(TW*.72);ti.MY=Math.round(TH*.09);ti.MR=Math.round(TH*.05);}   /* standing screen: the moon up high, the name under it */
+}
+function near(x,y){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=(x|0)+dx,Y=(y|0)+dy;if(X>=0&&Y>=0&&X<TW&&Y<TH&&TM[Y*TW+X])return true;}return false;}
+function draw(now){
+  const t=now/1000,G=ti.G,LX=ti.LX,LY=G-44;
+  T.fill(0);
+  // the moon, cut by slow bands of cloud
+  const MX=ti.MX,MY=ti.MY,MR=ti.MR;
+  for(let y=MY-MR-2;y<=MY+MR+2;y++)for(let x=MX-MR-2;x<=MX+MR+2;x++){const d=Math.hypot(x-MX,y-MY);
+    if(d<=MR)tp(x,y,1);else if(d<MR+4)tdp(x,y,.35*(1-(d-MR)/4));}
+  for(let k=0;k<2;k++){const cy=MY-MR+((k*MR*1.1+t*1.2)%(MR*2.6))|0,cw=MR*(1.3+k*.4),cx=MX-MR*.3+k*MR*.5;
+    for(let x=cx-cw;x<cx+cw;x++){tp(x,cy,0);tdp(x,cy+1,.5,0);}}
+  // the city's glow on the low sky: the buildings stand black against it
+  const g0=G-TH*.34;for(let y=g0|0;y<G;y++){const l=.3*Math.pow((y-g0)/(G-g0),1.8);for(let x=0;x<TW;x++)tdp(x,y,l);}
+  // far skyline: black, a few dim windows
+  for(const b of far){for(let y=G-b.h;y<G;y++)for(let x=b.x;x<b.x+b.w;x++)tp(x,y,0);
+    for(let y=G-b.h+2;y<G;y+=4)for(let x=b.x+1;x<b.x+b.w-1;x+=3)if(((x*7+y*13)%11)===0)tdp(x,y,.6);}
+  // the near city: black blocks, lit windows that come and go, a thin edge of light
+  for(const b of city){
+    for(let y=G-b.h;y<G;y++)for(let x=b.x;x<b.x+b.w;x++)tp(x,y,0);
+    for(let y=G-b.h;y<G;y++)tdp(b.x+b.w-1,y,.2);
+    if(b.tank){const cx=b.x+b.w/2|0,ty=G-b.h;for(let y=ty-6;y<ty-2;y++)for(let x=cx-3;x<=cx+3;x++)tdp(x,y,y===ty-6?.8:.15);tp(cx-3,ty-1,1);tp(cx+3,ty-1,1);}
+    if(b.ant){const ax=b.x+3,ty=G-b.h;for(let y=ty-8;y<ty;y++)tp(ax,y,1);if(((t*1.3)|0)%2)tp(ax,ty-9,1);}
+    for(const w of b.win){if(Math.sin(t*.05+w.ph)>.985)w.on=!w.on;if(w.on){tp(w.x,w.y,1);tp(w.x+1,w.y,1);tp(w.x,w.y+1,1);tp(w.x+1,w.y+1,1);}}
+  }
+  // the street, the lamp, its cone, its reflection
+  for(let x=0;x<TW;x++)tdp(x,G,.6);
+  let I=1;if(lampOff>0){lampOff--;I=.25;}else if(Math.random()<.004)lampOff=3+Math.random()*6|0;
+  for(let y=LY;y<G;y++)tp(LX,y,1);for(let x=LX;x<LX+6;x++)tp(x,LY-1,1);tp(LX+5,LY,1);tp(LX+6,LY,1);tp(LX+5,LY+1,1);tp(LX+6,LY+1,1);
+  const cone=(x,y)=>y>LY+2&&y<G&&Math.abs(x-(LX+5.5))<(y-LY)*.42+1;
+  for(let y=LY+2;y<G;y++)for(let x=LX-30;x<LX+40;x++)if(cone(x,y))tdp(x,y,I*.32*(1-(y-LY)/(G-LY+20)));
+  for(let y=G+2;y<TH;y+=2)tdp(LX+5+Math.sin(y+t*3),y,I*.8);
+  for(let y=G+1;y<TH;y++)for(let x=0;x<TW;x++)if(((x*5+y*3)%17)===0)tdp(x,y,.35);
+  // a figure under the lamp, rim lit from it
+  const fx=LX-7,fy=G;
+  const fig=[];const fr=(x,y,w,h)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)fig.push([x+i,y+j]);};
+  fr(fx-2,fy-21,5,1);fr(fx-1,fy-23,3,2);fr(fx-1,fy-20,3,3);fr(fx-3,fy-17,7,12);fr(fx-2,fy-5,2,5);fr(fx+1,fy-5,2,5);
+  const fs=new Set(fig.map(([x,y])=>x+','+y));
+  for(const [x,y] of fig){tp(x,y,0);if(!fs.has((x+1)+','+y)||!fs.has(x+','+(y-1)))tp(x,y,I>.5?1:0);}
+  // rain: never through the name, brighter in the cone
+  for(let i=0;i<drops.length;i++){const d=drops[i];d.y+=d.s;d.x-=d.s*.32;
+    if(d.y>G+2+(i%9)){if(i%2)spl.push({x:d.x,y:G+1+(i%5),t:3});d.y=-Math.random()*20;d.x=Math.random()*TW*1.2;}
+    const keep=(i*.618034)%1;
+    for(let j=0;j<d.l;j++){const x=d.x+j*.32,y=d.y-j;if(near(x,y))continue;
+      if(cone(x,y)||keep<.4)tp(x,y,1);}}
+  for(let i=spl.length-1;i>=0;i--){const s=spl[i];tp(s.x-1,s.y-1,1);tp(s.x+1,s.y-1,1);if(--s.t<=0)spl.splice(i,1);}
+  // the name, paper, with its red full stop
+  for(let i=0;i<TW*TH;i++)if(TM[i])T[i]=TM[i]===3?0:TM[i];
+  // lightning: now and then the ink flips; the red stays
+  if(now>nextFlash){flash=4;nextFlash=now+9000+Math.random()*14000;}
+  if(flash>0){if(flash!==2)for(let i=0;i<TW*TH;i++)if(T[i]<2)T[i]^=1;flash--;}
+  const d=ti.data;for(let i=0;i<TW*TH;i++){const p=PAL[T[i]];d[i*4]=p[0];d[i*4+1]=p[1];d[i*4+2]=p[2];d[i*4+3]=255;}
+  tg.putImageData(ti,0,0);
+}
+function loop(now){if(tOn&&now-last>33){last=now;draw(now);}requestAnimationFrame(loop);}
+new IntersectionObserver(es=>es.forEach(e=>tOn=e.isIntersecting)).observe(tc);
+let rt=null;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(setup,150);});
+setup();nextFlash=performance.now()+5000;requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>
