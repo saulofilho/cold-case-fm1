@@ -9,7 +9,7 @@ room, the cemetery.
 > and the screen are still the platform's: the noir band and the scenes arrive in the next phases.
 > Not for daily use yet.
 
-- **Mood board** (playable, with sound): [`docs/moodboard/`](https://saulofilho.github.io/cold-case-fm1/)
+- **Site** (playable, with sound): <https://saulofilho.github.io/cold-case-fm1/> (source in `docs/`)
 - **Changes**: [`CHANGELOG.md`](CHANGELOG.md)
 - **Build**: [`BUILDING.md`](BUILDING.md)
 - **Licences and credits**: [`LICENSING.md`](LICENSING.md)
