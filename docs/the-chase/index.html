@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<title>THE CHASE — mood board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0b0c;--paper:#ece6d6;--blood:#d3121c;--grey:#8d887d;--line:#3b3832;--card:#111112}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--paper)}
+body{font:16px/1.55 "Courier Prime",ui-monospace,Menlo,monospace;overflow-x:hidden}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+canvas.px{display:block;image-rendering:pixelated;max-width:100%;height:auto}
+.dots{border:0;border-top:4px dotted #4a463e;margin:0}
+header{padding:44px 0 26px}
+.kick{font-size:12px;letter-spacing:.28em;color:var(--grey);text-transform:uppercase;margin-bottom:14px}
+.lede{max-width:720px;font-size:18px;margin:16px 0 0}
+.red{color:var(--blood)}
+section{padding:30px 0 8px}
+h2.h{margin:0 0 16px;line-height:0}
+.play{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:820px){.play{grid-template-columns:1fr}}
+.bezel{background:#151515;border:2px solid var(--line);border-radius:6px;padding:12px}
+.bezel .bar{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.22em;color:var(--grey);margin-bottom:8px}
+#scr{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;background:var(--ink)}
+.keys{display:flex;gap:8px;margin-top:10px}
+.keys button{flex:1}
+button{font:700 15px "Courier Prime",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:transparent;
+  border:2px solid var(--paper);padding:9px 12px;cursor:pointer;border-radius:2px;touch-action:manipulation}
+button:hover{background:#1d1d1d}
+button.main{background:var(--blood);border-color:var(--blood)}
+.side p{margin:0 0 12px}
+.side .k{font-size:12px;letter-spacing:.2em;color:var(--grey);text-transform:uppercase}
+kbd{border:1px solid #555;border-bottom-width:2px;padding:0 5px;border-radius:3px;font:12px "Courier Prime",monospace}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{border:2px solid var(--line);background:var(--card);padding:14px 16px}
+.card h3{font:700 15px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}
+.card h3 span{color:var(--blood);margin-right:8px}
+.card p{margin:0;font-size:15px;color:#d4cebf}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid #2a2a2a;vertical-align:top}
+th{font-size:12px;letter-spacing:.18em;color:var(--grey);font-weight:400;text-transform:uppercase}
+footer{margin:40px 0 30px;color:var(--grey);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kick">COLD CASE firmware · a game in the CAR scene · mood board</div>
+  <h1 class="sr">THE CHASE</h1>
+  <div data-px="THE CHASE" data-s="12"></div>
+  <p class="lede">The stakeout turns into a tail. The suspect's <span class="red">tail lights</span> are the red ink.
+    The road bends <b>on the music</b>: at every chord change the car ahead turns, and its blinker flashes on the beat
+    before. Turn with it, on the beat, for 32 bars.</p>
+</header>
+<hr class="dots">
+
+<section class="play" aria-label="Playable sketch">
+  <div>
+    <div class="bezel">
+      <div class="bar"><span>CAR · THE CHASE</span><span>120×120 · 2×</span></div>
+      <canvas id="scr" width="120" height="120" aria-label="The windshield, the road, the suspect's car"></canvas>
+    </div>
+    <div class="keys"><button id="kl" aria-label="Turn left">◀ F3</button><button class="main" id="go">▶ Drive</button><button id="kr" aria-label="Turn right">G5 ▶</button></div>
+  </div>
+  <div class="side">
+    <p class="k">How to play</p>
+    <p>Press <b>Drive</b>. Watch the car ahead: a blinker lights on the beat before it turns. Turn the same way
+      <b>on the beat</b> it turns, with <kbd>←</kbd> <kbd>→</kbd> (on the FM-1: the lowest and highest key, or encoder 1).</p>
+    <p>On time: you close in. Late: you fall back. Wrong way or no turn: you lose ground fast. 32 bars close:
+      <b>GOT HIM.</b> Too far back: <b>LOST HIM.</b></p>
+    <p class="k">Here</p>
+    <p>100 BPM, C minor, four chords, a turn on each new chord (some bars go straight). On the FM-1 the road is the
+      pattern you made: its tempo, its chords, its kicks, its rain.</p>
+    <p id="stat" class="k" style="color:var(--paper)">bar 0/32 · distance —</p>
+  </div>
+</section>
+
+<section aria-labelledby="h-rules">
+  <h2 class="h" id="h-rules"><span class="sr">The rules</span><span data-px="THE RULES" data-s="5"></span></h2>
+  <div class="cards">
+    <div class="card"><h3><span>1</span>The song is the road</h3><p>Tempo is speed. Each chord change is a turn, the direction from where the chord moves (up a step: right, down: left, same: straight).</p></div>
+    <div class="card"><h3><span>2</span>Read it a beat early</h3><p>The blinker flashes paper on the beat before the turn. Fair at 60 and at 120 BPM: the window is a fraction of a beat, not of a second.</p></div>
+    <div class="card"><h3><span>3</span>Kicks are bumps</h3><p>A busy kick shakes the hood and the view; puddles throw up spray. Rain hides the road's far edge.</p></div>
+    <div class="card"><h3><span>4</span>Never touches the band</h3><p>The game reads the sequencer's events and draws in the main loop. The music keeps playing; you can change it while you drive.</p></div>
+    <div class="card"><h3><span>5</span>Red stays the suspect</h3><p>Two red lights, nothing else red. The closer you are, the bigger they get.</p></div>
+    <div class="card"><h3><span>6</span>A secret</h3><p>Entered by a held button combination in the CAR scene, hinted on the about screen. Closed cases are kept in a list.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-fm1">
+  <h2 class="h" id="h-fm1"><span class="sr">On the FM-1</span><span data-px="ON THE FM-1" data-s="5"></span></h2>
+  <table>
+    <thead><tr><th>What</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td>Steer</td><td>Key F3 left, key G5 right, or encoder 1</td></tr>
+      <tr><td>Enter / leave</td><td>A held button combination in the CAR scene (picked so it never collides); HOME leaves</td></tr>
+      <tr><td>Screen</td><td>The CAR scene's drawing + the road and the car, 120×120 doubled, ~30 fps, main loop only</td></tr>
+      <tr><td>Budget</td><td>≤ 12 KB flash, ≤ 512 B RAM; no late halves or cut notes in <code>tools/cc_stat.py</code></td></tr>
+      <tr><td>When</td><td>Phase 6b, after the six scenes (Phase 5)</td></tr>
+    </tbody>
+  </table>
+</section>
+<footer><hr class="dots"><p>THE CHASE · COLD CASE firmware · mood board · 2026-12-02 · <a href="../" style="color:var(--paper)">back to COLD CASE</a></p></footer>
+</div>
+
+<script>
+"use strict";
+const W=120,H=120,B=new Uint8Array(W*H),PAL=[[11,11,12],[236,230,214],[211,18,28]];
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],bay=(x,y)=>BAY[((y&3)<<2)|(x&3)];
+const F={A:"010101111101101",B:"110101110101110",C:"011100100100011",D:"110101101101110",E:"111100110100111",G:"011100101101011",
+H:"101101111101101",I:"111010010010111",L:"100100100100111",M:"101111111101101",N:"110101101101101",O:"010101101101010",R:"110101110101101",
+S:"011100010001110",T:"111010010010010",U:"101101101101111",V:"101101101101010",Y:"101101010010010","1":"010110010010111"," ":"000000000000000",
+".":"000000000000010","-":"000000111000000"};
+document.querySelectorAll('[data-px]').forEach(el=>{const t=el.dataset.px,s=+el.dataset.s,c=document.createElement('canvas');c.className='px';
+  c.width=(t.length*4-1)*s;c.height=5*s;const g=c.getContext('2d');g.fillStyle='rgb('+PAL[1]+')';
+  [...t].forEach((ch,k)=>{const gl=F[ch]||F[' '];for(let i=0;i<15;i++)if(gl[i]==='1')g.fillRect((k*4+i%3)*s,(i/3|0)*s,s,s);});el.setAttribute('aria-hidden','true');el.appendChild(c);});
+const px=(x,y,c)=>{x|=0;y|=0;if(x>=0&&y>=0&&x<W&&y<H)B[y*W+x]=c;};
+const dp=(x,y,l,c=1)=>{if(l>0&&bay(x|0,y|0)<l*16)px(x,y,c);};
+function line(x0,y0,x1,y1,c){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0;for(let i=0;i<=n;i++)px(x0+(x1-x0)*i/(n||1),y0+(y1-y0)*i/(n||1),c);}
+function txt(s,x,y,c){for(const ch of s){const g=F[ch]||F[' '];for(let i=0;i<15;i++)if(g[i]==='1')px(x+i%3,y+(i/3|0),c);x+=4;}}
+function caption(s,x,y){const w=s.length*4+3;for(let j=0;j<9;j++)for(let i=0;i<w;i++)px(x+i,y+j,(i===0||j===0||i===w-1||j===8)?0:1);txt(s,x+2,y+2,0);}
+
+/* the song: 32 bars, a chord a bar; the turn comes from how the root moves */
+const BPM=100,SPB=60/BPM;
+const PROG=[{r:36,v:[51,55,58,62]},{r:41,v:[51,56,60,63]},{r:44,v:[51,55,60,63]},{r:43,v:[53,56,59,62]}];
+const TURNS=[0,1,0,-1, 1,0,-1,-1, 0,1,1,0, -1,0,1,-1];   /* the route: 1 right, -1 left, 0 straight, a bar each */
+const PLAN=[];for(let b=0;b<32;b++)PLAN.push({ch:PROG[b%4],dir:b?TURNS[b%16]:0});
+let ac=null,t0=0,running=false,dist=.45,bar=0,curve=0,target=0,msg='',msgT=0,pressed=null,lastScore=-1,shake=0;
+const drops=[];for(let i=0;i<120;i++)drops.push({x:Math.random()*130,y:Math.random()*120,s:2+Math.random()*1.5});
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function ep(t,m,d){const f=mtof(m),c=ac.createOscillator(),md=ac.createOscillator(),mg=ac.createGain(),g=ac.createGain();c.frequency.value=f;md.frequency.value=f;
+  mg.gain.setValueAtTime(f,t);mg.gain.setTargetAtTime(f*.1,t,.3);md.connect(mg).connect(c.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.004);
+  g.gain.setTargetAtTime(0,t+d,.1);c.connect(g).connect(ac.destination);c.start(t);md.start(t);c.stop(t+d+.5);md.stop(t+d+.5);}
+function pl(t,f,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(type==='sine')o.frequency.exponentialRampToValueAtTime(f*.45,t+.09);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.setTargetAtTime(0,t+.01,d/3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.3);}
+function nz(t,d,v,f){const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);
+  const s=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;bp.type='bandpass';bp.frequency.value=f;g.gain.value=v;s.connect(bp).connect(g).connect(ac.destination);s.start(t);}
+function schedule(){for(let b=0;b<32;b++){const s=t0+b*4*SPB,P=PLAN[b];P.ch.v.forEach((m,i)=>ep(s+.02+i*.01,m,SPB*3.6));
+  for(let q=0;q<4;q++){pl(s+q*SPB,mtof(q%2?P.ch.r+7:P.ch.r),SPB*.9,'triangle',.22);if(q===0||q===2)pl(s+q*SPB,110,.3,'sine',.6);if(q%2)nz(s+q*SPB+.015,.14,.35,1900);
+    nz(s+q*SPB+SPB/2*1.24,.05,.12,7000);}
+  if(b<31&&PLAN[b+1].dir)nz(s+3*SPB,.03,.4,3500);}}            /* the blinker's click, the beat before the turn */
+async function go(){if(!ac)ac=new AudioContext();await ac.resume();if(running)return;running=true;dist=.45;msg='';lastScore=-1;curve=target=0;
+  t0=ac.currentTime+.15;schedule();}
+function steer(d){if(!running)return;pressed={d,t:ac.currentTime};}
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();steer(-1);}if(e.key==='ArrowRight'){e.preventDefault();steer(1);}if(e.key===' '){e.preventDefault();go();}});
+document.getElementById('kl').onpointerdown=()=>steer(-1);document.getElementById('kr').onpointerdown=()=>steer(1);document.getElementById('go').onclick=go;
+let judged=-1;
+function judge(now){const beat=(now-t0)/SPB,b=Math.floor(beat/4);if(b<0||b>=32)return;
+  // the turn is on the downbeat of bar b; judge once a bar, half a beat after it
+  if(b!==judged&&beat-b*4>.5){judged=b;const P=PLAN[b],turnT=t0+b*4*SPB;let hit=null;
+    if(pressed&&Math.abs(pressed.t-turnT)<SPB*.5)hit=pressed;
+    if(P.dir===0){if(hit&&Math.abs(hit.t-turnT)<SPB*.35){dist+=.08;msg='';}else dist-=.03;}
+    else if(hit&&hit.d===P.dir){const e=Math.abs(hit.t-turnT)/SPB;dist+=e<.2?-.09:.03;}
+    else dist+=.16;
+    if(P.dir)target=P.dir;else target=0;pressed=null;}}
+function draw(now){B.fill(0);const playing=running&&ac,beat=playing?(ac.currentTime-t0)/SPB:now/1000/SPB,b=Math.max(0,Math.floor(beat/4));
+  if(playing){judge(ac.currentTime);bar=Math.min(32,b);if(dist>=1){running=false;msg='LOST HIM.';}else if(beat>=128){running=false;msg='GOT HIM.';}}
+  dist=Math.max(.05,Math.min(1,dist));curve+=(target-curve)*.05;
+  const HZ=46,BOT=92,sh=shake>0?(shake--%2):0;
+  // sky, distant glow, rain
+  for(let y=HZ-14;y<HZ;y++)for(let x=0;x<W;x++)dp(x,y,.25*(y-HZ+14)/14);
+  // the road: edges bend with the curve, dashes run with the beat
+  for(let y=HZ;y<BOT;y++){const k=(y-HZ)/(BOT-HZ),w=6+k*58,c=60+curve*34*Math.pow(1-k,2);
+    dp(c-w,y+sh,.9);dp(c+w,y+sh,.9);dp(c-w-1,y+sh,.4);dp(c+w+1,y+sh,.4);
+    if(((k*14+beat*2)%1)<.5)px(c,y+sh,1);
+    for(let x=(c-w)|0;x<c+w;x++)if(((x*3+y*7)%13)===0)dp(x,y+sh,.25);}
+  // the suspect: size and height from the distance; red tail lights; the blinker flashes paper on the beat before a turn
+  const nb=Math.min(31,b+1),blink=playing&&PLAN[nb]&&PLAN[nb].dir&&(beat%4)>=3&&((beat*4|0)%2===0);
+  const k=1-dist,cy=HZ+4+k*30,cw=5+k*14,ch=3+k*8,cx=60+curve*34*Math.pow(1-(cy-HZ)/(BOT-HZ),2);
+  for(let y=cy-ch;y<cy;y++)for(let x=cx-cw;x<cx+cw;x++)px(x,y+sh,0);
+  line(cx-cw,cy-ch+sh,cx+cw,cy-ch+sh,1);line(cx-cw*.6,cy-ch-ch*.5+sh,cx+cw*.6,cy-ch-ch*.5+sh,1);line(cx-cw*.6,cy-ch-ch*.5+sh,cx-cw,cy-ch+sh,1);line(cx+cw*.6,cy-ch-ch*.5+sh,cx+cw,cy-ch+sh,1);
+  const lw=Math.max(1,cw*.25|0),ly=cy-ch*.55;
+  for(let j=0;j<Math.max(1,ch*.25|0);j++)for(let i=0;i<lw;i++){px(cx-cw+1+i,ly+j+sh,2);px(cx+cw-1-i,ly+j+sh,2);}
+  if(blink){const s=PLAN[nb].dir<0?cx-cw-2:cx+cw+1;px(s,ly+sh,1);px(s,ly+1+sh,1);}
+  // rain on the glass, then the car's own frame: roof, pillars, dash, wheel, wipers every two beats
+  for(const d of drops){if(playing||true){d.y+=d.s;d.x-=d.s*.3;if(d.y>92){d.y=-5;d.x=Math.random()*140;}}for(let j=0;j<4;j++)if(((d.x*7)|0)%3)px(d.x+j*.3,d.y-j,1);}
+  for(let y=0;y<12;y++)for(let x=0;x<W;x++)px(x,y,0);line(0,12,119,12,1);
+  for(let y=12;y<BOT;y++){const e=(y-12)*.14;for(let x=0;x<8-e;x++){px(x,y,0);px(119-x,y,0);}}
+  for(let y=BOT;y<H;y++)for(let x=0;x<W;x++)px(x,y,0);line(0,BOT,119,BOT,1);
+  const wa=(10+110*Math.sin(Math.PI*((beat%2)/2)))*Math.PI/180;for(const ox of [32,74]){line(ox,BOT,ox+Math.cos(wa)*40,BOT-Math.sin(wa)*40,0);line(ox-1,BOT,ox-1+Math.cos(wa)*40,BOT-Math.sin(wa)*40,1);}
+  for(let a=Math.PI*1.12;a<Math.PI*1.88;a+=.02)px(42+Math.cos(a)*36,134+Math.sin(a)*30,1);
+  // the distance meter on the dash: a dot per step closer
+  for(let i=0;i<10;i++)px(84+i*3,104,i<Math.round((1-dist)*10)?1:0),px(84+i*3,105,1);
+  txt('BAR '+String(bar).padStart(2,'0'),84,108,1);
+  if(msg)caption(msg,60-(msg.length*4+3)/2|0,60);
+  const im=cx_.createImageData(W,H);for(let i=0;i<W*H;i++){const p=PAL[B[i]];im.data[i*4]=p[0];im.data[i*4+1]=p[1];im.data[i*4+2]=p[2];im.data[i*4+3]=255;}cx_.putImageData(im,0,0);
+  document.getElementById('stat').textContent='bar '+bar+'/32 · distance '+(running?Math.round(dist*100)+'%':'—')+(msg?' · '+msg:'');
+  requestAnimationFrame(draw);}
+const cx_=document.getElementById('scr').getContext('2d');requestAnimationFrame(draw);
+</script>
+</body>
+</html>

@@ -57,6 +57,10 @@ panel of a noir comic.
 
 Case mode plays the six scenes in order and changes on the bar, never in the middle of one.
 
+**THE CHASE.** In the CAR scene the stakeout can turn into a tail: a small game on the FM-1 where the suspect's
+red tail lights turn at every chord change and you steer on the beat with two keys. The road is your pattern: its
+tempo, its chords, its kicks, its rain. Try the sketch on its [mood board](https://saulofilho.github.io/cold-case-fm1/the-chase/).
+
 ## The ideas
 
 - **Red ink.** The screen is black and paper. Only one object per scene has colour (the ember, the umbrella, the
@@ -105,6 +109,7 @@ The FM-1's 240×240 screen shows art drawn at **120×120** and doubled, so every
 | 4 | The chord plan and the generators (groove, bass line, comping, trumpet phrases) | |
 | 5 | The other five scenes, case mode, red ink, rain | |
 | 6 | Stakeout, effect pads (siren, thunder, phone, tape stop), key pressure into the scene | |
+| 6b | **THE CHASE**: a game in the CAR scene, the road bends on the music ([mood board](https://saulofilho.github.io/cold-case-fm1/the-chase/)) | |
 | 7 | Factory cases and sounds, the guide, device tests, 1.0 on the Firmware Hub | |
 
 ## Install
