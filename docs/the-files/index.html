@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<title>THE FILES — mood board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0b0c;--paper:#ece6d6;--blood:#d3121c;--grey:#8d887d;--line:#3b3832;--card:#111112;--manila:#c9b98f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--paper)}
+body{font:16px/1.55 "Courier Prime",ui-monospace,Menlo,monospace;overflow-x:hidden}
+a{color:var(--paper);text-decoration-color:var(--blood)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+canvas.px{display:block;image-rendering:pixelated;max-width:100%;height:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.red{color:var(--blood)}
+.dots{border:0;border-top:4px dotted #4a463e;margin:0}
+header{padding:48px 0 30px}
+.kick{font-size:12px;letter-spacing:.28em;color:var(--grey);text-transform:uppercase;margin-bottom:14px}
+.lede{max-width:720px;font-size:18px;margin:18px 0 0}
+.quote{margin:16px 0 0;color:var(--grey);font-style:italic}
+section{padding:34px 0 10px}
+h2.h{margin:0 0 16px;line-height:0}
+p.note{color:var(--grey);font-size:14px;margin:0 0 14px;max-width:760px}
+/* the case file */
+.file{background:var(--card);border:2px solid var(--line);padding:16px}
+.file .tab{display:inline-block;background:var(--manila);color:var(--ink);font:700 13px "Courier Prime",monospace;letter-spacing:.14em;padding:4px 12px;margin:-16px 0 14px -16px}
+.stamp{float:right;border:3px solid var(--blood);color:var(--blood);font:700 14px "Courier Prime",monospace;letter-spacing:.2em;padding:4px 10px;transform:rotate(-6deg)}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border:2px solid var(--paper);margin-top:8px}
+@media (max-width:700px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.slot{position:relative;border-right:2px solid var(--paper);cursor:pointer;background:var(--ink)}
+.slot:last-child{border-right:0}
+@media (max-width:700px){.slot:nth-child(3){border-right:0}.slot:nth-child(-n+3){border-bottom:2px solid var(--paper)}}
+.slot{overflow:hidden}
+.slot img{display:block;width:100%;image-rendering:pixelated;margin-top:-10%}   /* the scene number is cropped: it would give the order away */
+.slot.sel{outline:3px solid var(--blood);outline-offset:-3px}
+.slot.now::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--paper)}
+.slot .n{position:absolute;left:4px;top:4px;background:var(--paper);color:var(--ink);font:700 11px "Courier Prime",monospace;padding:0 4px}
+.crack{position:absolute;top:0;right:-9px;width:16px;height:100%;z-index:2;pointer-events:none;display:none}
+.slot.bad .crack{display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button{font:700 15px "Courier Prime",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:transparent;
+  border:2px solid var(--paper);padding:8px 14px;cursor:pointer;border-radius:2px}
+button:hover{background:#1d1d1d}
+button.main{background:var(--blood);border-color:var(--blood)}
+.say{font-size:14px;color:var(--grey);min-height:1.5em}
+.say b{color:var(--paper)}
+/* look / accuse */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.look{position:relative;border:2px solid var(--line)}
+.look img{display:block;width:100%;image-rendering:pixelated}
+.ring{position:absolute;border:3px solid var(--blood);border-radius:50%;pointer-events:none;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.15);opacity:.6}}
+.notebook{background:var(--paper);color:var(--ink);padding:16px 18px;font-size:15px;line-height:1.7;
+  background-image:repeating-linear-gradient(transparent 0 25px,#c9c1ad 25px 26px);border:2px solid var(--line)}
+.notebook h3{margin:0 0 6px;font-size:14px;letter-spacing:.2em}
+.notebook li{margin:0}
+.notebook .r{color:var(--blood);font-weight:700}
+.sus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sus figure{margin:0;border:2px solid var(--line);background:var(--card);cursor:pointer}
+.sus figure:hover{border-color:var(--paper)}
+.sus figure.pick{border-color:var(--blood)}
+.sus canvas{width:100%;display:block;image-rendering:pixelated}
+.sus figcaption{font-size:13px;padding:6px 8px;color:var(--grey)}
+.sus figcaption b{color:var(--paper)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{border:2px solid var(--line);background:var(--card);padding:14px 16px}
+.card h3{font:700 15px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}
+.card h3 span{color:var(--blood);margin-right:8px}
+.card p{margin:0;font-size:15px;color:#d4cebf}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.sw div{height:80px;border:2px solid var(--line);display:flex;align-items:flex-end;padding:8px;font-size:12px;letter-spacing:.1em}
+.when{border:2px solid var(--blood);padding:14px 18px;background:var(--card)}
+footer{margin:40px 0 30px;color:var(--grey);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kick">a game in the COLD CASE world · mood board · after the firmware</div>
+  <h1 class="sr">COLD CASE: THE FILES</h1>
+  <div data-px="THE FILES." data-s="12" data-last="2"></div>
+  <p class="lede">Night shift in the records room. Each cold case is one night, told in six scenes that came back
+    out of order. Put the night together, and <b>listen</b>: in the right order the band plays as one song. In every
+    scene one thing is <span class="red">red</span>. That is the evidence.</p>
+  <p class="quote">"The alibi didn't sound right."</p>
+</header>
+<hr class="dots">
+
+<section aria-labelledby="h-order">
+  <h2 class="h" id="h-order"><span class="sr">Order</span><span data-px="ORDER" data-s="5"></span></h2>
+  <p class="note">Try it. Click a panel, then another, to swap them. Then play the strip: a right seam flows on, a
+    wrong one clashes and shows a crack. You can solve it without sound by the cracks.</p>
+  <div class="file">
+    <span class="tab">FILE 001 · THE RAINCOAT</span><span class="stamp" id="stamp">COLD</span>
+    <div class="strip" id="strip"></div>
+    <div class="ctl">
+      <button class="main" id="play">▶ Play the night</button>
+      <button id="shuffle">Shuffle</button>
+      <span class="say" id="say">Six panels. One night. Find the order.</span>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-look">
+  <h2 class="h" id="h-look"><span class="sr">Look and accuse</span><span data-px="LOOK. ACCUSE." data-s="5"></span></h2>
+  <div class="two">
+    <div>
+      <div class="look"><img src="../img/readme/scene-4-club.png" alt="The club, full size"><span class="ring" style="left:2%;top:10%;width:20%;height:13%"></span></div>
+      <p class="note" style="margin-top:8px">LOOK opens a panel full size. Its red object goes in the notebook. Some show only on one beat of the panel's loop.</p>
+    </div>
+    <div>
+      <div class="notebook">
+        <h3>NOTEBOOK · FILE 001</h3>
+        <ul>
+          <li>Office, 11 PM: an ember in the dark. <span class="r">Someone was waiting.</span></li>
+          <li>Alley: a red umbrella under the lamp.</li>
+          <li>Car: police lights in the mirror. <span class="r">Who called them?</span></li>
+          <li>Club: the BAR sign, lit on the trumpet's notes.</li>
+          <li>Station: the file was already on the table.</li>
+          <li>Cemetery: a rose on the grave, fresh.</li>
+        </ul>
+      </div>
+      <p class="note" style="margin-top:12px">ACCUSE: with the night whole, pick who did it and the one red thing that proves it.</p>
+      <div class="sus" id="sus"></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-rules">
+  <h2 class="h" id="h-rules"><span class="sr">Rules of the game</span><span data-px="THE RULES" data-s="5"></span></h2>
+  <div class="cards">
+    <div class="card"><h3><span>1</span>You hear the alibi</h3><p>Each panel holds two bars of the case's song. Its last bass note leads into one next panel only; its chord resolves into one only.</p></div>
+    <div class="card"><h3><span>2</span>Red is evidence</h3><p>The world's red ink: one object per panel. Nothing else on screen is ever red.</p></div>
+    <div class="card"><h3><span>3</span>No theory needed</h3><p>"It flows" or "it breaks". The cracks show it too, and the bass line can be shown under the strip.</p></div>
+    <div class="card"><h3><span>4</span>Harder nights</h3><p>A decoy panel from another case (wrong key, fits nowhere), a silent panel placed by its picture, two orders the music allows and only one the evidence does.</p></div>
+    <div class="card"><h3><span>5</span>Eight nights</h3><p>Eight cases, each a song in its own key and tempo, about twelve places reused with their own time, weather and props.</p></div>
+    <div class="card"><h3><span>6</span>A thread</h3><p>The same red object turns up in a corner of several nights. The eighth case is the night that ties them.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-look2">
+  <h2 class="h" id="h-look2"><span class="sr">The look</span><span data-px="THE LOOK" data-s="5"></span></h2>
+  <p class="note">The firmware's rules, plus the records room: manila folders, rubber stamps, a typewriter notebook.</p>
+  <div class="sw">
+    <div style="background:var(--ink);color:var(--paper)">INK #0B0B0C</div>
+    <div style="background:var(--paper);color:var(--ink)">PAPER #ECE6D6</div>
+    <div style="background:var(--blood);color:var(--paper)">BLOOD #D3121C</div>
+    <div style="background:var(--manila);color:var(--ink)">MANILA #C9B98F (UI only)</div>
+  </div>
+</section>
+
+<section>
+  <div class="when"><b>When:</b> after the COLD CASE firmware is done. Until then this page and the plan wait; the game
+    will reuse the firmware's scenes, band and chord plan as they are by then.</div>
+</section>
+
+<footer><hr class="dots"><p>COLD CASE: THE FILES · mood board · 2026-12-02 · all invented · <a href="../">back to COLD CASE</a></p></footer>
+</div>
+
+<script>
+"use strict";
+const PAL=[[11,11,12],[236,230,214],[211,18,28]];
+const F={A:"010101111101101",B:"110101110101110",C:"011100100100011",D:"110101101101110",E:"111100110100111",F:"111100110100100",
+G:"011100101101011",H:"101101111101101",I:"111010010010111",K:"101101110101101",L:"100100100100111",M:"101111111101101",N:"110101101101101",
+O:"010101101101010",P:"110101110100100",R:"110101110101101",S:"011100010001110",T:"111010010010010",U:"101101101101111",V:"101101101101010",
+W:"101101111111101",Y:"101101010010010"," ":"000000000000000",".":"000000000000010"};
+document.querySelectorAll('[data-px]').forEach(el=>{const t=el.dataset.px,s=+el.dataset.s,last=el.dataset.last;
+  const c=document.createElement('canvas');c.className='px';c.width=(t.length*4-1)*s;c.height=5*s;const g=c.getContext('2d');
+  [...t].forEach((ch,k)=>{const gl=F[ch]||F[' '],col=PAL[k===t.length-1&&last?+last:1];g.fillStyle='rgb('+col+')';
+    for(let i=0;i<15;i++)if(gl[i]==='1')g.fillRect((k*4+i%3)*s,(i/3|0)*s,s,s);});el.setAttribute('aria-hidden','true');el.appendChild(c);});
+
+/* the night: six panels, each two bars on one chord plan; only the right next panel resolves */
+const PANELS=[
+ {img:'scene-1-office',name:'Office',ch:[51,55,59,62],r:36},
+ {img:'scene-2-alley',name:'Alley',ch:[51,55,58,62],r:36},
+ {img:'scene-3-car',name:'Car',ch:[51,55,56,60],r:41},
+ {img:'scene-4-club',name:'Club',ch:[53,56,60,65],r:37},
+ {img:'scene-5-interrogation',name:'Station',ch:[53,56,59,63],r:43},
+ {img:'scene-6-cemetery',name:'Cemetery',ch:[51,55,59,62],r:36},
+];
+let order=[0,1,2,3,4,5],sel=-1,playing=false;
+const strip=document.getElementById('strip'),say=document.getElementById('say'),stamp=document.getElementById('stamp');
+const CRACK='<svg class="crack" viewBox="0 0 16 100" preserveAspectRatio="none"><polyline points="8,0 3,14 12,26 4,40 13,55 5,70 11,84 6,100" fill="none" stroke="#ece6d6" stroke-width="2.5"/></svg>';
+function shuffle(){do{for(let i=5;i>0;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]];}}while(order.every((v,i)=>v===i));draw();}
+function draw(){strip.innerHTML='';order.forEach((p,k)=>{const d=document.createElement('div');d.className='slot'+(k===sel?' sel':'');
+  d.innerHTML='<img src="../img/readme/'+PANELS[p].img+'.png" alt="'+PANELS[p].name+'"><span class="n">'+(k+1)+'</span>'+(k<5?CRACK:'');
+  d.onclick=()=>pick(k);strip.appendChild(d);});}
+function pick(k){if(playing)return;if(sel<0){sel=k;}else{if(sel!==k)[order[sel],order[k]]=[order[k],order[sel]];sel=-1;clearCracks();}draw();}
+function clearCracks(){stamp.textContent='COLD';stamp.style.color=stamp.style.borderColor='';}
+/* sound: a small band (piano chord, plucked bass, brush), a vinyl skip at a wrong seam */
+let ac=null;const mtof=m=>440*Math.pow(2,(m-69)/12);
+function tone(t,f,dur,type,gain,dest){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(gain,t+.01);g.gain.setTargetAtTime(0,t+.02,dur/3);o.connect(g).connect(dest);o.start(t);o.stop(t+dur+.5);}
+function epiano(t,m,dur,out){const f=mtof(m),c=ac.createOscillator(),md=ac.createOscillator(),mg=ac.createGain(),g=ac.createGain();c.frequency.value=f;md.frequency.value=f;
+  mg.gain.setValueAtTime(f*1.2,t);mg.gain.setTargetAtTime(f*.1,t,.3);md.connect(mg).connect(c.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.004);
+  g.gain.setTargetAtTime(.02,t+.01,.5);g.gain.setTargetAtTime(0,t+dur,.1);c.connect(g).connect(out);c.start(t);md.start(t);c.stop(t+dur+.6);md.stop(t+dur+.6);}
+function noise(t,dur,gain,out,f){const b=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const s=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;bp.type='bandpass';bp.frequency.value=f;g.gain.value=gain;s.connect(bp).connect(g).connect(out);s.start(t);}
+async function playNight(){if(playing)return;if(!ac)ac=new AudioContext();await ac.resume();playing=true;sel=-1;draw();
+  const out=ac.createGain();out.gain.value=.8;out.connect(ac.destination);
+  const spb=60/76,bar=spb*4;let t=ac.currentTime+.1,bad=0;const slots=[...strip.children];
+  order.forEach((p,k)=>{const P=PANELS[p],start=t+k*2*bar;
+    setTimeout(()=>{slots.forEach(s=>s.classList.remove('now'));slots[k].classList.add('now');},(start-ac.currentTime)*1000);
+    // a wrong seam: the bass lands a half step off and the record skips
+    const wrongIn=k>0&&order[k-1]+1!==p;
+    if(wrongIn){bad++;noise(start-.02,.12,.5,out,2500);setTimeout(()=>slots[k-1].classList.add('bad'),(start-ac.currentTime)*1000);}
+    for(let b=0;b<2;b++){const bt=start+b*bar;P.ch.forEach((m,i)=>epiano(bt+.02+i*.012,m,bar*.9,out));
+      for(let q=0;q<4;q++){noise(bt+q*spb+(q%2?.018:0),.12,q%2?.35:.12,out,1800);}
+      tone(bt,mtof(P.r+(wrongIn&&b===0?1:0)),spb*1.3,'triangle',.25,out);tone(bt+spb*2,mtof(P.r+7),spb*.9,'triangle',.18,out);}
+    // the last beat leads (a half step below) into the next panel's root: only the right next panel takes it
+    const nx=PANELS[p+1];if(k<5&&nx)tone(start+2*bar-spb,mtof(nx.r-1),spb*.8,'triangle',.2,out);
+  });
+  const end=t+12*bar;setTimeout(()=>{playing=false;slots.forEach(s=>s.classList.remove('now'));
+    if(!bad){stamp.textContent='CLOSED';say.innerHTML='<b>The night holds.</b> Every seam flowed.';}
+    else say.innerHTML='<b>'+bad+' seam'+(bad>1?'s':'')+' broke.</b> Swap panels and play again.';},(end-ac.currentTime)*1000);
+  say.textContent='Playing the night…';}
+document.getElementById('play').onclick=playNight;document.getElementById('shuffle').onclick=()=>{if(!playing){shuffle();clearCracks();say.textContent='Six panels. One night. Find the order.';}};
+shuffle();
+
+/* suspects: three silhouettes, rim lit, in the screen's inks */
+const SUS=[['The client','a raincoat, a hat'],['The singer','bobbed hair, a long coat'],['The driver','a cap, wide shoulders']];
+const susB=document.getElementById('sus');
+SUS.forEach(([n,d],i)=>{const f=document.createElement('figure'),c=document.createElement('canvas');c.width=40;c.height=48;const g=c.getContext('2d');
+  g.fillStyle='rgb(11,11,12)';g.fillRect(0,0,40,48);for(let y=0;y<48;y+=2)for(let x=(y/2)%2;x<40;x+=2)if(x>24){g.fillStyle='rgb(236,230,214)';g.fillRect(x,y,1,1);}
+  const M=document.createElement('canvas');M.width=40;M.height=48;const m=M.getContext('2d');m.fillStyle='#000';
+  m.beginPath();m.arc(20,17,7,0,7);m.fill();m.fillRect(7,26,26,22);
+  if(i===0){m.fillRect(9,9,22,3);m.fillRect(13,3,14,7);}if(i===1){m.beginPath();m.arc(20,15,9,Math.PI,0);m.fill();m.fillRect(11,15,4,9);m.fillRect(25,15,4,9);}
+  if(i===2){m.fillRect(12,8,16,5);m.fillRect(24,11,9,2);m.fillRect(4,26,32,22);}
+  const md=m.getImageData(0,0,40,48).data,on=(x,y)=>x>=0&&y>=0&&x<40&&y<48&&md[(y*40+x)*4+3]>0;
+  for(let y=0;y<48;y++)for(let x=0;x<40;x++)if(on(x,y)){g.fillStyle=(!on(x+1,y)||!on(x,y-1))?'rgb(236,230,214)':'rgb(11,11,12)';g.fillRect(x,y,1,1);}
+  const cap=document.createElement('figcaption');cap.innerHTML='<b>'+n+'</b><br>'+d;f.append(c,cap);
+  f.onclick=()=>{susB.querySelectorAll('figure').forEach(x=>x.classList.remove('pick'));f.classList.add('pick');};susB.appendChild(f);});
+</script>
+</body>
+</html>

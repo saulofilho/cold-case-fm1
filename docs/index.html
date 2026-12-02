@@ -111,6 +111,15 @@ h2.h{margin:0 0 18px;line-height:0}
 .refs figure{margin:0 0 12px;break-inside:avoid;border:2px solid var(--line)}
 .refs img{display:block;width:100%;height:auto}
 .refs figcaption{font-size:12px;padding:6px 8px;color:var(--grey)}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:700px){.games{grid-template-columns:1fr}}
+.game{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;border:2px solid var(--line);background:var(--card);
+  padding:12px;text-decoration:none;color:var(--paper)}
+.game:hover{border-color:var(--blood)}
+.game img{width:120px;height:120px;image-rendering:pixelated;display:block;border:2px solid var(--line)}
+.game span{font-size:15px;color:#d4cebf}
+.game b{color:var(--paper);letter-spacing:.08em}
+.game u{color:var(--paper);text-decoration-color:var(--blood)}
 footer{margin:46px 0 30px;color:var(--grey);font-size:13px;padding-top:16px}
 footer p{margin:12px 0 0;max-width:720px}
 </style>
@@ -132,6 +141,7 @@ footer p{margin:12px 0 0;max-width:720px}
     <a href="#case">The case</a>
     <a href="#evidence">Scenes</a>
     <a href="#rules">Rules</a>
+    <a href="#games">Games</a>
     <a href="#notes">Notes</a>
   </nav>
 </div>
@@ -236,12 +246,25 @@ footer p{margin:12px 0 0;max-width:720px}
   <div class="refs" id="refs"></div>
 </section>
 
+<section id="games" aria-labelledby="h-games">
+  <h2 class="h" id="h-games"><span class="sr">Two games</span><span data-px="TWO GAMES" data-s="5" data-c="1"></span></h2>
+  <div class="games">
+    <a class="game" href="the-chase/">
+      <img src="img/readme/scene-3-car.png" alt="The car scene: the windshield in the rain">
+      <span><b>THE CHASE</b> · on the FM-1. The stakeout turns into a tail: the road bends on your music and you steer on the beat. Phase 6b of the firmware.<br><u>Mood board, playable →</u></span>
+    </a>
+    <a class="game" href="the-files/">
+      <img src="img/readme/scene-5-interrogation.png" alt="The interrogation room seen from above">
+      <span><b>THE FILES</b> · in the browser. Cold cases told in six scenes out of order: put the night back together by ear, find the red evidence, accuse. After the firmware.<br><u>Mood board, playable →</u></span>
+    </a>
+  </div>
+</section>
+
 <section id="notes" aria-labelledby="h-warn">
   <h2 class="h" id="h-warn"><span class="sr">Before you go in</span><span data-px="BEFORE YOU GO IN" data-s="5" data-c="1"></span></h2>
   <div class="warn"><ul>
     <li>COLD CASE is at <b>0.1</b>: it installs, runs and goes back, but the sound and the screens are still the platform's. The band and the scenes above live on this page for now.</li>
     <li>Installing replaces the FM-1's firmware and can erase what the current one keeps in flash. The official firmware can always be put back the same way.</li>
-    <li>Coming later: <a href="the-chase/">THE CHASE</a>, a game in the car scene where the road bends on your music. Its mood board has a playable sketch.</li>
     <li>Free and open source (GPL-3.0), made by one person. Changes are in the <a href="https://github.com/saulofilho/cold-case-fm1/blob/main/CHANGELOG.md">changelog</a>.</li>
   </ul></div>
 </section>
@@ -751,7 +774,7 @@ function drawShot(i){const s=shots[i];if(!s.on)return;SCENES[i].draw();const d=s
 const navA=[...document.querySelectorAll('nav a')];
 const navIo=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const id='#'+e.target.id;
   navA.forEach(a=>a.classList.toggle('on',a.getAttribute('href')===id));}),{rootMargin:'-40% 0px -55% 0px'});
-['top','case','evidence','rules','notes'].forEach(id=>{const el=document.getElementById(id);if(el)navIo.observe(el);});
+['top','case','evidence','rules','games','notes'].forEach(id=>{const el=document.getElementById(id);if(el)navIo.observe(el);});
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;frameN++;

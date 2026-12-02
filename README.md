@@ -61,6 +61,10 @@ Case mode plays the six scenes in order and changes on the bar, never in the mid
 red tail lights turn at every chord change and you steer on the beat with two keys. The road is your pattern: its
 tempo, its chords, its kicks, its rain. Try the sketch on its [mood board](https://saulofilho.github.io/cold-case-fm1/the-chase/).
 
+**THE FILES.** After the firmware, a browser game in the same city: cold cases told in six scenes out of order.
+You put the night back together by ear (the band only flows in the right order), find the red evidence and
+accuse. Its [mood board](https://saulofilho.github.io/cold-case-fm1/the-files/) has a playable strip.
+
 ## The ideas
 
 - **Red ink.** The screen is black and paper. Only one object per scene has colour (the ember, the umbrella, the
