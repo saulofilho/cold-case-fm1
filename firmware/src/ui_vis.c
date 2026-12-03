@@ -10,8 +10,9 @@
  * right, as if MASTER were all the way up: the picture does not follow the volume knob, even at 0), the tracks' peaks (fx.c / drums.c, as the TRACKS meters read them), the notes that started
  * (voice.c vis_hit) and the transport clock. Everything is drawn in the main loop, every other frame, in two
  * bands of 120 rows (the canvas holds 124): no cost to the audio. */
-#define VIS_N 11u
-static const char *const VIS_NAME[VIS_N] = {"TAPE", "SPECTRUM", "SPECTROGRAM", "LISSAJOUS", "VU METERS",
+#include "cc_scene.c"                               /* COLD CASE: the scene engine and the scenes (style 0) */
+#define VIS_N 12u
+static const char *const VIS_NAME[VIS_N] = {"CASE", "TAPE", "SPECTRUM", "SPECTROGRAM", "LISSAJOUS", "VU METERS",
                                             "CIRCLE", "LCD", "BOUNCE", "ORBIT", "WIRES", "OSCILLOSCOPE"};
 /* vis_on, vis_shown_last, vis_name_t: ui_draw.c; vis_style: panel.c (kept with the settings) */
 #define VIS_FFT 512u
@@ -19,7 +20,7 @@ static const char *const VIS_NAME[VIS_N] = {"TAPE", "SPECTRUM", "SPECTROGRAM", "
 #define VIS_SG_H 72u
 static int16_t vis_re[VIS_FFT] __attribute__((section(".pool"))), vis_im[VIS_FFT] __attribute__((section(".pool")));
 static int16_t vis_l[VIS_FFT], vis_r[VIS_FFT];      /* this frame's scope snapshot */
-static uint8_t vis_sg[VIS_SG_H][VIS_SG_W] __attribute__((section(".pool")));
+#define vis_sg ((uint8_t (*)[VIS_SG_W])sc_shared.sg)   /* (shared with the scenes' mask: cc_scene.c) */
 static uint8_t vis_lj[3][256][2];                   /* Lissajous: the last three frames' points */
 static struct {
     int32_t scale, ljscale, peak;                   /* auto-scales (smoothed peaks), this frame's peak */
@@ -676,16 +677,19 @@ static void vis_draw(void)
         cv_begin(240, 120, C_BLACK);
         cv_oy = -(int32_t)(pass * 120u);
         switch (vis_style % VIS_N) {
-        case 0: vis_reel(); break;
-        case 1: vis_spectrum(); break;
-        case 2: vis_spectrogram(); break;
-        case 3: vis_lissajous(); break;
-        case 4: vis_meters(); break;
-        case 5: vis_ring(); break;
-        case 6: vis_lcd(); break;
-        case 7: vis_bounce(); break;
-        case 8: vis_orbit(); break;
-        case 9: vis_wires(); break;
+        case 0:                                         /* COLD CASE: the scene, drawn once, blitted a band a pass */
+            sc_frame(pass, !pass);
+            break;
+        case 1: vis_reel(); break;
+        case 2: vis_spectrum(); break;
+        case 3: vis_spectrogram(); break;
+        case 4: vis_lissajous(); break;
+        case 5: vis_meters(); break;
+        case 6: vis_ring(); break;
+        case 7: vis_lcd(); break;
+        case 8: vis_bounce(); break;
+        case 9: vis_orbit(); break;
+        case 10: vis_wires(); break;
         default: vis_scope(); break;
         }
         if (!pass && (vis_name_t || ui.msg_t)) {    /* the style's name a second (or a message) */
@@ -695,7 +699,7 @@ static void vis_draw(void)
             cv_text(120 - text_w(&FONT_S, s) / 2, 2, &FONT_S, s, C_WHITE);
             if (!ui.msg_t) {
                 fmt_int(n, (int32_t)(vis_style % VIS_N) + 1);
-                str_cpy(n + str_len(n), "/11", 4);
+                str_cpy(n + str_len(n), "/12", 4);
                 cv_text(4, 2, &FONT_S, n, C_DIM);
             }
         }

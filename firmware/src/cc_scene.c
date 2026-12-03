@@ -1,0 +1,424 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 saulofilho (COLD CASE) */
+/* COLD CASE's scene engine (Phase 2a): the screen as a 120 x 120 picture in three inks (0 INK, 1 PAPER, 2 BLOOD),
+ * drawn straight into the canvas (gfx.c cv_px) doubled, one band of 60 picture rows (120 screen rows) at a time. Half-tones are a 4 x 4 Bayer dither (a level
+ * 0..16: 16 is solid), bodies are a mask filled with ink and given one pixel of light on the side the light comes
+ * from (sc_sil), letters are the 3 x 5 font of the website and the boot screen. Integer only (no FPU on the FM-1):
+ * angles are 1024 a turn (sc_sin / sc_cos, Q15), distances come from sc_isqrt.
+ * No picture buffer: each band draws the whole scene, clipped to its rows (the canvas is 240 x 124). The mask shares
+ * the spectrogram's buffer (ui_vis.c vis_sg), unused while a scene is on screen: no pool used. Main loop only. */
+
+#define SC_W 120
+#define SC_H 120
+enum { SC_INK = 0, SC_PAPER = 1, SC_BLOOD = 2 };
+
+/* the spectrogram's history (ui_vis.c, 72 x 48) and the scenes' mask (1 bit a pixel) are never needed together */
+#define SC_SHARED (72u * 48u)
+static union {
+    uint8_t sg[SC_SHARED];
+    uint8_t mask[SC_W * SC_H / 8];
+} sc_shared __attribute__((section(".pool")));
+#define sc_m (sc_shared.mask)
+static uint32_t sc_band;                                /* 0: picture rows 0..59, 1: rows 60..119 */
+static uint16_t sc_pal[4];                              /* the inks, as the canvas stores them */
+static const uint8_t SC_BAY[16] = {0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5};
+static uint32_t sc_rnd = 1955u;
+static int32_t sc_sin(uint32_t a) { return SINE[a & 1023u]; }          /* a: 1024 a turn; Q15 */
+static int32_t sc_cos(uint32_t a) { return SINE[(a + 256u) & 1023u]; }
+
+static uint32_t sc_rand(void)                           /* xorshift: the rain, the flicker */
+{
+    sc_rnd ^= sc_rnd << 13;
+    sc_rnd ^= sc_rnd >> 17;
+    sc_rnd ^= sc_rnd << 5;
+    return sc_rnd;
+}
+static uint32_t sc_isqrt(uint32_t v)
+{
+    uint32_t r = 0, b = 1u << 30;
+    while (b > v)
+        b >>= 2;
+    while (b) {
+        if (v >= r + b) {
+            v -= r + b;
+            r = (r >> 1) + b;
+        } else {
+            r >>= 1;
+        }
+        b >>= 2;
+    }
+    return r;
+}
+
+static void sc_cls(uint32_t c)
+{
+    uint32_t i;
+    for (i = 0; i < 240u * 120u; i++)
+        cv_px[i] = sc_pal[c & 3u];
+}
+/* a picture pixel: a 2 x 2 block of the canvas, if its row is in this band */
+static inline void sc_px(int32_t x, int32_t y, uint32_t c)
+{
+    uint16_t *p, v;
+    y -= (int32_t)(sc_band * 60u);
+    if ((uint32_t)x >= SC_W || (uint32_t)y >= 60u)
+        return;
+    p = cv_px + (uint32_t)y * 480u + (uint32_t)x * 2u;
+    v = sc_pal[c & 3u];
+    p[0] = p[1] = p[240] = p[241] = v;
+}
+/* a dithered pixel: level 0..16 of the colour over what is there */
+static inline void sc_dp(int32_t x, int32_t y, int32_t lvl, uint32_t c)
+{
+    if (lvl > 0 && (int32_t)SC_BAY[((y & 3) << 2) | (x & 3)] < lvl)
+        sc_px(x, y, c);
+}
+static void sc_rect(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t c)
+{
+    int32_t i, j;
+    for (j = y; j < y + h; j++)
+        for (i = x; i < x + w; i++)
+            sc_px(i, j, c);
+}
+static void sc_box(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t c)
+{
+    int32_t i;
+    for (i = x; i < x + w; i++) {
+        sc_px(i, y, c);
+        sc_px(i, y + h - 1, c);
+    }
+    for (i = y; i < y + h; i++) {
+        sc_px(x, i, c);
+        sc_px(x + w - 1, i, c);
+    }
+}
+static void sc_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t lvl, uint32_t c)
+{
+    int32_t dx = x1 > x0 ? x1 - x0 : x0 - x1, sx = x0 < x1 ? 1 : -1;
+    int32_t dy = -(y1 > y0 ? y1 - y0 : y0 - y1), sy = y0 < y1 ? 1 : -1, e = dx + dy, e2;
+    for (;;) {
+        if (lvl >= 16)
+            sc_px(x0, y0, c);
+        else
+            sc_dp(x0, y0, lvl, c);
+        if (x0 == x1 && y0 == y1)
+            break;
+        e2 = 2 * e;
+        if (e2 >= dy) {
+            e += dy;
+            x0 += sx;
+        }
+        if (e2 <= dx) {
+            e += dx;
+            y0 += sy;
+        }
+    }
+}
+/* an arc of an ellipse, angles a0..a1 in 1024ths of a turn (0 = right, 256 = down) */
+static void sc_arc(int32_t cx, int32_t cy, int32_t rx, int32_t ry, int32_t a0, int32_t a1, int32_t lvl, uint32_t c)
+{
+    int32_t a, step = 1024 / (8 * (rx + ry) + 8) + 1, lx = 0, ly = 0, first = 1;
+    for (a = a0; a <= a1 + step - 1; a += step) {
+        int32_t aa = a > a1 ? a1 : a;
+        int32_t x = cx + ((sc_cos((uint32_t)aa) * rx + 16384) >> 15);
+        int32_t y = cy + ((sc_sin((uint32_t)aa) * ry + 16384) >> 15);
+        if (!first)
+            sc_line(lx, ly, x, y, lvl, c);
+        lx = x;
+        ly = y;
+        first = 0;
+    }
+}
+
+/* ---- the mask: shapes for a body, then sc_sil fills them with ink and lights one edge ---- */
+static void sc_mclr(void)
+{
+    uint32_t i;
+    for (i = 0; i < sizeof sc_m; i++)
+        sc_m[i] = 0;
+}
+static inline void sc_mset(int32_t x, int32_t y)
+{
+    uint32_t i;
+    if ((uint32_t)x >= SC_W || (uint32_t)y >= SC_H)
+        return;
+    i = (uint32_t)y * SC_W + (uint32_t)x;
+    sc_m[i >> 3] |= (uint8_t)(1u << (i & 7u));
+}
+static inline int sc_mget(int32_t x, int32_t y)
+{
+    uint32_t i;
+    if ((uint32_t)x >= SC_W || (uint32_t)y >= SC_H)
+        return 0;
+    i = (uint32_t)y * SC_W + (uint32_t)x;
+    return (sc_m[i >> 3] >> (i & 7u)) & 1u;
+}
+static void sc_mrect(int32_t x, int32_t y, int32_t w, int32_t h)
+{
+    int32_t i, j;
+    for (j = y; j < y + h; j++)
+        for (i = x; i < x + w; i++)
+            sc_mset(i, j);
+}
+static void sc_mdisc(int32_t cx, int32_t cy, int32_t r)
+{
+    int32_t x, y;
+    for (y = -r; y <= r; y++)
+        for (x = -r; x <= r; x++)
+            if (x * x + y * y <= r * r + r / 2)
+                sc_mset(cx + x, cy + y);
+}
+/* a polygon, even-odd, points as x0, y0, x1, y1 .. */
+static void sc_mpoly(const int32_t *p, uint32_t n)
+{
+    int32_t y0 = 9999, y1 = -9999, x0 = 9999, x1 = -9999, x, y;
+    uint32_t i, j;
+    for (i = 0; i < n; i++) {
+        if (p[2 * i] < x0) x0 = p[2 * i];
+        if (p[2 * i] > x1) x1 = p[2 * i];
+        if (p[2 * i + 1] < y0) y0 = p[2 * i + 1];
+        if (p[2 * i + 1] > y1) y1 = p[2 * i + 1];
+    }
+    for (y = y0; y <= y1; y++)
+        for (x = x0; x <= x1; x++) {
+            int in = 0;
+            int32_t tx = 2 * x + 1, ty = 2 * y + 1;              /* the pixel's centre, in half pixels */
+            for (i = 0, j = n - 1u; i < n; j = i++) {
+                int32_t xi = 2 * p[2 * i], yi = 2 * p[2 * i + 1], xj = 2 * p[2 * j], yj = 2 * p[2 * j + 1];
+                if ((yi > ty) != (yj > ty) && tx < xi + (xj - xi) * (ty - yi) / (yj - yi))
+                    in = !in;
+            }
+            if (in)
+                sc_mset(x, y);
+        }
+}
+/* fill the mask with ink; a masked pixel whose neighbour toward the light (dirs: pairs of dx, dy) is outside gets
+ * the light, at level lvl (16 = a solid line) */
+static void sc_sil(const int8_t *dirs, uint32_t nd, int32_t lvl)
+{
+    int32_t x, y;
+    uint32_t k;
+    for (y = 0; y < SC_H; y++)
+        for (x = 0; x < SC_W; x++) {
+            if (!sc_mget(x, y))
+                continue;
+            sc_px(x, y, SC_INK);
+            for (k = 0; k < nd; k++)
+                if (!sc_mget(x + dirs[2 * k], y + dirs[2 * k + 1])) {
+                    if (lvl >= 16)
+                        sc_px(x, y, SC_PAPER);
+                    else
+                        sc_dp(x, y, lvl, SC_PAPER);
+                    break;
+                }
+        }
+}
+
+/* ---- the 3 x 5 letters (rows of 3 bits, top first), the comic caption ---- */
+static const uint16_t SC_FONT[64] = {          /* ' ' .. '_' : 15 bits, bit 14 = top left */
+    0x0000, 0x2482, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x2400, 0x0000, 0x0000, 0x0000, 0x0000, 0x0014, 0x01C0,
+    0x0002, 0x12A4, 0x7B6F, 0x2C97, 0x62A7, 0x628E, 0x5BC9, 0x798E, 0x39EF, 0x7292, 0x7BEF, 0x7BCE, 0x0410, 0x0000,
+    0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x2BED, 0x6BAE, 0x3923, 0x6B6E, 0x79A7, 0x79A4, 0x396B, 0x5BED, 0x7497,
+    0x126A, 0x5BAD, 0x4927, 0x5FED, 0x6B6D, 0x2B6A, 0x6BA4, 0x2B73, 0x6BAD, 0x388E, 0x7492, 0x5B6F, 0x5B6A, 0x5BFD,
+    0x5AAD, 0x5A92, 0x72A7, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+};
+static int32_t sc_text(const char *s, int32_t x, int32_t y, uint32_t c)
+{
+    for (; *s; s++) {
+        uint32_t ch = (uint8_t)*s, g, i;
+        if (ch >= 'a' && ch <= 'z')
+            ch -= 32u;
+        if (ch == 0xB7u)                        /* the middle dot of "SCENE 2 · ALLEY" (Latin-1) */
+            g = 0x0080;
+        else
+            g = ch >= 32u && ch < 96u ? SC_FONT[ch - 32u] : 0u;
+        for (i = 0; i < 15u; i++)
+            if (g & (1u << (14u - i)))
+                sc_px(x + (int32_t)(i % 3u), y + (int32_t)(i / 3u), c);
+        x += 4;
+    }
+    return x;
+}
+static int32_t sc_text_w(const char *s)
+{
+    int32_t n = 0;
+    while (*s++)
+        n++;
+    return n * 4 - 1;
+}
+static void sc_caption(const char *s, int32_t x, int32_t y)
+{
+    int32_t w = sc_text_w(s) + 4;
+    sc_rect(x, y, w, 9, SC_PAPER);
+    sc_box(x, y, w, 9, SC_INK);
+    sc_text(s, x + 2, y + 2, SC_INK);
+}
+
+/* ---- rain: one diagonal (~72 degrees), drops in 1/16 pixel ---- */
+#define SC_DROPS 160u
+static struct { int16_t x, y; uint8_t l, s; } sc_drop[SC_DROPS];
+static uint8_t sc_rain_ready;
+static void sc_rain_init(void)
+{
+    uint32_t i;
+    for (i = 0; i < SC_DROPS; i++) {
+        sc_drop[i].x = (int16_t)(sc_rand() % (150u * 16u));
+        sc_drop[i].y = (int16_t)(sc_rand() % (130u * 16u));
+        sc_drop[i].l = (uint8_t)(3u + sc_rand() % 5u);
+        sc_drop[i].s = (uint8_t)(36u + sc_rand() % 26u);       /* 2.3 .. 3.9 px a frame */
+    }
+    sc_rain_ready = 1;
+}
+/* n drops; vis(x, y) says how visible a drop is there (0 = hidden, 16 = all of them); ground: where they splash */
+static void sc_rain(uint32_t n, int32_t (*vis)(int32_t, int32_t), int32_t ground, int step)
+{
+    uint32_t i;
+    if (!sc_rain_ready)
+        sc_rain_init();
+    if (n > SC_DROPS)
+        n = SC_DROPS;
+    for (i = 0; i < n; i++) {
+        int32_t j, keep = (int32_t)((i * 2654435761u) >> 28);        /* this drop's place among 16 */
+        if (step) {
+            sc_drop[i].y = (int16_t)(sc_drop[i].y + sc_drop[i].s);
+            sc_drop[i].x = (int16_t)(sc_drop[i].x - (sc_drop[i].s * 5) / 16);
+            if (sc_drop[i].y > ground * 16 || sc_drop[i].y > 126 * 16) {
+                if (sc_drop[i].y <= 126 * 16 && (sc_rand() & 1u)) {       /* a splash where it lands */
+                    int32_t sx = sc_drop[i].x >> 4;
+                    sc_px(sx - 1, ground, SC_PAPER);
+                    sc_px(sx + 1, ground, SC_PAPER);
+                }
+                sc_drop[i].y = (int16_t)-(int32_t)(sc_rand() % 320u);
+                sc_drop[i].x = (int16_t)(sc_rand() % (160u * 16u));
+            }
+        }
+        for (j = 0; j < sc_drop[i].l; j++) {
+            int32_t x = (sc_drop[i].x + j * 5) >> 4, y = (sc_drop[i].y >> 4) - j;
+            int32_t v = vis ? vis(x, y) : 16;
+            if (v >= 16 || (v > 0 && keep < v))
+                sc_px(x, y, SC_PAPER);
+        }
+    }
+}
+
+/* ======== the scenes ======== */
+/* the scene's state from the music; Phase 2a draws them still, 2b feeds them from the sequencer */
+static struct {
+    int32_t beat_q8;            /* beats since the start, 1/256 */
+    uint8_t red, kick, snare;   /* the red-ink track playing; a kick, a snare (0..255, fading) */
+    uint8_t rain;               /* 0..16 */
+} sc = {13926, 1, 0, 0, 10};                         /* 2a: still, the walker at x 56, the umbrella red */
+
+/* 2 ALLEY: a lamp, wet brick that shows only near its light, a door far back, someone walking with an umbrella */
+#define AL_LX 34
+#define AL_LY 22
+static int32_t al_lamp = 15;                                    /* the lamp's light, 0..16 (it flickers on snares) */
+static int al_cone(int32_t x, int32_t y)
+{
+    int32_t dx = x - AL_LX;
+    if (dx < 0)
+        dx = -dx;
+    return y > 24 && y < 100 && dx * 100 < (y - 24) * 32 + 200;
+}
+static int32_t al_rain_vis(int32_t x, int32_t y)
+{
+    return al_cone(x, y) ? 16 : 5;
+}
+static void scene_alley(int step)
+{
+    int32_t x, y, fx, i;
+    sc_cls(SC_INK);
+    if (step)                                           /* (once a frame: both bands see the same lamp) */
+        al_lamp = sc.snare > 160 && (sc_rand() % 3u) == 0 ? 6 : 15;
+    /* the brick wall on the right: mortar lines lit by the lamp's distance */
+    for (y = 0; y < 100; y++)
+        for (x = 72; x < 120; x++) {
+            int mort = (y % 6) == 0 || ((x + ((y / 6) % 2) * 5) % 10) == 0;
+            if (mort) {
+                int32_t d = (int32_t)sc_isqrt((uint32_t)((x - AL_LX) * (x - AL_LX) + (y - AL_LY) * (y - AL_LY)));
+                int32_t l = al_lamp * (92 - d) / 80;                   /* (1.15 - d / 80) x the lamp */
+                sc_dp(x, y, l, SC_PAPER);
+            }
+        }
+    sc_line(72, 0, 72, 99, al_lamp * 13 / 16, SC_PAPER);
+    /* the building on the left and its fire escape */
+    for (y = 10; y < 96; y += 22) {
+        sc_line(0, y, 14, y, 6, SC_PAPER);
+        sc_line(14, y, 2, y + 22, 4, SC_PAPER);
+    }
+    sc_line(15, 0, 15, 99, 6, SC_PAPER);
+    /* a doorway far back */
+    for (y = 64; y < 98; y++)
+        for (x = 52; x < 62; x++)
+            sc_dp(x, y, 2, SC_PAPER);
+    sc_box(51, 63, 12, 35, SC_PAPER);
+    /* the lamp and its dithered cone */
+    sc_line(30, 22, 30, 100, 16, SC_PAPER);
+    sc_line(30, 20, 37, 20, 16, SC_PAPER);
+    sc_rect(33, 20, 6, 4, SC_PAPER);
+    for (y = 25; y < 100; y++)
+        for (x = 0; x < 72; x++)
+            if (al_cone(x, y))
+                sc_dp(x, y, al_lamp * 9 * (100 - (y - 24)) / (16 * 100) + 1, SC_PAPER);
+    /* the wet ground and the lamp's reflection */
+    sc_line(0, 100, 119, 100, 8, SC_PAPER);
+    for (y = 102; y < 120; y += 2)
+        sc_line(AL_LX - 1, y, AL_LX + 1, y, al_lamp * 13 / 16, SC_PAPER);
+    for (x = 0; x < 120; x++)
+        if ((x * 7) % 11 == 0)
+            sc_px(x, 101 + (x % 5), SC_PAPER);
+    /* the rain: thin outside the light, all of it inside */
+    sc_rain(150u * sc.rain / 16u + 20u, al_rain_vis, 100, step);
+    /* the walker: steps on each beat, from the left into the light (still in 2a: under the lamp's edge) */
+    fx = -12 + (int32_t)((sc.beat_q8 * 5 / 4 / 256) % 146);
+    {
+        int32_t hat[8] = {fx - 4, 51, fx - 3, 48, fx + 3, 48, fx + 4, 51};
+        int32_t coat[8] = {fx - 6, 62, fx + 6, 62, fx + 8, 90, fx - 8, 90};
+        int32_t leg1[8] = {fx - 4, 90, fx - 1, 90, fx - 5, 100, fx - 8, 100};
+        int32_t leg2[8] = {fx + 1, 90, fx + 4, 90, fx + 6, 100, fx + 3, 100};
+        static const int8_t LIT_L[6] = {-1, 0, 0, -1, -1, -1}, LIT_R[6] = {1, 0, 0, -1, 1, -1};
+        int stepping = (sc.beat_q8 >> 7) & 1;
+        sc_mclr();
+        sc_mdisc(fx, 57, 4);
+        sc_mrect(fx - 6, 53, 12, 1);
+        sc_mpoly(hat, 4);
+        sc_mpoly(coat, 4);
+        if (stepping) {
+            sc_mpoly(leg1, 4);
+            sc_mpoly(leg2, 4);
+        } else {
+            sc_mrect(fx - 3, 90, 3, 10);
+            sc_mrect(fx + 1, 90, 3, 10);
+        }
+        sc_sil(fx > AL_LX ? LIT_L : LIT_R, 3, (fx - AL_LX < 40 && AL_LX - fx < 40) ? 16 : 10);
+        /* the umbrella: red while the red-ink track plays */
+        sc_line(fx + 5, 62, fx + 5, 44, 16, SC_PAPER);
+        if (sc.red) {
+            for (y = 0; y <= 9; y++)
+                for (i = -12; i <= 12; i++)
+                    if (i * i * 81 + y * y * 144 <= 144 * 81)
+                        sc_px(fx + 5 + i, 44 - y, SC_BLOOD);
+        }
+        sc_arc(fx + 5, 44, 12, 9, 512, 1024, 16, sc.red ? SC_BLOOD : SC_PAPER);
+        sc_line(fx - 7, 44, fx + 17, 44, 16, sc.red ? SC_BLOOD : SC_PAPER);
+    }
+}
+
+/* the scene on the screen, every other frame (ui_vis.c vis_draw: two bands) */
+static const char *const SC_CAP[6] = {"SHE CAME IN WITH THE RAIN.", "THE ALLEY KNEW MY NAME.", "3 AM. NOBODY CAME OUT.",
+                                      "THE SAX TOLD THE TRUTH.", "THE LAMP TALKED. HE DIDN'T.", "CASE CLOSED. NOT THE RAIN."};
+/* draw the scene into the canvas band (0 or 1); step: advance the rain (the first band of a frame only) */
+static void sc_frame(uint32_t band, int step)
+{
+    sc_band = band;
+    sc_pal[0] = sc_pal[3] = swap16(RGB(11, 11, 12));
+    sc_pal[1] = swap16(RGB(236, 230, 214));
+    sc_pal[2] = swap16(RGB(211, 18, 28));
+    scene_alley(step);
+    sc_caption("SCENE 2 \xB7 ALLEY", 2, 2);
+    {
+        const char *c = SC_CAP[1];
+        int32_t w = sc_text_w(c) + 4;
+        sc_caption(c, SC_W - 2 - w, 108);
+    }
+}
