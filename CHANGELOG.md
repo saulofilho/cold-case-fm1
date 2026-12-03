@@ -9,6 +9,11 @@
 - The alley moves with the music: the walker steps on the beat (the transport's, or a free count at the song's tempo
   when stopped), a kick drops a ripple in a puddle, the other drum hits make the street lamp flicker, and the
   umbrella turns red only while the selected track sounds (the red ink).
+- RAIN: the rain on screen follows GLO > TEXTURE's level when its source is RAIN, so the rain you hear and the rain you
+  see are one control (a drizzle otherwise). In a storm (level ~104 and up) lightning now and then flips the inks for
+  a moment; the red stays red.
+- The narration caption ("THE ALLEY KNEW MY NAME.") shows for the scene's first seven seconds, and again each time
+  the scene is opened.
 - `tests/scene_test.c` draws the alley on the host, checks it and writes it as a picture.
 
 ## 0.1 (Phase 1: identity)

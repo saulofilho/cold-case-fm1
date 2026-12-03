@@ -308,10 +308,26 @@ static struct {
     uint8_t red, kick, snare;   /* the red-ink track sounding; the kick, a drum hit that is not a kick (0..255, fading) */
     uint8_t rain;               /* 0..16 */
     uint8_t kick_last;          /* (the kick a frame ago: a new kick is one that rose) */
-} sc = {0, 0, 0, 0, 10, 0};
-/* one drawn frame's music: the beat, the kick's level, a drum hit on this frame, the red-ink track sounding */
-static void sc_feed(int32_t beat_q8, uint32_t kick, int drum_hit, int red_on)
+    uint8_t flash;              /* lightning: frames left with the inks flipped */
+    uint32_t last_ms, cap_until, next_flash;
+} sc = {0, 0, 0, 0, 4, 0, 0, 0, 0, 0};
+#define SC_CAP_MS 7000u          /* the narration caption: the first seven seconds of a scene */
+#define SC_STORM 13u             /* rain at or above this: now and then, lightning */
+/* one drawn frame's music: the beat, the kick's level, a drum hit on this frame, the red-ink track sounding, the
+ * rain (0..16) and the clock (ms). A scene that was not drawn for a second counts as opened again: its caption shows */
+static void sc_feed(int32_t beat_q8, uint32_t kick, int drum_hit, int red_on, uint32_t rain, uint32_t now_ms)
 {
+    if (now_ms - sc.last_ms > 1000u || !sc.cap_until)
+        sc.cap_until = now_ms + SC_CAP_MS;
+    sc.last_ms = now_ms;
+    sc.rain = (uint8_t)(rain > 16u ? 16u : rain);
+    if (sc.flash)
+        sc.flash--;
+    else if (sc.rain >= SC_STORM && (int32_t)(now_ms - sc.next_flash) >= 0) {
+        if (sc.next_flash)
+            sc.flash = 3;                               /* (the first storm only arms the clock) */
+        sc.next_flash = now_ms + 8000u + sc_rand() % 12000u;
+    }
     sc.kick_last = sc.kick;
     sc.beat_q8 = beat_q8;
     sc.kick = (uint8_t)(kick > 255u ? 255u : kick);
@@ -447,10 +463,15 @@ static void sc_frame(uint32_t band, int step)
     sc_band = band;
     sc_pal[0] = sc_pal[3] = swap16(RGB(11, 11, 12));
     sc_pal[1] = swap16(RGB(236, 230, 214));
+    if (sc.flash & 1u) {                                /* lightning: ink and paper trade places, the red stays */
+        uint16_t t = sc_pal[0];
+        sc_pal[0] = sc_pal[3] = sc_pal[1];
+        sc_pal[1] = t;
+    }
     sc_pal[2] = swap16(RGB(211, 18, 28));
     scene_alley(step);
     sc_caption("SCENE 2 \xB7 ALLEY", 2, 2);
-    {
+    if ((int32_t)(sc.cap_until - sc.last_ms) > 0) {     /* the narration, the scene's first seconds only */
         const char *c = SC_CAP[1];
         int32_t w = sc_text_w(c) + 4;
         sc_caption(c, SC_W - 2 - w, 108);
