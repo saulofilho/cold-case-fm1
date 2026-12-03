@@ -5,7 +5,10 @@
 - The scene engine (`firmware/src/cc_scene.c`): a 120×120 picture in three inks, doubled on the screen, 4×4 Bayer
   dither, silhouettes with one edge of rim light, the 3×5 letters, comic captions, rain at 72°. It draws straight into
   the screen's canvas a band at a time and borrows the spectrogram's buffer for its mask: no extra pool memory.
-- HOME on HOME now opens on **CASE**, the first of twelve visualiser styles: the ALLEY scene, still for now.
+- HOME on HOME now opens on **CASE**, the first of twelve visualiser styles: the ALLEY scene.
+- The alley moves with the music: the walker steps on the beat (the transport's, or a free count at the song's tempo
+  when stopped), a kick drops a ripple in a puddle, the other drum hits make the street lamp flicker, and the
+  umbrella turns red only while the selected track sounds (the red ink).
 - `tests/scene_test.c` draws the alley on the host, checks it and writes it as a picture.
 
 ## 0.1 (Phase 1: identity)

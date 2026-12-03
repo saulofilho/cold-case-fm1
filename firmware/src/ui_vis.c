@@ -678,6 +678,8 @@ static void vis_draw(void)
         cv_oy = -(int32_t)(pass * 120u);
         switch (vis_style % VIS_N) {
         case 0:                                         /* COLD CASE: the scene, drawn once, blitted a band a pass */
+            if (!pass)                                  /* the music, once a frame: beat, kick, drum hit, red ink */
+                sc_feed((int32_t)vis_beat_q8(), vs.kick, vs.flash[3] == 8u, vs.flash[song.sel & 3u] != 0u);
             sc_frame(pass, !pass);
             break;
         case 1: vis_reel(); break;

@@ -302,17 +302,32 @@ static void sc_rain(uint32_t n, int32_t (*vis)(int32_t, int32_t), int32_t ground
 }
 
 /* ======== the scenes ======== */
-/* the scene's state from the music; Phase 2a draws them still, 2b feeds them from the sequencer */
+/* the scene's state from the music (ui_vis.c feeds it every drawn frame: sc_feed) */
 static struct {
-    int32_t beat_q8;            /* beats since the start, 1/256 */
-    uint8_t red, kick, snare;   /* the red-ink track playing; a kick, a snare (0..255, fading) */
+    int32_t beat_q8;            /* beats since the start, 1/256 (the transport's, or a free count when stopped) */
+    uint8_t red, kick, snare;   /* the red-ink track sounding; the kick, a drum hit that is not a kick (0..255, fading) */
     uint8_t rain;               /* 0..16 */
-} sc = {13926, 1, 0, 0, 10};                         /* 2a: still, the walker at x 56, the umbrella red */
+    uint8_t kick_last;          /* (the kick a frame ago: a new kick is one that rose) */
+} sc = {0, 0, 0, 0, 10, 0};
+/* one drawn frame's music: the beat, the kick's level, a drum hit on this frame, the red-ink track sounding */
+static void sc_feed(int32_t beat_q8, uint32_t kick, int drum_hit, int red_on)
+{
+    sc.kick_last = sc.kick;
+    sc.beat_q8 = beat_q8;
+    sc.kick = (uint8_t)(kick > 255u ? 255u : kick);
+    if (drum_hit && sc.kick < 200u)
+        sc.snare = 255;
+    else
+        sc.snare = (uint8_t)(sc.snare > 60u ? sc.snare - 60u : 0u);
+    sc.red = (uint8_t)(red_on != 0);
+}
 
 /* 2 ALLEY: a lamp, wet brick that shows only near its light, a door far back, someone walking with an umbrella */
 #define AL_LX 34
 #define AL_LY 22
 static int32_t al_lamp = 15;                                    /* the lamp's light, 0..16 (it flickers on snares) */
+#define AL_RIPS 6u
+static struct { int8_t x, y; uint8_t r; } al_rip[AL_RIPS];    /* the puddles' ripples (r 0 = none) */
 static int al_cone(int32_t x, int32_t y)
 {
     int32_t dx = x - AL_LX;
@@ -326,7 +341,8 @@ static int32_t al_rain_vis(int32_t x, int32_t y)
 }
 static void scene_alley(int step)
 {
-    int32_t x, y, fx, i;
+    int32_t x, y, fx;
+    uint32_t i;
     sc_cls(SC_INK);
     if (step)                                           /* (once a frame: both bands see the same lamp) */
         al_lamp = sc.snare > 160 && (sc_rand() % 3u) == 0 ? 6 : 15;
@@ -367,6 +383,24 @@ static void scene_alley(int step)
     for (x = 0; x < 120; x++)
         if ((x * 7) % 11 == 0)
             sc_px(x, 101 + (x % 5), SC_PAPER);
+    /* a kick drops a ripple in a puddle; it spreads and fades in about a second */
+    if (step) {
+        if (sc.kick > 200u && sc.kick > sc.kick_last + 40u) {
+            for (i = 0; i < AL_RIPS && al_rip[i].r; i++)
+                ;
+            if (i < AL_RIPS) {
+                al_rip[i].x = (int8_t)(10 + (int32_t)(sc_rand() % 100u));
+                al_rip[i].y = (int8_t)(104 + (int32_t)(sc_rand() % 12u));
+                al_rip[i].r = 1;
+            }
+        }
+        for (i = 0; i < AL_RIPS; i++)
+            if (al_rip[i].r && ++al_rip[i].r > 12u)
+                al_rip[i].r = 0;
+    }
+    for (i = 0; i < AL_RIPS; i++)
+        if (al_rip[i].r)
+            sc_arc(al_rip[i].x, al_rip[i].y, al_rip[i].r, al_rip[i].r * 3 / 10 + 1, 0, 1024, 16 - (int32_t)al_rip[i].r, SC_PAPER);
     /* the rain: thin outside the light, all of it inside */
     sc_rain(150u * sc.rain / 16u + 20u, al_rain_vis, 100, step);
     /* the walker: steps on each beat, from the left into the light (still in 2a: under the lamp's edge) */
@@ -395,9 +429,9 @@ static void scene_alley(int step)
         sc_line(fx + 5, 62, fx + 5, 44, 16, SC_PAPER);
         if (sc.red) {
             for (y = 0; y <= 9; y++)
-                for (i = -12; i <= 12; i++)
-                    if (i * i * 81 + y * y * 144 <= 144 * 81)
-                        sc_px(fx + 5 + i, 44 - y, SC_BLOOD);
+                for (x = -12; x <= 12; x++)
+                    if (x * x * 81 + y * y * 144 <= 144 * 81)
+                        sc_px(fx + 5 + x, 44 - y, SC_BLOOD);
         }
         sc_arc(fx + 5, 44, 12, 9, 512, 1024, 16, sc.red ? SC_BLOOD : SC_PAPER);
         sc_line(fx - 7, 44, fx + 17, 44, 16, sc.red ? SC_BLOOD : SC_PAPER);

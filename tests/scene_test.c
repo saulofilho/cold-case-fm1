@@ -51,6 +51,7 @@ int main(int argc, char **argv)
     uint32_t n[4] = {0, 0, 0, 0}, x, y, redx0 = 999, redx1 = 0, redy0 = 999, redy1 = 0, moved = 0;
     static uint8_t before[SC_H][SC_W];
     FILE *f;
+    sc_feed(13926, 0, 0, 1);                           /* the walker at the lamp's edge, the red-ink track sounding */
     render(0);
     for (y = 0; y < SC_H; y++)
         for (x = 0; x < SC_W; x++) {
@@ -77,7 +78,39 @@ int main(int argc, char **argv)
         for (x = 0; x < SC_W; x++)
             moved += before[y][x] != pic[y][x];
     check(moved > 20u, "the rain falls between frames");
+    /* the music: no red without its track; a kick drops a ripple; the walker steps on the beat */
+    {
+        uint32_t reds = 0, rip = 0;
+        sc_feed(13926, 0, 0, 0);
+        render(0);
+        for (y = 0; y < SC_H; y++)
+            for (x = 0; x < SC_W; x++)
+                reds += pic[y][x] == SC_BLOOD;
+        check(reds == 0, "no red while the red-ink track is silent");
+        sc_feed(13926, 255, 1, 0);
+        render(1);
+        for (x = 0; x < AL_RIPS; x++)
+            rip += al_rip[x].r != 0;
+        check(rip == 1, "a kick drops one ripple in a puddle");
+        sc_feed(13926, 235, 0, 0);
+        render(1);
+        rip = 0;
+        for (x = 0; x < AL_RIPS; x++)
+            rip += al_rip[x].r != 0;
+        check(rip == 1, "a fading kick drops no second ripple");
+        sc_feed(13926 + 128, 0, 0, 1);
+        render(0);
+        memcpy(before, pic, sizeof pic);
+        sc_feed(13926 + 256, 0, 0, 1);
+        render(0);
+        moved = 0;
+        for (y = 60; y < 100; y++)
+            for (x = 40; x < 75; x++)
+                moved += before[y][x] != pic[y][x];
+        check(moved > 10u, "the walker's legs change with the beat");
+    }
     /* the picture */
+    sc_feed(13926, 0, 0, 1);
     render(0);
     f = fopen(out, "wb");
     if (f) {
