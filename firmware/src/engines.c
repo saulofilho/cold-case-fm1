@@ -28,6 +28,7 @@ static inline int32_t soft_knee(int32_t y, int32_t k)   /* linear up to k, then 
 #include "eng_acid.c"           /* ACID: X0X's TB-303 (Charles Vestal, GPL-3.0; Open303, MIT) */
 #include "eng_juno.c"           /* JUNO: FM-106's Juno-106 voice (PatttF, GPL-3.0; after ultramaster KR-106) */
 #include "eng_prism.c"          /* PRISM: models of Plaits (Emilie Gillet, MIT), fixed point: prism_dsp.c */
+#include "eng_noir.c"           /* NOIR: COLD CASE's band (KEYS, BASS, HORN) */
 
 static void gone_note_on(track_t *t, voice_t *v) { (void)t; (void)v; }
 static void gone_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
@@ -101,12 +102,14 @@ static const engine_t *const ENGINES[NENGINES] = {&ENG_GONE, &ENG_GONE, &ENG_GON
 #if FELUCCA_SLICE
                                                     &ENG_SLICE,
 #endif
-                                                    &ENG_PRISM, &ENG_ELEM, &ENG_ACID, &ENG_JUNO,
+                                                    &ENG_PRISM, &ENG_ELEM, &ENG_ACID, &ENG_JUNO, &ENG_NOIR,
 };
 /* the engines each synth track may play (the drum track: none). PRESETS lists only theirs */
 static int eng_allowed(const track_t *t, uint32_t e)
 {
     uint32_t p = (uint32_t)(t - trk);
+    if (e == ENGI_NOIR && p < NPART)                 /* COLD CASE: the band plays on any synth track */
+        return 1;
     return p == 0u ? (e == ENGI_ACID || e == ENGI_JUNO) : p == 1u ? e == ENGI_ELEM : p == 2u ? e == ENGI_PRISM : 0;
 }
 static uint32_t eng_default(const track_t *t)        /* the engine a track falls back to */

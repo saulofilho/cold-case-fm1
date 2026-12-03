@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (Phase 3: the band)
+
+- NOIR, the band's engine (`firmware/src/eng_noir.c`), on any synth track: KEYS (two-operator FM electric piano with
+  a tine and tremolo), BASS (a plucked upright that darkens as it rings), HORN (a muted trumpet: scoop, breath,
+  late vibrato). Every note differs a little (HUMAN), and velocity changes the tone. Nine presets, first in PRESETS.
+- `tests/noir_test.c`: bounded, never the same twice, velocity in the tone, darker as it rings, the horn's scoop.
+
 ## Unreleased (Phase 2: the screen)
 
 - The scene engine (`firmware/src/cc_scene.c`): a 120×120 picture in three inks, doubled on the screen, 4×4 Bayer
