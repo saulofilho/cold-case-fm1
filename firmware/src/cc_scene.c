@@ -312,13 +312,28 @@ static struct {
     uint32_t last_ms, cap_until, bolts;      /* bolts: the city's lightning flashes as last seen */
 } sc = {0, 0, 0, 0, 4, 0, 0, 0, 0, 0};
 #define SC_CAP_MS 7000u          /* the narration caption: the first seven seconds of a scene */
+/* the case: six scenes. CASE (pick 0) runs them in order, SC_BARS bars each, changing on the bar; pick 1..6 keeps one */
+#define SC_N 6u
+#define SC_BARS 8u
+enum { SC_OFFICE, SC_ALLEY, SC_CAR, SC_CLUB, SC_INTERROGATION, SC_CEMETERY };
+static const char *const SC_NAME[SC_N] = {"OFFICE", "ALLEY", "CAR", "CLUB", "INTERROGATION", "CEMETERY"};
+static uint8_t sc_pick, sc_scene = SC_ALLEY;
+static uint8_t sc_notes;         /* the band's notes that started on this frame: 1 bass, 2 piano, 4 horn */
+/* before sc_feed: the visualiser's style (0 CASE, 1..6 a scene) and the band's new notes */
+static void sc_set(uint32_t pick, uint32_t notes)
+{
+    sc_pick = (uint8_t)(pick <= SC_N ? pick : 0u);
+    sc_notes = (uint8_t)(notes & 7u);
+}
 /* one drawn frame's music: the beat, the kick's level, a drum hit on this frame, the red-ink track sounding, the
  * rain (0..16), the lightning flashes so far (the city's, fx.c city.c: the thunder follows them; a new one flashes) and
  * the clock (ms). A scene that was not drawn for a second counts as opened again: its caption shows */
 static void sc_feed(int32_t beat_q8, uint32_t kick, int drum_hit, int red_on, uint32_t rain, uint32_t bolts, uint32_t now_ms)
 {
-    if (now_ms - sc.last_ms > 1000u || !sc.cap_until)
-        sc.cap_until = now_ms + SC_CAP_MS;
+    uint32_t scene = sc_pick ? sc_pick - 1u : (uint32_t)(beat_q8 < 0 ? 0 : beat_q8) / (256u * 4u * SC_BARS) % SC_N;
+    if (now_ms - sc.last_ms > 1000u || !sc.cap_until || scene != sc_scene)
+        sc.cap_until = now_ms + SC_CAP_MS;              /* (a scene that opens: its caption) */
+    sc_scene = (uint8_t)scene;
     sc.last_ms = now_ms;
     sc.rain = (uint8_t)(rain > 16u ? 16u : rain);
     if (sc.flash)
@@ -334,6 +349,114 @@ static void sc_feed(int32_t beat_q8, uint32_t kick, int drum_hit, int red_on, ui
     else
         sc.snare = (uint8_t)(sc.snare > 60u ? sc.snare - 60u : 0u);
     sc.red = (uint8_t)(red_on != 0);
+}
+
+/* 1 OFFICE: blinds, the street light through them in stripes across the wall, the detective behind the desk, the
+ * desk lamp, the cigarette's smoke. A piano chord opens the blinds and sends a car's headlights across the wall; the
+ * bass lights the lamp; the smoke curls with the beat; the ember is the red ink */
+#define OF_WX 8                                                 /* the window */
+#define OF_WY 14
+#define OF_WW 38
+#define OF_WH 50
+static int32_t of_open = 4, of_lamp = 8, of_sweep;              /* blinds 0..16, the lamp 0..16, headlights (0 none) */
+static int of_slat(int32_t y)                                   /* a slat of the blinds covers this row */
+{
+    int32_t gap = 1 + of_open / 4;                              /* (the light between two slats, 1 .. 5 of 6 rows) */
+    return (y - OF_WY) % 6 >= gap;
+}
+static int32_t of_rain_vis(int32_t x, int32_t y)                /* the rain: only seen through the window's gaps */
+{
+    return x > OF_WX && x < OF_WX + OF_WW - 1 && y > OF_WY && y < OF_WY + OF_WH - 1 && !of_slat(y) ? 16 : 0;
+}
+static void scene_office(int step)
+{
+    int32_t x, y;
+    static const int8_t LIT[6] = {-1, 0, -1, -1, 0, -1};      /* (the lamp: down on the left) */
+    sc_cls(SC_INK);
+    if (step) {
+        if (sc_notes & 2u) {                                    /* a chord: the blinds open, a car goes by */
+            of_open = 16;
+            if (!of_sweep)
+                of_sweep = 1;
+        } else if (of_open > 4 && (sc.beat_q8 & 64)) {
+            of_open--;
+        }
+        if (of_sweep && (of_sweep += 3) > 84)
+            of_sweep = 0;
+        of_lamp = (sc_notes & 1u) ? 16 : of_lamp > 7 ? of_lamp - 1 : 7;   /* the bass: the lamp glows up */
+    }
+    /* the window: the street's glow behind the blinds; the slats lit on their lower edge */
+    for (y = OF_WY + 1; y < OF_WY + OF_WH - 1; y++) {
+        int slat = of_slat(y);
+        for (x = OF_WX + 1; x < OF_WX + OF_WW - 1; x++)
+            if (!slat)
+                sc_dp(x, y, 6 + (y & 1) * 4, SC_PAPER);
+            else if (!of_slat(y + 1))
+                sc_dp(x, y, 7, SC_PAPER);
+    }
+    sc_box(OF_WX, OF_WY, OF_WW, OF_WH, SC_PAPER);
+    sc_line(OF_WX + OF_WW / 2, OF_WY, OF_WX + OF_WW / 2, OF_WY + OF_WH - 1, 12, SC_PAPER);
+    sc_line(OF_WX + OF_WW - 4, OF_WY, OF_WX + OF_WW - 4, OF_WY + 34, 9, SC_PAPER);   /* the cord */
+    /* the stripes on the wall, falling to the right; the headlights a bright band crossing them */
+    for (y = 4; y < 86; y++)
+        for (x = 52; x < 120; x++) {
+            int32_t v = y - (x - 52) / 2 - 6, l = 5, d;          /* (the window's rows, thrown down the wall) */
+            if (v < OF_WY || v >= OF_WY + OF_WH - 4 || of_slat(v))
+                continue;
+            d = x - (36 + of_sweep);
+            if (of_sweep && d > -8 && d < 8)
+                l = 13 - (d < 0 ? -d : d);
+            sc_dp(x, y, l, SC_PAPER);
+        }
+    /* the desk lamp: its shade, its stem, the light it throws down */
+    for (y = 75; y < 87; y++)
+        for (x = 30 - (y - 75); x <= 40 + (y - 75); x++)
+            sc_dp(x, y, of_lamp * (y - 70) / 32, SC_PAPER);
+    sc_line(35, 74, 33, 86, 16, SC_PAPER);
+    sc_rect(29, 86, 10, 1, SC_PAPER);
+    {
+        int32_t shade[8] = {27, 75, 30, 69, 40, 69, 43, 75};
+        sc_mclr();
+        sc_mpoly(shade, 4);
+        sc_sil(LIT + 4, 1, 16);                                 /* (lit on top) */
+        sc_line(28, 75, 42, 75, of_lamp, SC_PAPER);             /* the bulb's rim under it */
+    }
+    /* the detective: hat, head, shoulders behind the desk, lit from the lamp's side */
+    {
+        int32_t crown[8] = {69, 50, 71, 42, 83, 42, 85, 50};
+        int32_t body[8] = {62, 66, 92, 66, 98, 86, 56, 86};
+        sc_mclr();
+        sc_mrect(63, 49, 29, 2);
+        sc_mpoly(crown, 4);
+        sc_mdisc(77, 57, 6);
+        sc_mrect(74, 61, 7, 6);
+        sc_mpoly(body, 4);
+        sc_sil(LIT, 3, of_lamp > 12 ? 16 : 12);                 /* (the bass: the rim brightens too) */
+        sc_line(70, 47, 84, 47, 6, SC_PAPER);                   /* the hat's band */
+    }
+    /* the desk: its top in the lamp's light, the grain of its front */
+    for (x = 12; x < 120; x++) {
+        int32_t d = x - 35;
+        d = d < 0 ? -d : d;
+        sc_dp(x, 87, d < 30 ? 16 - d / 3 + of_lamp / 4 - 4 : 6, SC_PAPER);
+    }
+    for (y = 92; y < 120; y += 5)
+        sc_line(14, y, 119, y + 1, 2, SC_PAPER);
+    sc_line(12, 87, 12, 119, 8, SC_PAPER);
+    /* the cigarette, the ember (the red ink), the smoke: it rises and curls on the beat */
+    sc_line(66, 60, 70, 60, 16, SC_PAPER);
+    sc_px(65, 60, sc.red ? SC_BLOOD : SC_PAPER);
+    sc_px(64, 60, sc.red ? SC_BLOOD : SC_PAPER);
+    if (sc.red)
+        sc_px(64, 59, SC_BLOOD);
+    for (y = 58; y > 14; y--) {
+        int32_t h = 58 - y;
+        x = 64 - h / 6 + ((sc_sin((uint32_t)(h * 14 - (sc.beat_q8 >> 2))) * (1 + h / 7)) >> 15);
+        sc_dp(x, y, 12 - h / 4, SC_PAPER);
+        if (h > 12)
+            sc_dp(x + 1, y, 8 - h / 6, SC_PAPER);
+    }
+    sc_rain(120u * sc.rain / 16u + 30u, of_rain_vis, 126, step);
 }
 
 /* 2 ALLEY: a lamp, wet brick that shows only near its light, a door far back, someone walking with an umbrella */
@@ -458,6 +581,7 @@ static const char *const SC_CAP[6] = {"SHE CAME IN WITH THE RAIN.", "THE ALLEY K
 /* draw the scene into the canvas band (0 or 1); step: advance the rain (the first band of a frame only) */
 static void sc_frame(uint32_t band, int step)
 {
+    uint32_t d;
     sc_band = band;
     sc_pal[0] = sc_pal[3] = swap16(RGB(11, 11, 12));
     sc_pal[1] = swap16(RGB(236, 230, 214));
@@ -467,10 +591,22 @@ static void sc_frame(uint32_t band, int step)
         sc_pal[1] = t;
     }
     sc_pal[2] = swap16(RGB(211, 18, 28));
-    scene_alley(step);
-    sc_caption("SCENE 2 \xB7 ALLEY", 2, 2);
+    {
+        static void (*const DRAW[SC_N])(int) = {scene_office, scene_alley, 0, 0, 0, 0};
+        uint32_t n = DRAW[sc_scene] ? sc_scene : SC_ALLEY;  /* (a scene not drawn yet: the alley) */
+        char t[28] = "SCENE 1 \xB7 ";
+        const char *nm = SC_NAME[n];
+        uint32_t i = 10;
+        DRAW[n](step);
+        t[6] = (char)('1' + n);
+        while (*nm && i < sizeof t - 1u)
+            t[i++] = *nm++;
+        t[i] = 0;
+        sc_caption(t, 2, 2);
+        d = n;
+    }
     if ((int32_t)(sc.cap_until - sc.last_ms) > 0) {     /* the narration, the scene's first seconds only */
-        const char *c = SC_CAP[1];
+        const char *c = SC_CAP[d];
         int32_t w = sc_text_w(c) + 4;
         sc_caption(c, SC_W - 2 - w, 108);
     }

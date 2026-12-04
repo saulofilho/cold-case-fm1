@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased (Phase 5: the case)
+
+- 5a. The visualiser's CASE runs the case: the six scenes in order, eight bars each, changing on the bar, each opening
+  with its narration caption. Each scene can also be kept on its own: SELECT now steps through CASE, OFFICE, ALLEY,
+  CAR, CLUB, INTERROGATION, CEMETERY, then the meters (18 styles, the fifth bit kept in the settings word; an older
+  word reads as before). Scenes not drawn yet show the ALLEY.
+- 5a. SCENE 1, THE OFFICE: blinds, the street light through them in stripes down the wall, the detective behind the
+  desk, the desk lamp, the cigarette's smoke. A piano chord opens the blinds and sends a car's headlights across the
+  wall; a bass note lights the lamp up (and the detective's outline); the smoke curls with the beat; the rain falls
+  only in the window; the ember is the red ink.
+- Fixed: SPECTRUM, SPECTROGRAM, LISSAJOUS and VU METERS were fed each other's data since CASE took style 1's place
+  (the styles now have names in `ui_vis.c`).
+- `tests/scene_test.c`: the OFFICE (its inks, its red, the smoke on the beat only, the chord, the headlights' sweep, the
+  lamp; `build/host/scene-office.ppm`) and CASE's order and captions.
+
 ## Unreleased (Phase 4: the band's brain)
 
 - The noir chord plans in SEQ > HARMONY's PROG, after the six diatonic ones, NOIR the default: NOIR (i(maj9) i9 iv9

@@ -10,10 +10,14 @@
  * right, as if MASTER were all the way up: the picture does not follow the volume knob, even at 0), the tracks' peaks (fx.c / drums.c, as the TRACKS meters read them), the notes that started
  * (voice.c vis_hit) and the transport clock. Everything is drawn in the main loop, every other frame, in two
  * bands of 120 rows (the canvas holds 124): no cost to the audio. */
-#include "cc_scene.c"                               /* COLD CASE: the scene engine and the scenes (style 0) */
-#define VIS_N 12u
-static const char *const VIS_NAME[VIS_N] = {"CASE", "TAPE", "SPECTRUM", "SPECTROGRAM", "LISSAJOUS", "VU METERS",
+#include "cc_scene.c"                               /* COLD CASE: the scene engine and the scenes (styles 0 .. 6) */
+/* the styles: CASE (the six scenes in turn, a scene every SC_BARS bars), each scene on its own, then the meters */
+enum { VIS_CASE = 0, VIS_TAPE = 1 + SC_N, VIS_SPECTRUM, VIS_SPECTROGRAM, VIS_LISSAJOUS, VIS_METERS, VIS_RING, VIS_LCD,
+       VIS_BOUNCE, VIS_ORBIT, VIS_WIRES, VIS_SCOPE, VIS_N };
+static const char *const VIS_NAME[VIS_N] = {"CASE", "OFFICE", "ALLEY", "CAR", "CLUB", "INTERROGATION", "CEMETERY",
+                                            "TAPE", "SPECTRUM", "SPECTROGRAM", "LISSAJOUS", "VU METERS",
                                             "CIRCLE", "LCD", "BOUNCE", "ORBIT", "WIRES", "OSCILLOSCOPE"};
+typedef char vis_n_is_kept[VIS_N == VIS_STYLES ? 1 : -1];   /* (panel.c keeps the style in the settings word) */
 /* vis_on, vis_shown_last, vis_name_t: ui_draw.c; vis_style: panel.c (kept with the settings) */
 #define VIS_FFT 512u
 #define VIS_SG_W 48u                                /* spectrogram: 48 columns of 5 px, 72 rows of 3 px */
@@ -269,11 +273,11 @@ static void vis_update(void)
         vs.scale += (target - vs.scale) / 5;
     }
     switch (vis_style) {
-    case 1: case 2: {
+    case VIS_SPECTRUM: case VIS_SPECTROGRAM: {
         int16_t b[32];
         vis_fft();
         vis_bands(b);
-        if (vis_style == 1) {
+        if (vis_style == VIS_SPECTRUM) {
             for (i = 0; i < 32u; i++) {
                 int32_t bar = vs.bar[i] - vs.bar[i] * 18 / 100;
                 vs.bar[i] = (int16_t)(b[i] > bar ? b[i] : bar);
@@ -296,7 +300,7 @@ static void vis_update(void)
         }
         break;
     }
-    case 3: {                                       /* Lissajous: L-R across, L+R up; three frames kept */
+    case VIS_LISSAJOUS: {                           /* Lissajous: L-R across, L+R up; three frames kept */
         int32_t m = 1;
         uint8_t (*p)[2];
         for (i = 0; i < VIS_FFT; i += 2u) {
@@ -316,7 +320,7 @@ static void vis_update(void)
         }
         break;
     }
-    case 4:                                         /* VU: fall 3 % a frame, peaks held a second */
+    case VIS_METERS:                                /* VU: fall 3 % a frame, peaks held a second */
         for (i = 0; i < 5u; i++) {
             int32_t v = vs.lvl[i];
             vs.vu[i] = (int16_t)(v > vs.vu[i] - 30 ? v : vs.vu[i] - 30);
@@ -326,12 +330,6 @@ static void vis_update(void)
             } else if (++vs.pkt[i] > 30) {
                 vs.pk[i] = (int16_t)(vs.pk[i] > 20 ? vs.pk[i] - 20 : 0);
             }
-        }
-        break;
-    case 0:                                         /* DANCER: her energy, the mix's and each track's level */
-        for (i = 0; i < 5u; i++) {                  /* (fast up, slow down) */
-            vs.vu[i] = (int16_t)(vs.lvl[i] > vs.vu[i] ? vs.vu[i] + (vs.lvl[i] - vs.vu[i]) / 3 : vs.vu[i] - 8);
-            if (vs.vu[i] < 0) vs.vu[i] = 0;
         }
         break;
     default:
@@ -677,24 +675,29 @@ static void vis_draw(void)
         cv_begin(240, 120, C_BLACK);
         cv_oy = -(int32_t)(pass * 120u);
         switch (vis_style % VIS_N) {
-        case 0:                                         /* COLD CASE: the scene, drawn once, blitted a band a pass */
-            if (!pass)                                  /* the music, once a frame: beat, kick, drum hit, red ink */
+        case VIS_TAPE: vis_reel(); break;
+        case VIS_SPECTRUM: vis_spectrum(); break;
+        case VIS_SPECTROGRAM: vis_spectrogram(); break;
+        case VIS_LISSAJOUS: vis_lissajous(); break;
+        case VIS_METERS: vis_meters(); break;
+        case VIS_RING: vis_ring(); break;
+        case VIS_LCD: vis_lcd(); break;
+        case VIS_BOUNCE: vis_bounce(); break;
+        case VIS_ORBIT: vis_orbit(); break;
+        case VIS_WIRES: vis_wires(); break;
+        case VIS_SCOPE: vis_scope(); break;
+        default:                                        /* COLD CASE: the scene, drawn once, blitted a band a pass */
+            if (!pass) {                                /* the music, once a frame: beat, kick, drum hit, red ink */
+                uint32_t k, notes = 0;
+                for (k = 0; k < 3u; k++)                /* (the band's notes that started: bass, piano, horn) */
+                    notes |= (uint32_t)(vs.flash[k] == 8u) << k;
+                sc_set(vis_style, notes);
                 sc_feed((int32_t)vis_beat_q8(), vs.kick, vs.flash[3] == 8u, vs.flash[song.sel & 3u] != 0u,
                         /* the rain: GLO > TEXTURE's level when its source is RAIN (sound and picture together), a drizzle else */
                         song.g[G_TXSRC] == 3 ? (uint32_t)song.g[G_TXLVL] * 16u / 127u : 4u, city.bolts, fm1_ms);
+            }
             sc_frame(pass, !pass);
             break;
-        case 1: vis_reel(); break;
-        case 2: vis_spectrum(); break;
-        case 3: vis_spectrogram(); break;
-        case 4: vis_lissajous(); break;
-        case 5: vis_meters(); break;
-        case 6: vis_ring(); break;
-        case 7: vis_lcd(); break;
-        case 8: vis_bounce(); break;
-        case 9: vis_orbit(); break;
-        case 10: vis_wires(); break;
-        default: vis_scope(); break;
         }
         if (!pass && (vis_name_t || ui.msg_t)) {    /* the style's name a second (or a message) */
             char n[8];
@@ -703,7 +706,8 @@ static void vis_draw(void)
             cv_text(120 - text_w(&FONT_S, s) / 2, 2, &FONT_S, s, C_WHITE);
             if (!ui.msg_t) {
                 fmt_int(n, (int32_t)(vis_style % VIS_N) + 1);
-                str_cpy(n + str_len(n), "/12", 4);
+                str_cpy(n + str_len(n), "/", 2);
+                fmt_int(n + str_len(n), (int32_t)VIS_N);
                 cv_text(4, 2, &FONT_S, n, C_DIM);
             }
         }

@@ -134,7 +134,7 @@ int main(int argc, char **argv)
     go_home(); frames(2);
     press(B_SCL); frames(12); ui.force = 1; frames(2); shot("b_scl"); release(B_SCL); frames(4);
     trk[1].p[P_CHORD] = 0;
-    go_home(); frames(2); vis_open(); frames(4); vis_style = 3; ui.force = 1; frames(90); shot("b_vis");
+    go_home(); frames(2); vis_open(); frames(4); vis_style = VIS_SPECTROGRAM; ui.force = 1; frames(90); shot("b_vis");
     vis_on = 0; go_home(); frames(4);
     return 0;
 }
