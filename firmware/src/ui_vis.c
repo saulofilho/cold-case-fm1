@@ -692,6 +692,7 @@ static void vis_draw(void)
                 for (k = 0; k < 3u; k++)                /* (the band's notes that started: bass, piano, horn) */
                     notes |= (uint32_t)(vs.flash[k] == 8u) << k;
                 sc_set(vis_style, notes);
+                sc_pitches(vis_note[0], vis_note[1], vis_note[2]);
                 sc_feed((int32_t)vis_beat_q8(), vs.kick, vs.flash[3] == 8u, vs.flash[song.sel & 3u] != 0u,
                         /* the rain: GLO > TEXTURE's level when its source is RAIN (sound and picture together), a drizzle else */
                         song.g[G_TXSRC] == 3 ? (uint32_t)song.g[G_TXLVL] * 16u / 127u : 4u, city.bolts, fm1_ms);

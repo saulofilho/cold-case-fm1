@@ -10,9 +10,18 @@
   desk, the desk lamp, the cigarette's smoke. A piano chord opens the blinds and sends a car's headlights across the
   wall; a bass note lights the lamp up (and the detective's outline); the smoke curls with the beat; the rain falls
   only in the window; the ember is the red ink.
+- 5b. SCENE 3, THE CAR: the stakeout from inside: the windshield, the road into the dark, the car ahead in the
+  headlights, the wheel and the hands. Drops gather on the glass, more in harder rain; the wipers go across and back
+  every two beats and clear the drops they cross. The siren in the rear-view mirror is the red ink, turning from side
+  to side on the half beat.
+- 5b. SCENE 4, THE CLUB: a spotlight in the smoke on the sax player, the upright bass, the ride, the piano, tables with
+  candles. The piano's keys go down with its notes; a bass note shakes the string; a drum hit sets the ride wobbling;
+  the sax tilts with the horn's pitch; the candles jump on the kick; the smoke turns with the beat. The BAR sign is the
+  red ink.
 - Fixed: SPECTRUM, SPECTROGRAM, LISSAJOUS and VU METERS were fed each other's data since CASE took style 1's place
   (the styles now have names in `ui_vis.c`).
-- `tests/scene_test.c`: the OFFICE (its inks, its red, the smoke on the beat only, the chord, the headlights' sweep, the
+- `tests/scene_test.c`: the CAR (the mirror's red, the wipers' timing, a sweep clearing the drops) and the CLUB (the
+  sign, the key, the string, the ride, the sax's tilt); the OFFICE (its inks, its red, the smoke on the beat only, the chord, the headlights' sweep, the
   lamp; `build/host/scene-office.ppm`) and CASE's order and captions.
 
 ## Unreleased (Phase 4: the band's brain)

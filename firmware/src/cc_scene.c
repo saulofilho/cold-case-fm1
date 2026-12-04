@@ -325,6 +325,13 @@ static void sc_set(uint32_t pick, uint32_t notes)
     sc_pick = (uint8_t)(pick <= SC_N ? pick : 0u);
     sc_notes = (uint8_t)(notes & 7u);
 }
+static uint8_t sc_note[3] = {36, 60, 67};   /* the band's last notes (MIDI): bass, piano, horn */
+static void sc_pitches(uint32_t bass, uint32_t piano, uint32_t horn)
+{
+    sc_note[0] = (uint8_t)(bass & 127u);
+    sc_note[1] = (uint8_t)(piano & 127u);
+    sc_note[2] = (uint8_t)(horn & 127u);
+}
 /* one drawn frame's music: the beat, the kick's level, a drum hit on this frame, the red-ink track sounding, the
  * rain (0..16), the lightning flashes so far (the city's, fx.c city.c: the thunder follows them; a new one flashes) and
  * the clock (ms). A scene that was not drawn for a second counts as opened again: its caption shows */
@@ -457,6 +464,261 @@ static void scene_office(int step)
             sc_dp(x + 1, y, 8 - h / 6, SC_PAPER);
     }
     sc_rain(120u * sc.rain / 16u + 30u, of_rain_vis, 126, step);
+}
+
+/* 3 CAR: the stakeout, from inside. The windshield, rain lit by the headlights, the car ahead, the wheel, the hands.
+ * The wipers sweep across and back every two beats and clear the drops gathered on the glass; the siren in the
+ * rear-view mirror is the red ink (it turns from side to side on the half beat) */
+#define CA_GY 9                                                 /* the glass: rows 9 .. 77 */
+#define CA_GB 78
+#define CA_HZ 44                                                /* the horizon, the road's vanishing point */
+#define CA_DROPS 40u
+static struct { int8_t x, y; } ca_drop[CA_DROPS];               /* drops on the glass (y 0: none) */
+static int32_t ca_wa = 1012;                                    /* the wipers' angle a frame ago */
+static const int8_t CA_PIV[2] = {30, 80};                       /* their pivots' x, at the glass's foot */
+static int ca_beam(int32_t x, int32_t y)                       /* the headlights: a wedge up the road */
+{
+    int32_t h = y - CA_HZ, dx = x - 60;
+    if (h < 2 || y >= CA_GB)
+        return 0;
+    dx = dx < 0 ? -dx : dx;
+    return dx * 4 < h * 5 + 8;
+}
+static int32_t ca_rain_vis(int32_t x, int32_t y)
+{
+    return y < CA_GY || y >= CA_GB ? 0 : ca_beam(x, y) ? 16 : 3;
+}
+static int32_t ca_angle(int32_t beat_q8)                       /* across and back every two beats (512) */
+{
+    int32_t p = beat_q8 & 511, tri = p < 256 ? p : 512 - p;
+    return 1012 - 452 * tri / 256;                              /* (right, flat .. up .. left, flat) */
+}
+static void scene_car(int step)
+{
+    int32_t x, y, a = ca_angle(sc.beat_q8), k;
+    uint32_t i;
+    static const int8_t LIT_UP[2] = {0, -1};
+    sc_cls(SC_INK);
+    /* outside: the road into the dark, the beams on it, the car ahead in them */
+    for (y = CA_HZ + 1; y < CA_GB; y++) {
+        int32_t h = y - CA_HZ, edge = h * 2 + 6;
+        for (x = 60 - edge; x <= 60 + edge; x++)
+            if (ca_beam(x, y))
+                sc_dp(x, y, 1 + h / 9, SC_PAPER);
+        sc_dp(60 - edge, y, 10, SC_PAPER);                      /* the kerbs */
+        sc_dp(60 + edge, y, 10, SC_PAPER);
+        if (((y + (sc.beat_q8 >> 4)) / 4) & 1)                  /* the centre line, coming on with the tempo */
+            sc_dp(60, y, 4 + h / 4, SC_PAPER);
+    }
+    for (x = 0; x < SC_W; x += 9)                               /* the city, far off: lit windows */
+        for (y = 30; y < CA_HZ; y += 4)
+            if (((x * 7 + y * 13) % 11) < 3)
+                sc_px(x + (y & 3), y, SC_PAPER);
+    {
+        int32_t body[8] = {40, 58, 80, 58, 82, 72, 38, 72};
+        int32_t roof[8] = {46, 48, 74, 48, 78, 58, 42, 58};
+        sc_mclr();
+        sc_mpoly(roof, 4);
+        sc_mpoly(body, 4);
+        sc_mrect(40, 72, 6, 3);                                 /* the tyres */
+        sc_mrect(74, 72, 6, 3);
+        sc_sil(LIT_UP, 1, 16);
+        for (y = 50; y < 57; y++)                               /* its rear window, the beams on it */
+            for (x = 48 - (57 - y) / 3; x <= 72 + (57 - y) / 3; x++)
+                sc_dp(x, y, 4, SC_PAPER);
+        for (y = 60; y < 72; y++)                               /* its back in the beams */
+            for (x = 40; x < 81; x++)
+                sc_dp(x, y, 3, SC_PAPER);
+        sc_rect(41, 61, 6, 3, SC_PAPER);                        /* its tail lights */
+        sc_rect(74, 61, 6, 3, SC_PAPER);
+        sc_rect(53, 66, 14, 3, SC_INK);                         /* the plate */
+        sc_box(53, 66, 14, 3, SC_PAPER);
+    }
+    /* the drops on the glass: more in harder rain; the wipers wipe what they cross */
+    if (step) {
+        uint32_t add = 1u + sc.rain / 4u;
+        for (i = 0; i < CA_DROPS && add; i++)
+            if (!ca_drop[i].y && (sc_rand() & 3u) < 2u) {
+                ca_drop[i].x = (int8_t)(4 + sc_rand() % 112u);
+                ca_drop[i].y = (int8_t)(CA_GY + 2 + sc_rand() % (uint32_t)(CA_GB - CA_GY - 4));
+                add--;
+            }
+        for (i = 0; i < CA_DROPS; i++)
+            if (ca_drop[i].y)
+                for (k = 0; k < 2; k++) {                       /* crossed: the side of the blade changed */
+                    int32_t dx = ca_drop[i].x - CA_PIV[k], dy = ca_drop[i].y - CA_GB;
+                    int32_t c0 = dx * sc_sin((uint32_t)ca_wa) - dy * sc_cos((uint32_t)ca_wa);
+                    int32_t c1 = dx * sc_sin((uint32_t)a) - dy * sc_cos((uint32_t)a);
+                    if ((c0 < 0) != (c1 < 0) && dx * dx + dy * dy < 56 * 56 && dy < 0)
+                        ca_drop[i].y = 0;
+                }
+        ca_wa = a;
+    }
+    sc_rain(100u * sc.rain / 16u + 20u, ca_rain_vis, 126, step);
+    for (i = 0; i < CA_DROPS; i++)
+        if (ca_drop[i].y) {
+            int lit = ca_beam(ca_drop[i].x, ca_drop[i].y);
+            sc_px(ca_drop[i].x, ca_drop[i].y, SC_PAPER);
+            sc_dp(ca_drop[i].x, ca_drop[i].y + 1, lit ? 12 : 5, SC_PAPER);
+        }
+    /* the wipers */
+    for (k = 0; k < 2; k++) {
+        int32_t ex = CA_PIV[k] + ((sc_cos((uint32_t)a) * 54) >> 15), ey = CA_GB + ((sc_sin((uint32_t)a) * 54) >> 15);
+        sc_line(CA_PIV[k], CA_GB, ex, ey, 16, SC_INK);
+        sc_line(CA_PIV[k], CA_GB - 1, ex, ey - 1, 10, SC_PAPER);
+    }
+    /* the car's own frame: roof, pillars, the dashboard */
+    sc_rect(0, 0, SC_W, CA_GY, SC_INK);
+    sc_line(0, CA_GY, 119, CA_GY, 8, SC_PAPER);
+    for (y = CA_GY; y < CA_GB; y++) {
+        int32_t w = 6 - (y - CA_GY) / 14;
+        sc_rect(0, y, w, 1, SC_INK);
+        sc_rect(SC_W - w, y, w, 1, SC_INK);
+        sc_dp(w, y, 9, SC_PAPER);
+        sc_dp(SC_W - 1 - w, y, 9, SC_PAPER);
+    }
+    sc_rect(0, CA_GB, SC_W, SC_H - CA_GB, SC_INK);
+    sc_arc(60, CA_GB + 30, 80, 30, 640, 896, 10, SC_PAPER);    /* the dash's top, lit by the beams */
+    /* the rear-view mirror: the siren behind, from side to side on the half beat */
+    sc_rect(44, CA_GY + 1, 32, 9, SC_INK);
+    sc_box(44, CA_GY + 1, 32, 9, SC_PAPER);
+    sc_line(60, 0, 60, CA_GY, 16, SC_PAPER);
+    if (sc.red) {
+        int32_t sx = (sc.beat_q8 & 128) ? 52 : 66;
+        sc_rect(sx - 3, CA_GY + 3, 7, 5, SC_BLOOD);
+        sc_px(sx - 4, CA_GY + 5, SC_BLOOD);
+        sc_px(sx + 4, CA_GY + 5, SC_BLOOD);
+    } else {
+        for (x = 46; x < 74; x++)
+            sc_dp(x, CA_GY + 6, 3, SC_PAPER);
+    }
+    /* the wheel and the hands on it */
+    sc_arc(40, 106, 28, 18, 512, 1024, 16, SC_PAPER);
+    sc_arc(40, 106, 26, 16, 512, 1024, 6, SC_PAPER);
+    sc_line(40, 106, 40, 119, 8, SC_PAPER);
+    sc_line(14, 106, 66, 106, 8, SC_PAPER);
+    {
+        static const int8_t LIT_HAND[4] = {0, -1, 1, -1};
+        sc_mclr();
+        sc_mdisc(17, 96, 5);
+        sc_mdisc(63, 96, 5);
+        sc_mrect(8, 100, 10, 20);                               /* the sleeves */
+        sc_mrect(62, 100, 10, 20);
+        sc_sil(LIT_HAND, 2, 16);
+    }
+}
+
+/* 4 CLUB: a spotlight in the smoke on the sax player, the piano, the upright bass, the ride, tables with candles.
+ * The piano's keys go down with its notes; the bass string shakes with the bass; the ride wobbles when it is hit;
+ * the sax tilts with the horn's pitch; the smoke turns with the beat. The BAR sign is the red ink */
+#define CL_SX 46                                                /* the spotlight's (and the player's) x */
+static uint8_t cl_key[30];                                      /* the piano's keys: frames left down */
+static int32_t cl_str, cl_ride, cl_tilt;                        /* the bass string's shake, the ride's wobble, the sax */
+static void scene_club(int step)
+{
+    int32_t x, y;
+    uint32_t i;
+    static const int8_t LIT_TOP[6] = {0, -1, -1, -1, 1, -1};
+    sc_cls(SC_INK);
+    if (step) {
+        if (sc_notes & 2u)
+            cl_key[(sc_note[1] + 12u) % 30u] = 5;          /* (a key a semitone: C3 the first, round) */
+        for (i = 0; i < 30u; i++)
+            if (cl_key[i])
+                cl_key[i]--;
+        cl_str = (sc_notes & 1u) ? 6 : cl_str > 0 ? cl_str - 1 : 0;    /* (six frames of shaking) */
+        if (sc.snare > 200u)
+            cl_ride = 6;
+        else if (cl_ride)
+            cl_ride--;
+        {
+            int32_t want = ((int32_t)sc_note[2] - 64) * 6;         /* higher: the bell up */
+            want = want < -60 ? -60 : want > 60 ? 60 : want;
+            cl_tilt += (want - cl_tilt) / 2;
+        }
+    }
+    /* the spotlight: a cone of smoke, its bands turning with the beat */
+    for (y = 0; y < 104; y++) {
+        int32_t half = 4 + y * 22 / 104, band = (sc_sin((uint32_t)(y * 12 + (sc.beat_q8 >> 1))) >> 13) + 3;
+        for (x = CL_SX - half; x <= CL_SX + half; x++)
+            sc_dp(x, y, band + (y > 90 ? 3 : 0), SC_PAPER);
+    }
+    sc_arc(CL_SX, 104, 26, 4, 0, 1024, 12, SC_PAPER);           /* its pool on the floor */
+    /* the sax player: lit from above */
+    {
+        int32_t body[8] = {CL_SX - 8, 58, CL_SX + 8, 58, CL_SX + 10, 104, CL_SX - 10, 104};
+        sc_mclr();
+        sc_mdisc(CL_SX, 50, 5);
+        sc_mrect(CL_SX - 6, 44, 12, 2);                         /* (a low hat) */
+        sc_mrect(CL_SX - 4, 40, 8, 4);
+        sc_mpoly(body, 4);
+        sc_sil(LIT_TOP, 3, 16);
+    }
+    {   /* the sax: from the mouth down to the bell, swung by the pitch */
+        int32_t a = 256 - 64 + cl_tilt;                         /* (1024 a turn: down and forward) */
+        int32_t ex = CL_SX + 4 + ((sc_cos((uint32_t)a) * 26) >> 15), ey = 53 + ((sc_sin((uint32_t)a) * 26) >> 15);
+        sc_line(CL_SX + 4, 53, ex, ey, 16, SC_PAPER);
+        sc_line(CL_SX + 5, 53, ex + 1, ey, 16, SC_PAPER);
+        sc_arc(ex + 3, ey - 1, 3, 2, 768, 1024 + 256, 16, SC_PAPER);   /* the bell, turned up */
+    }
+    /* the upright bass on the left: its body, its neck, the string shaking */
+    {
+        static const int8_t LIT_R[4] = {1, 0, 1, -1};
+        sc_mclr();
+        sc_mdisc(14, 72, 7);
+        sc_mdisc(14, 86, 9);
+        sc_mrect(13, 30, 3, 40);
+        sc_mrect(11, 28, 6, 3);
+        sc_sil(LIT_R, 2, 12);
+        for (y = 32; y < 92; y++)                               /* (a zigzag that flips every frame while it rings) */
+            sc_px(15 + (cl_str ? ((((y - 32) / 10 + cl_str) & 1) ? 1 : -1) : 0), y, SC_PAPER);
+    }
+    /* the ride on its stand */
+    sc_line(66, 60, 66, 100, 8, SC_PAPER);
+    {
+        int32_t ry = 2 + (cl_ride ? (((cl_ride & 1) ? 2 : 0)) : 0), dy = cl_ride ? ((cl_ride & 2) ? -2 : 2) : 0;
+        sc_arc(66, 58, 11, ry, 0, 1024, 16, SC_PAPER);
+        sc_line(55, 58 - dy, 77, 58 + dy, 16, SC_PAPER);
+    }
+    /* the piano on the right: its lid, its keys */
+    {
+        int32_t lid[8] = {80, 62, 116, 48, 118, 50, 82, 66};
+        static const int8_t LIT_UL[4] = {-1, 0, -1, -1};
+        sc_mclr();
+        sc_mpoly(lid, 4);
+        sc_mrect(80, 66, 38, 8);
+        sc_mrect(82, 82, 3, 18);
+        sc_mrect(113, 82, 3, 18);
+        sc_sil(LIT_UL, 2, 12);
+        for (i = 0; i < 30u; i++) {                             /* white keys a pixel each, gaps between */
+            int32_t kx = 82 + (int32_t)i;
+            int black = (0x54A >> (i % 12u)) & 1;                /* (C# D# F# G# A#) */
+            sc_line(kx, 75 + (cl_key[i] ? 2 : 0), kx, 80, black ? 4 : (cl_key[i] ? 8 : 16), SC_PAPER);
+        }
+        sc_line(80, 81, 117, 81, 10, SC_PAPER);
+    }
+    /* the tables, the candles: their flames jump on the kick */
+    for (i = 0; i < 3u; i++) {
+        int32_t tx = 14 + (int32_t)i * 46, ty = 110 - (int32_t)(i & 1) * 4, f = sc.kick > 150u ? 2 : 1;
+        sc_arc(tx, ty, 12, 3, 0, 1024, 12, SC_PAPER);
+        sc_line(tx, ty + 3, tx, 119, 8, SC_PAPER);
+        sc_line(tx, ty - 1, tx, ty - 3, 16, SC_PAPER);
+        sc_line(tx, ty - 4, tx, ty - 4 - f, 16, SC_PAPER);
+        for (x = -4; x <= 4; x++)
+            sc_dp(tx + x, ty - 3, 5 - (x < 0 ? -x : x), SC_PAPER);
+    }
+    /* the BAR sign, top right: red while the red-ink track plays, an unlit tube else */
+    {   /* (the letters at twice the size: a sign) */
+        static const char BAR[3] = {'B', 'A', 'R'};
+        uint32_t c = sc.red ? SC_BLOOD : SC_PAPER, j, k;
+        sc_box(90, 5, 28, 15, c);
+        for (j = 0; j < 3u; j++) {
+            uint32_t g = SC_FONT[BAR[j] - 32];
+            for (k = 0; k < 15u; k++)
+                if (g & (1u << (14u - k)))
+                    sc_rect(93 + (int32_t)j * 8 + (int32_t)(k % 3u) * 2, 8 + (int32_t)(k / 3u) * 2, 2, 2, c);
+        }
+    }
 }
 
 /* 2 ALLEY: a lamp, wet brick that shows only near its light, a door far back, someone walking with an umbrella */
@@ -592,7 +854,7 @@ static void sc_frame(uint32_t band, int step)
     }
     sc_pal[2] = swap16(RGB(211, 18, 28));
     {
-        static void (*const DRAW[SC_N])(int) = {scene_office, scene_alley, 0, 0, 0, 0};
+        static void (*const DRAW[SC_N])(int) = {scene_office, scene_alley, scene_car, scene_club, 0, 0};
         uint32_t n = DRAW[sc_scene] ? sc_scene : SC_ALLEY;  /* (a scene not drawn yet: the alley) */
         char t[28] = "SCENE 1 \xB7 ";
         const char *nm = SC_NAME[n];

@@ -4,7 +4,7 @@
  *   scene_test [OUT.ppm]     (default build/host/scene-alley.ppm: 120 x 120, the three inks)
  * The scene is drawn straight into the canvas, one band of 60 picture rows at a time (as ui_vis.c does); the test
  * draws both bands and reads the picture back from them.
- * Phase 5: the OFFICE (scene-office.ppm) and CASE, the scenes in turn on the bar.
+ * Phase 5: the OFFICE, the CAR, the CLUB (scene-office.ppm, -car, -club) and CASE, the scenes in turn on the bar.
  * Checks: only the three inks, every picture pixel a 2 x 2 block, the inks in sane amounts, the red ink only where
  * the umbrella is, the caption's paper box, the rain moving between frames, the shared mask buffer's size. */
 #include <stdint.h>
@@ -74,6 +74,17 @@ static void write_ppm(const char *path)
             fwrite(PAL[pic[y][x]], 1, 3, f);
     fclose(f);
 }
+/* the picture next to the alley's: scene-NAME.ppm */
+static void write_next(const char *alley_out, const char *name)
+{
+    char path[300];
+    const char *p = strstr(alley_out, "alley");
+    if (p)
+        snprintf(path, sizeof path, "%.*s%s%s", (int)(p - alley_out), alley_out, name, p + 5);
+    else
+        snprintf(path, sizeof path, "%s.%s.ppm", alley_out, name);
+    write_ppm(path);
+}
 static void office_and_case(const char *alley_out)
 {
     uint32_t a, b, i, rx0 = 999, rx1 = 0, ry0 = 999, ry1 = 0, x, y;
@@ -99,14 +110,7 @@ static void office_and_case(const char *alley_out)
     check(rx0 >= 63u && rx1 <= 66u && ry0 >= 58u && ry1 <= 61u && count(0, 0, SC_W, SC_H, SC_BLOOD) >= 2u,
           "office: the red is the cigarette's ember, nowhere else");
     check(count(0, 0, SC_W, SC_H, SC_INK) > 14400u / 2u, "office: mostly ink (a noir picture)");
-    {                                                   /* (next to the alley's picture: scene-office.ppm) */
-        const char *p = strstr(alley_out, "alley");
-        if (p)
-            snprintf(path, sizeof path, "%.*soffice%s", (int)(p - alley_out), alley_out, p + 5);
-        else
-            snprintf(path, sizeof path, "%s.office.ppm", alley_out);
-    }
-    write_ppm(path);
+    write_next(alley_out, "office");
     sc_feed(0, 0, 0, 0, 10, bolts, ms += 66);
     render(1);
     check(count(0, 0, SC_W, SC_H, SC_BLOOD) == 0, "office: no ember red while the red-ink track is silent");
@@ -198,6 +202,141 @@ static void office_and_case(const char *alley_out)
         sc_feed(0, 0, 0, 0, 10, bolts, ms += 66);
         check(sc_scene == SC_CEMETERY, "case: a scene picked stays, whatever the bar");
     }
+}
+
+/* ---- Phase 5b: the CAR and the CLUB ---- */
+static void red_box(uint32_t *x0, uint32_t *y0, uint32_t *x1, uint32_t *y1)
+{
+    uint32_t x, y;
+    *x0 = *y0 = 999;
+    *x1 = *y1 = 0;
+    for (y = 0; y < SC_H; y++)
+        for (x = 0; x < SC_W; x++)
+            if (pic[y][x] == SC_BLOOD) {
+                if (x < *x0) *x0 = x;
+                if (x > *x1) *x1 = x;
+                if (y < *y0) *y0 = y;
+                if (y > *y1) *y1 = y;
+            }
+}
+static void car_and_club(const char *alley_out)
+{
+    uint32_t i, x0, y0, x1, y1, a, b, x, y;
+    static uint8_t keep[SC_H][SC_W];
+    /* the CAR */
+    sc_set(1u + SC_CAR, 0);
+    for (i = 0; i < 20u; i++) {
+        sc_feed(0, 0, 0, 1, 10, bolts, ms += 66);
+        render(1);
+    }
+    red_box(&x0, &y0, &x1, &y1);
+    check(count(0, 0, SC_W, SC_H, 3) == 0 && blocks_bad == 0 && sc_scene == SC_CAR, "car: only the three inks, 2 x 2 blocks");
+    check(x0 >= 44u && x1 <= 76u && y0 >= 9u && y1 <= 19u && count(0, 0, SC_W, SC_H, SC_BLOOD) > 20u,
+          "car: the red is the siren in the rear-view mirror, nowhere else");
+    write_next(alley_out, "car");
+    sc_feed(128, 0, 0, 1, 10, bolts, ms += 66);
+    render(0);
+    red_box(&a, &y0, &b, &y1);
+    check(a != x0, "car: the siren turns from side to side on the half beat");
+    sc_feed(0, 0, 0, 0, 10, bolts, ms += 66);
+    render(0);
+    check(count(0, 0, SC_W, SC_H, SC_BLOOD) == 0, "car: no siren while the red-ink track is silent");
+    check(ca_angle(0) == 1012 && ca_angle(256) == 560 && ca_angle(512) == 1012 && ca_angle(128) == 786,
+          "car: the wipers go across and back every two beats");
+    {   /* drops gather while the wipers rest, a sweep clears those it crosses */
+        static int8_t px[CA_DROPS], py[CA_DROPS];
+        uint32_t in = 0, gone = 0;
+        for (i = 0; i < 60u; i++) {
+            sc_feed(0, 0, 0, 0, 16, bolts, ms += 66);
+            render(1);
+        }
+        for (i = 0; i < CA_DROPS; i++) {
+            px[i] = ca_drop[i].x;
+            py[i] = ca_drop[i].y;
+        }
+        for (i = 0; i <= 16u; i++) {                   /* (a full sweep, a frame every eighth of a beat) */
+            sc_feed((int32_t)(i * 32u), 0, 0, 0, 0, bolts, ms += 66);
+            render(1);
+        }
+        for (i = 0; i < CA_DROPS; i++) {
+            int32_t k, reach = 0;
+            if (!py[i])
+                continue;
+            for (k = 0; k < 2; k++) {
+                int32_t dx = px[i] - CA_PIV[k], dy = py[i] - CA_GB;
+                reach |= dx * dx + dy * dy < 52 * 52 && dy < -4;
+            }
+            if (!reach)
+                continue;
+            in++;
+            gone += ca_drop[i].y != py[i] || ca_drop[i].x != px[i];
+        }
+        char nm[120];
+        snprintf(nm, sizeof nm, "car: the drops gather on the glass (%u in the wipers' reach), a sweep clears them (%u)", in, gone);
+        check(in >= 10u && gone * 10u >= in * 9u, nm);
+    }
+    /* the CLUB */
+    sc_set(1u + SC_CLUB, 0);
+    sc_pitches(36, 60, 64);
+    for (i = 0; i < 20u; i++) {
+        sc_feed(0, 0, 0, 1, 10, bolts, ms += 66);
+        render(1);
+    }
+    red_box(&x0, &y0, &x1, &y1);
+    check(count(0, 0, SC_W, SC_H, 3) == 0 && blocks_bad == 0 && sc_scene == SC_CLUB, "club: only the three inks, 2 x 2 blocks");
+    check(x0 >= 90u && x1 <= 117u && y0 >= 5u && y1 <= 19u && count(0, 0, SC_W, SC_H, SC_BLOOD) > 30u,
+          "club: the red is the BAR sign, nowhere else");
+    write_next(alley_out, "club");
+    sc_feed(0, 0, 0, 0, 10, bolts, ms += 66);
+    render(1);
+    check(count(0, 0, SC_W, SC_H, SC_BLOOD) == 0, "club: the sign unlit while the red-ink track is silent");
+    memcpy(keep, pic, sizeof pic);
+    sc_set(1u + SC_CLUB, 2);                            /* a piano note: C4 */
+    sc_pitches(36, 60, 64);
+    sc_feed(0, 0, 0, 0, 10, bolts, ms += 66);
+    render(1);
+    sc_set(1u + SC_CLUB, 0);
+    for (a = 0, y = 74; y < 81; y++)
+        for (x = 80; x < 118; x++)
+            a += keep[y][x] != pic[y][x];
+    check(cl_key[12] == 4 && a > 0 && a < 12, "club: a piano note pushes its key down, that key only");
+    for (i = 0; i < 8u; i++) {
+        sc_feed(0, 0, 0, 0, 10, bolts, ms += 66);
+        render(1);
+    }
+    memcpy(keep, pic, sizeof pic);
+    sc_set(1u + SC_CLUB, 1);                            /* a bass note: the string shakes */
+    sc_feed(0, 0, 0, 0, 10, bolts, ms += 66);
+    render(1);
+    sc_set(1u + SC_CLUB, 0);
+    for (a = 0, y = 30; y < 94; y++)
+        for (x = 12; x < 19; x++)
+            a += keep[y][x] != pic[y][x];
+    check(cl_str > 0 && a > 20u, "club: a bass note shakes the string");
+    sc_feed(0, 0, 1, 0, 10, bolts, ms += 66);           /* a hit: the ride wobbles */
+    render(1);
+    check(cl_ride > 0, "club: a drum hit sets the ride wobbling");
+    for (i = 0; i < 10u; i++) {
+        sc_feed(0, 0, 0, 0, 10, bolts, ms += 66);
+        render(1);
+    }
+    a = (uint32_t)cl_tilt;
+    sc_pitches(36, 60, 79);                             /* the horn up high */
+    for (i = 0; i < 10u; i++) {
+        sc_feed(0, 0, 0, 0, 10, bolts, ms += 66);
+        render(1);
+    }
+    memcpy(keep, pic, sizeof pic);
+    b = (uint32_t)cl_tilt;
+    sc_pitches(36, 60, 50);                             /* .. and low */
+    for (i = 0; i < 10u; i++) {
+        sc_feed(0, 0, 0, 0, 10, bolts, ms += 66);
+        render(1);
+    }
+    for (x0 = 0, y = 50; y < 85; y++)
+        for (x = 44; x < 80; x++)
+            x0 += keep[y][x] != pic[y][x];
+    check((int32_t)a > -10 && (int32_t)a < 10 && (int32_t)b > 40 && cl_tilt < -40 && x0 > 10u, "club: the sax tilts with the horn's pitch");
 }
 
 int main(int argc, char **argv)
@@ -328,6 +467,7 @@ int main(int argc, char **argv)
     }
     check(f != NULL, "the picture written");
     office_and_case(out);
+    car_and_club(out);
     printf("scene: inks %u / %u / %u (ink / paper / blood) -> %s\n", n[0], n[1], n[2], out);
     if (fails)
         printf("SCENE TEST FAILED\n");
