@@ -8,25 +8,27 @@
  * PAN and MUTE: the drum track's P_PAN / P_MUTE. Rendered from the audio ISR. */
 #define NDRUM 6
 #include "drum_synth.c"       /* synthesised kits (DS_KITS) */
+#include "brush_dsp.c"        /* BRUSHES, COLD CASE's kit (BR_KIT) */
 /* P_E0 was unused on the drum track: it holds the kit. 0..4: the HEX kits (hex_drums.c, the LXR-02's drum voices
  * ported in lxr_dsp.c; they took the places of the
  * GM sample kit and its four treatments, gone with the samples), 5..: the synthesised kits, then (2.4) USR1..USR4:
  * a user sample slot as a kit (the web editor's DRUM KIT: a sound per lane, zone lo..hi = the lane's note),
  * and USR3+4: one kit over the slots USR3 and USR4 (a lane's sound in either) */
 #define DRUM_SAMPLED 5u
-#define DRUM_USR (DRUM_SAMPLED + DS_NKITS)
+#define DRUM_BRUSH (DRUM_SAMPLED + DS_NKITS)    /* BRUSHES (brush_dsp.c), after the synthesised kits */
+#define DRUM_USR (DRUM_BRUSH + 1u)
 #define DRUM_PAIR (DRUM_USR + SMP_USER_SLOTS)   /* USR3+4: one kit in two slots (the editor splits it), ~15 s */
 #define DRUM_SYN (DRUM_PAIR + 1u)                /* upstream 2.5: SYN1..SYN4, your synthesised kits (drum_synth.c dsu) */
 #define DRUM_KITS (DRUM_SYN + DSU_N)
-static const char *const DRUM_KIT_NAMES[] = {"HEX BOOM", "HEX ACID", "HEX METAL", "HEX GLITCH", "HEX ROOM", DS_KIT_NAME_LIST,
+static const char *const DRUM_KIT_NAMES[] = {"HEX BOOM", "HEX ACID", "HEX METAL", "HEX GLITCH", "HEX ROOM", DS_KIT_NAME_LIST, "BRUSHES",
                                              "USR1", "USR2", "USR3", "USR4", "USR3+4",
                                              "MY HEX 1", "MY HEX 2", "MY HEX 3", "MY HEX 4"};
-static const char *const DRUM_KIT_STYLES[] = {"ELECTRO", "TECHNO", "INDUSTRIAL", "GLITCH", "SOFT", DS_KIT_STYLE_LIST,
+static const char *const DRUM_KIT_STYLES[] = {"ELECTRO", "TECHNO", "INDUSTRIAL", "GLITCH", "SOFT", DS_KIT_STYLE_LIST, "NOIR JAZZ",
                                               "YOUR KIT", "YOUR KIT", "YOUR KIT", "YOUR KIT", "BIG KIT",
                                               "YOUR HEX", "YOUR HEX", "YOUR HEX", "YOUR HEX"};
 _Static_assert(sizeof(DRUM_KIT_NAMES) / sizeof(DRUM_KIT_NAMES[0]) == DRUM_KITS, "a name per kit");
 static uint32_t drum_kit(void) { return (uint32_t)clamp(TDRUM->p[P_E0], 0, DRUM_KITS - 1); }
-#define DRUM_DEFAULT_KIT DRUM_SAMPLED   /* power-on: 808 */
+#define DRUM_DEFAULT_KIT DRUM_BRUSH     /* power-on: the brushes */
 
 /* each sound's own sends, on top of the kit's (GLO > DRUMS REV, DLY): [lane] {reverb 0..15, delay 0..7}; the
  * kit page's KNOB 3 and 4 (ui_studio.c), kept with the project (project.c proj_ds_put) */
@@ -52,7 +54,7 @@ static struct {
     uint8_t kit[NDRUM];
     int32_t filter[NDRUM], env[NDRUM];
     uint8_t synth[NDRUM];        /* the voice plays a synthesised kit (ds[]) */
-    dsv_t ds[NDRUM];
+    union { dsv_t ds; brv_t br; } sv[NDRUM];   /* .. a synthesised kit (synth[] 1), or BRUSHES (synth[] 3) */
     hex_v_t hx[NDRUM];           /* .. or a HEX kit (synth[] 2) */
     volatile uint16_t hits;      /* bit per lane hit since the UI last looked (pads, key LEDs) */
     volatile uint8_t kick;       /* a kick was hit (fx.c DUCK) */
@@ -323,13 +325,15 @@ static void __attribute__((noinline)) drum_synth_on(uint32_t note, uint32_t vel,
     v->active = 1;
     v->s[7] = 0;
     v->age = ++drums.age;
-    drums.synth[i] = hex ? 2 : 1;
+    drums.synth[i] = hex ? 2 : kit == DRUM_BRUSH ? 3 : 1;
     drums.lane[i] = (uint8_t)(note < 128u ? lane_of_note(note) : 0u);
     drums.kit[i] = (uint8_t)kit;
     if (hex)
         hex_on(&drums.hx[i], hex, note, vel);
+    else if (kit == DRUM_BRUSH)
+        br_on(&drums.sv[i].br, BR_KIT, lane_of_note(note), vel);
     else
-        ds_on(&drums.ds[i], snd, crush, note, vel);
+        ds_on(&drums.sv[i].ds, snd, crush, note, vel);
 }
 /* the editor's audition (editor_dsyn.c DSYN_PLAY): queued, played by the audio ISR (drum_audition_poll) */
 static volatile uint8_t dsu_aud_k, dsu_aud_lane, dsu_aud_vel;
@@ -383,6 +387,9 @@ static void drum_on_(uint32_t note, uint32_t vel)
             return;                                 /* (an empty slot, or no sound on this lane) */
     } else if (kit < DRUM_SAMPLED) {                /* a HEX kit */
         drum_synth_on(note, vel, kit, 0, 0, HEX_KITS[kit].s);
+        return;
+    } else if (kit == DRUM_BRUSH) {                 /* BRUSHES */
+        drum_synth_on(note, vel, kit, 0, 0, 0);
         return;
     } else {                                        /* synthesised kit */
         drum_synth_on(note, vel, kit, DS_KITS[kit - DRUM_SAMPLED].s, DS_KITS[kit - DRUM_SAMPLED].crush, 0);
@@ -518,7 +525,9 @@ static inline void drums_mix(int32_t *ml, int32_t *mr, int32_t *rev, int32_t *dl
                 ds_buf[i] = hx_pre_buf[k][i];
             if (!hx_pre_alive[k])
                 v->active = 0;
-        } else if (!(drums.synth[k] == 2 ? hex_render(&drums.hx[k], ds_buf, m) : ds_render(&drums.ds[k], ds_buf, m))) {
+        } else if (!(drums.synth[k] == 2   ? hex_render(&drums.hx[k], ds_buf, m)
+                     : drums.synth[k] == 3 ? br_render(&drums.sv[k].br, ds_buf, m)
+                                           : ds_render(&drums.sv[k].ds, ds_buf, m))) {
             v->active = 0;
         }
         for (i = 0; i < m; i++) {

@@ -6,6 +6,13 @@
   a tine and tremolo), BASS (a plucked upright that darkens as it rings), HORN (a muted trumpet: scoop, breath,
   late vibrato). Every note differs a little (HUMAN), and velocity changes the tone. Nine presets, first in PRESETS.
 - `tests/noir_test.c`: bounded, never the same twice, velocity in the tone, darker as it rings, the horn's scoop.
+- BRUSHES, the drum track's new kit and its power-on default (`firmware/src/brush_dsp.c`): a felt kick, the brush
+  tapped and slapped on the snare, the SWISH (the brush dragged: it swells) and the STIR (in circles) on the clap and
+  shaker lanes, the hat's foot chick, a ride with the stick's ping over its wash, a sizzle cymbal, a ride bell, a
+  cross-stick, brushed toms. Every hit differs a little (pitch, decays, band, level, the bristles' path); a soft hit is
+  darker, with less click. The web editor's KIT list has it after JAZZ.
+- `tests/brush_test.c`: every lane bounded and over in time, never twice the same, velocity in the tone, the swish and
+  the stir swell, a low short kick and a long ride; writes a four-bar brush groove to listen to.
 
 ## Unreleased (Phase 2: the screen)
 

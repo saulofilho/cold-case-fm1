@@ -80,6 +80,8 @@ $CC -O2 -w -Ibuild/gen -o "$OUT/scene_test" tests/scene_test.c
 run "COLD CASE scenes: the ALLEY, its three inks, the red object, the band blit, the rain" "$OUT/scene_test" "$OUT/scene-alley.ppm"
 $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/noir_test" tests/noir_test.c -lm
 run "COLD CASE band (NOIR): KEYS, BASS, HORN bounded, never robotic, velocity in the tone, scoop, cost" "$OUT/noir_test" "$OUT"
+$CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/brush_test" tests/brush_test.c -lm
+run "COLD CASE drums (BRUSHES): every lane bounded and over, never robotic, velocity in the tone, the swell, cost" "$OUT/brush_test" "$OUT"
 $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/punch_test" tests/punch_test.c $PLX -lm
 run "punch-in FX: 27 effects (11 on the black keys), bounded, dry after release, FX-held keys" "$OUT/punch_test" "$OUT/punch-fx.wav"
 $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/fx251_test" tests/fx251_test.c $PLX -lm
