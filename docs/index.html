@@ -92,6 +92,8 @@ h2.h{margin:0 0 18px;line-height:0}
 .card h3{font:700 15px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}
 .card h3 span{color:var(--blood);margin-right:8px}
 .card p{margin:0;font-size:15px;color:#d4cebf}
+.btns.tools{margin-top:10px}
+.btns.tools .btn{font-size:13px;padding:6px 10px}
 .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:0}
 .shots figure{margin:0;border:2px solid var(--line);background:#000;padding:8px}
 .shots img{display:block;width:100%;image-rendering:pixelated}
@@ -152,6 +154,7 @@ footer p{margin:12px 0 0;max-width:720px}
     <a href="#fm1">On the FM-1</a>
     <a href="#rules">Rules</a>
     <a href="#games">Games</a>
+    <a href="#tools">Tools</a>
     <a href="#install">Install</a>
     <a href="#notes">Notes</a>
   </nav>
@@ -178,6 +181,13 @@ footer p{margin:12px 0 0;max-width:720px}
     <div class="btns">
       <button class="btn main" id="play">▶ Open the case</button>
       <a class="btn" href="#evidence">↓ The scenes</a>
+    </div>
+    <div class="btns tools" aria-label="COLD CASE's tools">
+      <a class="btn" href="emu/">Web emulator</a>
+      <a class="btn" href="webapp/editor/">Editor</a>
+      <a class="btn" href="emu/live.html">Live view</a>
+      <a class="btn" href="https://github.com/saulofilho/cold-case-fm1/blob/main/MANUAL.md">Manual</a>
+      <a class="btn" href="webapp/installer/">Install</a>
     </div>
     <div class="desk">
       <div>
@@ -313,9 +323,21 @@ footer p{margin:12px 0 0;max-width:720px}
   </div>
 </section>
 
+<section id="tools" aria-labelledby="h-tools">
+  <h2 class="h" id="h-tools"><span class="sr">The tools</span><span data-px="THE TOOLS" data-s="5" data-c="1"></span></h2>
+  <div class="grid3">
+    <a class="card r" href="emu/" style="text-decoration:none"><h3><span>■</span>Web emulator</h3><p>The real firmware, compiled to WebAssembly, with the FM-1's panel. No FM-1 needed: the first night plays, the scenes run, the computer keyboard plays the keys. It records video too.</p></a>
+    <a class="card" href="webapp/editor/" style="text-decoration:none"><h3><span>■</span>Editor</h3><p>Chrome or Edge over USB-MIDI: the sounds, the steps, the mix, user presets, samples and backups of your FM-1, from the computer.</p></a>
+    <a class="card" href="emu/live.html" style="text-decoration:none"><h3><span>■</span>Live view</h3><p>The FM-1's scene drawn big as it plays, for a stream or a projector: the firmware runs silently in the page from the FM-1's notes, tempo and RAIN.</p></a>
+    <a class="card" href="https://github.com/saulofilho/cold-case-fm1/blob/main/MANUAL.md" style="text-decoration:none"><h3><span>■</span>Manual</h3><p>Everything COLD CASE does: the band, the six scenes, RAIN, RED INK, the noir chord plans, the brushes, STAKEOUT, the 27 effect pads, MIDI.</p></a>
+    <a class="card" href="webapp/installer/" style="text-decoration:none"><h3><span>■</span>Installer</h3><p>Install COLD CASE from the browser (Chrome or Edge, the FM-1 on USB). Or download the package from the releases on GitHub.</p></a>
+    <a class="card" href="emu/cheatsheet.html" style="text-decoration:none"><h3><span>■</span>Cheat sheet</h3><p>One page: the scenes' knobs, GEN and the chord plans, STAKEOUT, the effect pads key by key.</p></a>
+  </div>
+</section>
+
 <section id="install" aria-labelledby="h-inst">
   <h2 class="h" id="h-inst"><span class="sr">Install</span><span data-px="INSTALL" data-s="5" data-c="1"></span></h2>
-  <p style="color:#d4cebf;font-size:15px;margin-top:0">Download <b>coldcase.fwsc</b> from the newest
+  <p style="color:#d4cebf;font-size:15px;margin-top:0">From the browser: the <a href="webapp/installer/">installer</a> (Chrome or Edge, the FM-1 on USB, one button). Or download <b>coldcase.fwsc</b> from the newest
     <a href="https://github.com/saulofilho/cold-case-fm1/releases">release</a>, connect the FM-1 over USB and run the
     installer from the <a href="https://github.com/saulofilho/cold-case-fm1">repository</a> (Python 3 with
     <code>mido</code> and <code>python-rtmidi</code>):</p>

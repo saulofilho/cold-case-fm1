@@ -8,7 +8,11 @@
 A black-and-white city, at night, in the rain. A noir jazz band plays the case.</p>
 
 <p align="center">
-  <a href="https://saulofilho.github.io/cold-case-fm1/"><b>Try it in the browser</b></a> ·
+  <a href="https://saulofilho.github.io/cold-case-fm1/emu/"><b>Web emulator</b></a> ·
+  <a href="https://saulofilho.github.io/cold-case-fm1/webapp/editor/">Editor</a> ·
+  <a href="https://saulofilho.github.io/cold-case-fm1/emu/live.html">Live view</a> ·
+  <a href="MANUAL.md">Manual</a> ·
+  <a href="https://saulofilho.github.io/cold-case-fm1/">Website</a> ·
   <a href="#the-case">The case</a> ·
   <a href="#playing-it">Playing it</a> ·
   <a href="#install">Install</a> ·
@@ -165,7 +169,17 @@ SIREN and THUNDER are the city's own voices: they sound with RAIN off too, and f
 
 **Everything else** is the platform COLD CASE is built on and works as before: step and live recording, four
 pattern layers, song mode, the sampler and its user slots (a free hip-hop pack is in `assets/hiphop-pack/`), the
-mixer, the send effects, MIDI in and out, and the web editor in `web/editor.html` (Chrome, over USB MIDI).
+mixer, the send effects, MIDI in and out. Every control is in the [manual](MANUAL.md).
+
+## In the browser
+
+| | |
+| --- | --- |
+| [Web emulator](https://saulofilho.github.io/cold-case-fm1/emu/) | The real firmware compiled to WebAssembly, with the FM-1's panel: the first night plays, the scenes run, the computer keyboard plays the keys, and it records video. No FM-1 needed |
+| [Editor](https://saulofilho.github.io/cold-case-fm1/webapp/editor/) | Chrome or Edge over USB-MIDI: sounds, steps, the mix, user presets, samples and backups |
+| [Live view](https://saulofilho.github.io/cold-case-fm1/emu/live.html) | The FM-1's scene drawn big as it plays (a stream, a projector): the firmware runs silently in the page from the FM-1's notes (GLO > MIDI > OUT = SEQ), tempo and RAIN |
+| [Installer](https://saulofilho.github.io/cold-case-fm1/webapp/installer/) | Installs COLD CASE from the browser |
+| [Cheat sheet](https://saulofilho.github.io/cold-case-fm1/emu/cheatsheet.html) | One page of controls |
 
 ## The screen
 
@@ -204,6 +218,9 @@ with a scene on the screen, with no dropout allowed.
 Installing replaces the FM-1's firmware and can erase what the current firmware keeps in its flash. The official
 firmware can always be put back the same way. COLD CASE works on both flash chips the FM-1 has shipped with (Puya
 P25Q80 and, from late 2026, UC25HQ80).
+
+**From the browser.** Open the [installer](https://saulofilho.github.io/cold-case-fm1/webapp/installer/) in Chrome or
+Edge, connect the FM-1 by USB and press INSTALL.
 
 **From the release.** Download `coldcase.fwsc` from the newest [release](https://github.com/saulofilho/cold-case-fm1/releases),
 connect the FM-1 over USB and run:

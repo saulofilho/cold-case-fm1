@@ -1,479 +1,73 @@
 <!doctype html>
-<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Copyright (C) 2026 saulofilho (COLD CASE)
+     COLD CASE cheat sheet: the web emulator's "?" opens it; the whole story is MANUAL.md. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>COLD CASE cheat sheet</title>
-<meta name="description" content="Where everything lives on COLD CASE, the free FM-1 firmware by Ariel Muchnik, and how to reach it.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;600;800;900&family=Chivo+Mono:wght@400;500&display=swap">
 <style>
-/* DotGothic16 (SIL OFL 1.1, fonts/OFL.txt), cut to printable ASCII: the boxed pixel labels */
-@font-face { font-family: "DotGothic16"; src: url("fonts/DotGothic16-subset.woff") format("woff"); font-display: swap; }
-
-/* Layout: the landing page's grammar (boxed pixel labels, track colours with meaning, the FM-1's black body),
-   sections as cards in a responsive grid; knob values in the four knob colours (= the four track colours). */
-:root {
-  --bg: #0c0c11;
-  --panel: #14141b;
-  --inset: #1b1b24;
-  --line: #2a2a36;
-  --fg: #ecebf3;
-  --dim: #a09eb3;
-  --t1: #4590ff;   /* track 1, KNOB 1 */
-  --t2: #2fd27e;   /* track 2 ELEMENTS, KNOB 2 */
-  --t3: #e4e4ec;   /* track 3 PLAITS, KNOB 3 */
-  --t4: #ff6b1f;   /* DRUM, KNOB 4 */
-  --lav: #8d82ec;  /* accents */
-  --scr: #000;     /* the FM-1 screen in the small diagrams */
-  --beat: .4839s;  /* one beat at 124 BPM */
-  --f-body: "Chivo", "Helvetica Neue", Arial, sans-serif;
-  --f-mono: "Chivo Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --f-pixel: "DotGothic16", "Chivo Mono", ui-monospace, monospace;
-  color-scheme: dark;
-}
-*, *::before, *::after { box-sizing: border-box; }
-html { background: var(--bg); -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.5; padding: 24px 16px 48px; overflow-x: hidden; }
-a { color: var(--lav); }
-.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 22px; }
-
-header { display: grid; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 18px; padding-right: 96px; }
-.toprow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-.tag { display: inline-block; font-family: var(--f-pixel); font-size: .9rem; letter-spacing: .06em; line-height: 1; padding: .3em .45em .25em; border: 2px solid currentColor; text-transform: uppercase; }
-h1 { font-weight: 900; font-size: clamp(30px, 5vw, 46px); letter-spacing: -.01em; line-height: 1.05; margin: 0; text-wrap: balance; }
-h1 span { color: var(--lav); }
-header p { margin: 0; color: var(--dim); max-width: 72ch; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { font-family: var(--f-pixel); font-size: .78rem; letter-spacing: .05em; line-height: 1; padding: .35em .5em .3em; border: 2px solid currentColor; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--f-mono); font-size: 12px; color: var(--dim); }
-.legend b { font-weight: 500; }
-
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; align-items: start; grid-auto-flow: row dense; }
-section { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
-section.s1 { border-top-color: var(--t1); } section.s2 { border-top-color: var(--t2); } section.s3 { border-top-color: var(--t3); }
-section.s4 { border-top-color: var(--t4); } section.sl { border-top-color: var(--lav); }
-h2 { font-weight: 800; font-size: 19px; letter-spacing: .03em; text-transform: uppercase; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-h2 small { font-weight: 400; font-size: 13px; color: var(--dim); text-transform: none; letter-spacing: 0; }
-h3 { font-family: var(--f-pixel); font-weight: 400; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--lav); margin: 6px 0 0; }
-ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
-li { padding-left: 2px; }
-b, strong { font-weight: 600; }
-.how { font-family: var(--f-mono); font-size: 12.5px; color: var(--fg); background: var(--inset); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; }
-.btn { font-family: var(--f-mono); font-size: 12px; font-weight: 500; border: 1px solid #4a4858; border-radius: 4px; padding: 0 5px; white-space: nowrap; }
-.knobs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.knobs div { border-top: 2px solid currentColor; padding-top: 3px; font-weight: 800; font-size: 13.5px; letter-spacing: .03em; overflow-wrap: anywhere; }
-.knobs div span { display: block; font-weight: 400; font-size: 12px; color: var(--dim); letter-spacing: 0; }
-.c1 { color: var(--t1); } .c2 { color: var(--t2); } .c3 { color: var(--t3); } .c4 { color: var(--t4); } .cl { color: var(--lav); }
-.pg { font-family: var(--f-pixel); font-size: 12px; letter-spacing: .06em; color: var(--dim); margin-bottom: -4px; }
-.note { font-size: 13px; color: var(--dim); margin: 0; }
-p { margin: 0; }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
-td { border-top: 1px solid var(--line); padding: 5px 6px 5px 0; vertical-align: top; }
-td:first-child { font-family: var(--f-mono); font-size: 12px; white-space: nowrap; color: var(--fg); width: 1%; padding-right: 12px; }
-.wide { grid-column: 1 / -1; }
-.roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.roles div { border-left: 3px solid currentColor; padding-left: 9px; }
-.roles b { display: block; font-family: var(--f-pixel); font-weight: 400; letter-spacing: .06em; font-size: 13px; }
-.roles span { display: block; color: var(--fg); font-size: 13px; }
-.prog { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; font-size: 13px; }
-.prog div b { font-family: var(--f-mono); font-weight: 500; color: var(--lav); margin-right: 6px; }
-.pages { font-family: var(--f-mono); font-size: 11.5px; color: var(--dim); display: flex; flex-wrap: wrap; gap: 4px; }
-.pages span { border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; }
-.pages span.on { color: var(--fg); border-color: var(--lav); }
-
-/* the small diagrams: an FM-1 screen strip */
-.dia { display: block; width: 100%; height: auto; background: var(--scr); border: 1px solid var(--line); border-radius: 6px; }
-.dia .grid-l { stroke: #23232c; stroke-width: 1; }
-.dia .off { fill: #2a2a36; }
-.dia .on1 { fill: var(--t1); } .dia .on2 { fill: var(--t2); } .dia .on3 { fill: var(--t3); } .dia .on4 { fill: var(--t4); } .dia .onl { fill: var(--lav); }
-.dia .ph { fill: #fff; opacity: .16; }
-.dia text { font-family: var(--f-pixel); fill: var(--dim); font-size: 11px; letter-spacing: .06em; }
-.dia text.big { fill: var(--fg); font-size: 18px; }
-.dia .wave { fill: none; stroke: var(--t3); stroke-width: 2; }
-.dia .ghost { fill: none; stroke: var(--t2); stroke-dasharray: 3 2; opacity: .7; }
-
-footer { color: var(--dim); font-family: var(--f-mono); font-size: 12px; border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; }
-
-@media (max-width: 520px) {
-  header { padding-right: 0; padding-top: 34px; }
-  .roles { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 420px) { .knobs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid { grid-template-columns: minmax(0, 1fr); } }
-
-/* ---------- motion: all of it off under prefers-reduced-motion, where every diagram shows a finished frame ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  /* cards rise in as they scroll into view (JS adds .rv only when it can watch them) */
-  .rv section { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
-  .rv section.in { opacity: 1; transform: none; }
-  /* the four track chips light one after another, a beat each, at 124 BPM */
-  .chip { animation: pulse calc(var(--beat) * 4) steps(1, end) infinite; opacity: .4; }
-  .chip:nth-child(2) { animation-delay: var(--beat); } .chip:nth-child(3) { animation-delay: calc(var(--beat) * 2); } .chip:nth-child(4) { animation-delay: calc(var(--beat) * 3); }
-  @keyframes pulse { 0% { opacity: 1; box-shadow: 0 0 10px -2px currentColor; } 25%, 100% { opacity: .4; box-shadow: none; } }
-  /* a playhead walks the 16 steps (one bar = 4 beats); the 2-bar ones take 8 */
-  .dia .ph { animation: walk calc(var(--beat) * 4) steps(16, end) infinite; }
-  .dia .ph2 { animation: walk2 calc(var(--beat) * 8) linear infinite; }
-  @keyframes walk { from { transform: translateX(0); } to { transform: translateX(var(--run, 304px)); } }
-  @keyframes walk2 { from { transform: translateX(0); } to { transform: translateX(var(--run, 304px)); } }
-  /* GEN: one note of the loop moves now and then (DRIFT), the shape stays */
-  .dia .drift { animation: drift calc(var(--beat) * 16) steps(1, end) infinite; }
-  @keyframes drift { 0% { transform: translateY(0); } 50% { transform: translateY(-24px); } }
-  .dia .ghost { animation: ghost calc(var(--beat) * 16) steps(1, end) infinite; }
-  @keyframes ghost { 0% { transform: translateY(0); } 50% { transform: translateY(24px); } }
-  /* HARMONY: the lit chord follows the playhead, i then bVII */
-  .dia .ch-a { animation: chA calc(var(--beat) * 8) steps(1, end) infinite; }
-  .dia .ch-b { animation: chA calc(var(--beat) * 8) steps(1, end) infinite; animation-delay: calc(var(--beat) * -4); }
-  @keyframes chA { 0% { opacity: 1; } 50%, 100% { opacity: .3; } }
-  /* LFO: the wave runs, the dot rides its current value */
-  .dia .lfo { animation: lfo 2.4s linear infinite; }
-  @keyframes lfo { to { transform: translateX(-120px); } }
-  .dia .dot { animation: dot 1.2s ease-in-out infinite alternate; }
-  @keyframes dot { from { transform: translateY(0); } to { transform: translateY(36px); } }
-}
-
-/* ---------- print: white paper, every card shown, nothing moving ---------- */
-@media print {
-  :root { --bg: #fff; --panel: #fff; --inset: #f3f3f6; --line: #c9c9d2; --fg: #000; --dim: #444; --t3: #6b6b78; --t2: #128a4e; --t1: #1f5fd6; --t4: #d0500f; --lav: #5a4fc4; --scr: #fff; }
-  @page { margin: 12mm; }
-  html, body { background: #fff !important; color: #000; }
-  body { padding: 0; font-size: 11.5px; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .rv section, section { opacity: 1 !important; transform: none !important; }
-  header { padding-right: 0; padding-top: 0; }
-  .grid { display: block; columns: 2; column-gap: 14px; }
-  section { break-inside: avoid; margin-bottom: 12px; border-radius: 4px; padding: 10px 12px; }
-  .chip { opacity: 1 !important; box-shadow: none !important; }
-  .dia .grid-l { stroke: #ddd; } .dia .off { fill: #ddd; } .dia .ph { opacity: .1; fill: #000; } .dia text.big { fill: #000; }
-  .dia .ch-a, .dia .ch-b { opacity: 1 !important; }
-  a { color: #000; }
-}
+:root { --ink: #0b0b0c; --paper: #ece6d6; --blood: #d3121c; --grey: #8d887d; --line: #3b3832; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 18px 20px 30px; background: var(--ink); color: var(--paper); font: 14px/1.5 ui-monospace, "Courier New", monospace; }
+h1 { font-size: 20px; letter-spacing: .14em; margin: 0 0 4px; }
+h1 i { color: var(--blood); font-style: normal; }
+h2 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--blood); margin: 22px 0 6px; border-bottom: 2px solid var(--line); padding-bottom: 4px; }
+p { margin: 6px 0; color: #d4cebf; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 13px; }
+td, th { border: 1px solid var(--line); padding: 4px 7px; text-align: left; vertical-align: top; color: #d4cebf; }
+th { color: var(--grey); font-weight: normal; font-size: 12px; letter-spacing: .08em; }
+b, kbd { color: var(--paper); }
+kbd { border: 1px solid var(--line); padding: 0 4px; border-radius: 2px; }
+a { color: var(--paper); }
+.sub { color: var(--grey); }
 </style>
 </head>
 <body>
+<h1>COLD CASE <i>cheat sheet</i></h1>
+<p class="sub">Lo-fi noir for the FM-1. The whole story: the <a href="https://github.com/saulofilho/cold-case-fm1/blob/main/MANUAL.md" target="_blank" rel="noopener">manual</a>.</p>
 
-<div class="wrap">
-<header>
-  <div class="toprow">
-    <span class="tag cl">COLD CASE</span>
-    <span class="chips" aria-label="The four tracks and their colours"><span class="chip c1">1 ACID / JUNO</span><span class="chip c2">2 ELEMENTS</span><span class="chip c3">3 PLAITS</span><span class="chip c4">DRUM HEX</span></span>
-  </div>
-  <h1>COLD CASE <span>cheat sheet</span></h1>
-  <p>Where everything lives on COLD CASE, the free firmware for the M-VAVE FM-1, and how to reach it. Tap a button to open its pages (tap again or turn SELECT for the next one); hold a button for what it does with the keys and knobs.</p>
-  <div class="legend"><span>Knob colours on the screen:</span><b class="c1">KNOB 1</b><b class="c2">KNOB 2</b><b class="c3">KNOB 3</b><b class="c4">KNOB 4</b></div>
-</header>
+<h2>The first night</h2>
+<p>An empty FM-1 is set up for you: 76 BPM, swung, C minor, the NOIR chord plan; track 1 UPRIGHT, 2 NOIR KEYS,
+3 MUTED HORN, DRUMS the BRUSHES kit, all on GEN. Press <b>PLAY</b>.</p>
 
-<div class="grid">
+<h2>The scenes</h2>
+<table>
+  <tr><td><b>HOME</b> on HOME</td><td>opens the scene · HOME or any page closes it</td></tr>
+  <tr><td><b>SELECT</b></td><td>CASE (all six, eight bars each) · OFFICE · ALLEY · CAR · CLUB · INTERROGATION · CEMETERY · then the meters</td></tr>
+  <tr><td><b>KNOB 1</b></td><td><b>RAIN</b> 0–100 %: rain, crackle, worn tape; STORM from ~82 %: lightning and thunder</td></tr>
+  <tr><td><b>KNOB 2</b></td><td><b>RED INK</b>: which track lights the red object (SEL, DRUMS, BASS, PIANO, HORN)</td></tr>
+</table>
 
-<section class="sl">
-  <h2>Getting around</h2>
-  <table>
-    <tr><td><span class="btn">HOME</span></td><td>The tape reels and the four lanes of the song. <b>Hold HOME</b>: the MENU</td></tr>
-    <tr><td>ALGORITHM</td><td>Choose the track: 1, 2, 3, DRUM (the boxes at the bottom)</td></tr>
-    <tr><td>PRESETS</td><td>Browse the sounds of the selected track</td></tr>
-    <tr><td>SELECT</td><td>Next / previous page of the button you tapped (tempo where there are no pages)</td></tr>
-    <tr><td><span class="btn">EDIT</span> + <span class="btn">OCT−</span></td><td>Undo a pattern change (also after GEN, ACID GEN, DRUM GEN). EDIT + OCT+: redo</td></tr>
-    <tr><td>Save a song</td><td>On HOME tap <span class="btn">SAVE</span> (the SONG screen), then <span class="btn">SAVE</span> again: SONG 1–3, KNOB 1 the song, KNOB 4 SAVE, KNOB 3 LOAD (two clicks). Your work is also kept by itself when you stop</td></tr>
-  </table>
-  <p class="note">Track characters: track 1 = Buddha, track 2 = gorilla, track 3 = flying saucer, drums = drummer, effects = wizard.</p>
-</section>
+<h2>Getting around</h2>
+<table>
+  <tr><td><b>ALGORITHM</b></td><td>the track: 1, 2, 3, DRUM</td></tr>
+  <tr><td><b>PRESETS</b></td><td>the track's sounds (NOIR KEYS, SMOKE KEYS, BRIGHT TINE · UPRIGHT, DARK UPRIGHT, WALKER · MUTED HORN, LATE HORN, OPEN HORN …)</td></tr>
+  <tr><td><b>SEQ</b> → GEN</td><td>GEN on/off · DRIFT (how much the part varies) · DENS · RANGE</td></tr>
+  <tr><td><b>SEQ</b> → HARMONY</td><td>KEY · MODE · PROG: <b>NOIR</b>, <b>CLICHE</b>, <b>NEAPOL</b>, <b>PASSING</b> · BARS</td></tr>
+  <tr><td>drum screen → <b>SEQ</b> ×2</td><td>DRUM GEN · MODE <b>BRUSH</b>: a swung brush groove</td></tr>
+  <tr><td><b>EDIT</b> + <b>OCT−</b></td><td>undo (also after GEN) · EDIT + OCT+ redo</td></tr>
+</table>
 
-<section class="sl">
-  <h2>Hold a button <small>its layer on the keys</small></h2>
-  <table>
-    <tr><td>FX</td><td>Punch-in effects: each white key an effect on the whole mix, while held</td></tr>
-    <tr><td>EDIT</td><td>Touch a key: erase that sound / note · OCT− undo, OCT+ redo</td></tr>
-    <tr><td>ARP</td><td>Note repeat: hold a key · KNOB 1 = repeat speed</td></tr>
-    <tr><td>SEQ</td><td>The white keys are steps 1–16 of the page (black keys 1–4: pages)</td></tr>
-    <tr><td>SEL</td><td>Any key: the key of the song</td></tr>
-    <tr><td>GLO</td><td>The mixer (below)</td></tr>
-    <tr><td>SAVE</td><td>Song sections: keys 1–4 play A–D, 5–8 store the loop into A–D (then your next changes stay in the loop)</td></tr>
-  </table>
-</section>
+<h2>STAKEOUT</h2>
+<p>Play with GEN on and touch nothing for eight bars: the scene comes up, the parts keep walking, every sixteen bars
+the night turns to the next noir plan, and no loop plays twice the same. Any touch or STOP gives it back.</p>
 
-<section class="s1">
-  <h2>Track 1: ACID <small>the 303</small></h2>
-  <div class="pg">EDIT pages</div>
-  <div class="knobs"><div class="c1">WAVE<span>saw / square</span></div><div class="c2">CUT<span>cutoff</span></div><div class="c3">RES<span>resonance</span></div><div class="c4">ENV<span>env amount</span></div></div>
-  <div class="knobs"><div class="c1">DEC<span>decay</span></div><div class="c2">ACC<span>accent</span></div><div class="c3">DRV<span>drive</span></div><div class="c4">SLIDE<span>slide time</span></div></div>
-  <h3>Accent and slide on a step</h3>
-  <div class="how">SEQ → STEP page: KNOB 1 picks the step, KNOB 4 FLAG = − / ACC / SLD / A+S · in the boxes: white bar = ACC, arrow = SLD, +2 = chord</div>
-  <p class="note">Presets: TB ACID, TB SQUARE, TB DIRTY, TB DEEP, TB SQUELCH, TB RUBBER (PRESETS knob).</p>
-</section>
+<h2>The effect pads: hold FX + a key</h2>
+<table>
+  <tr><th>White</th><th></th><th>Black</th><th></th></tr>
+  <tr><td>F3 G3 A3 B3</td><td>LOOP 4 · 8 · 16 · 32</td><td>F♯3 G♯3 A♯3</td><td>KILL LOW · MID · HIGH</td></tr>
+  <tr><td>C4 D4</td><td>STUTTER · REVERSE</td><td>C♯4 D♯4</td><td>REWIND · OCT UP</td></tr>
+  <tr><td>E4 F4</td><td>STOP (tape stop) · HALF</td><td>F♯4</td><td>FLANGER</td></tr>
+  <tr><td>G4 A4 B4</td><td>LOW · HIGH · PHONE</td><td>G♯4</td><td><b>SIREN</b>: held in front while the key is down</td></tr>
+  <tr><td>C5 D5 E5</td><td>CRUSH · ALIAS · GATE</td><td>A♯4 C♯5</td><td>FREEZE · LOOP 8T</td></tr>
+  <tr><td>F5 G5</td><td>ECHO · WOBBLE</td><td>D♯5 F♯5</td><td><b>THUNDER</b>: a strike close by · FADE OUT</td></tr>
+</table>
 
-<section class="s1">
-  <h2>Track 1: JUNO <small>Juno-106 voice, up to 6 notes</small></h2>
-  <div class="how">PRESETS knob → JUNO BRASS, STRING, PAD, BASS, SUB 106, KEYS, STAB, LEAD, SWEEP, ORGAN, HOOVER · EDIT = its pages</div>
-  <div class="pg">DCO</div>
-  <div class="knobs"><div class="c1">WAVE<span>SAW · PLS · S+P</span></div><div class="c2">PW<span>pulse width</span></div><div class="c3">SUB<span>octave down</span></div><div class="c4">NOISE<span>noise</span></div></div>
-  <div class="pg">VCF</div>
-  <div class="knobs"><div class="c1">CUT<span>cutoff</span></div><div class="c2">RES<span>resonance</span></div><div class="c3">ENV<span>envelope → filter</span></div><div class="c4">CHOR<span>OFF · I · II · I+II</span></div></div>
-  <p class="note">The track's ENV page is the Juno's envelope; LFO → PIT is vibrato, → FLT the filter, → SHP the PWM.</p>
-</section>
-
-<section class="s2">
-  <h2>Tracks 2 and 3</h2>
-  <h3 class="c2">ELEMENTS (track 2)</h3>
-  <ul>
-    <li>MODEL: BOUNC (bouncing hits), PICK (plectrum), BOW (bowed, holds while you hold), BLOW (breath, a reed pipe above ⅔), OMIN (the hidden Ominous Voice: RATIO FM FDBK DTUNE BRIT SHAPE SPACE; one note).</li>
-    <li>BOW: the BOW knob is pressure, TONE the bow noise. Play harder for a rougher bow that speaks sooner.</li>
-  </ul>
-  <h3 class="c3">PLAITS (track 3)</h3>
-  <ul>
-    <li>MODEL (24): FOLD, SWARM, WAVE, HARM, CHORD, VA, VCF, PHDIS, FM, 6OP A/B/C (DX banks: HARM picks the patch), GRAIN, TERRN, STRMC, CHIP, STRNG, MODAL, NOISE, SPECH, PARTC, KICK, SNARE, HIHAT.</li>
-    <li>Knobs HARM, TIMB, MRPH (as on the module), ENV, SUB. CHORD: the chord name shows on the knob.</li>
-    <li>Big models (6OP, STRMC, STRNG, SPECH, PARTC) play one note at a time; the small ones up to four.</li>
-  </ul>
-  <p class="note">Track 1 plays ACID or JUNO, track 2 ELEMENTS, track 3 PLAITS, the drums HEX kits: PRESETS shows each track's own sounds.</p>
-</section>
-
-<section class="sl">
-  <h2>GEN <small>writes a part, synth tracks</small></h2>
-  <div class="how">SEQ → turn SELECT to the GEN page</div>
-  <div class="pages" aria-label="SEQ pages in order"><span>STEP</span><span>PATTERN</span><span>PLAY</span><span>ACID GEN</span><span>ACID GEN 2</span><span class="on">GEN</span><span class="on">GEN 2</span><span class="on">HARMONY</span></div>
-  <div class="pg">GEN</div>
-  <div class="knobs"><div class="c1">GEN<span>ON / OFF, this track</span></div><div class="c2">DRIFT<span>0 = locked; up = it varies, keeps its shape</span></div><div class="c3">DENS<span>how busy</span></div><div class="c4">RANGE<span>how wide the lead goes</span></div></div>
-  <div class="pg">GEN 2</div>
-  <div class="knobs"><div class="c1">OCT<span>moves every register by octaves</span></div><div class="c2">ACC<span>accents</span></div><div class="c3">SLIDE<span>slides</span></div><div class="c4">NEW<span>GO: a fresh part</span></div></div>
-  <svg class="dia" viewBox="0 0 320 84" role="img" aria-label="A GEN loop of eight notes; as it plays, one note moves to another pitch while the rest keep their shape.">
-    <g class="grid-l"><line x1="8" y1="20" x2="312" y2="20"/><line x1="8" y1="44" x2="312" y2="44"/><line x1="8" y1="68" x2="312" y2="68"/></g>
-    <rect class="on2" x="12" y="62" width="30" height="8"/><rect class="on2" x="50" y="38" width="30" height="8"/><rect class="on2" x="88" y="50" width="30" height="8"/>
-    <rect class="on2 drift" x="126" y="62" width="30" height="8"/><rect class="ghost" x="126.5" y="38.5" width="29" height="7"/>
-    <rect class="on2" x="164" y="62" width="30" height="8"/><rect class="on2" x="202" y="26" width="30" height="8"/><rect class="on2" x="240" y="38" width="30" height="8"/><rect class="on2" x="278" y="50" width="30" height="8"/>
-    <rect class="ph ph2" style="--run:304px" x="8" y="6" width="38" height="72"/>
-    <text x="10" y="14">LOOP · DRIFT 32%</text>
-  </svg>
-  <ul>
-    <li>Turning GEN <b>ON</b> writes a new part at once.</li>
-    <li>A key pressed on the GEN page (FM-1 keys or a MIDI keyboard) turns GEN on for that track and sets the <b>KEY</b> to that note: every GEN track follows.</li>
-    <li><span class="btn">EDIT</span> + <span class="btn">OCT−</span> undoes.</li>
-  </ul>
-  <p class="note">GEN is off again after power off; what it wrote is your pattern and is saved. GEN keeps the track's LEN; HARMONY → BARS sets every GEN track's loop.</p>
-</section>
-
-<section class="sl">
-  <h2>HARMONY <small>right after GEN 2</small></h2>
-  <div class="knobs"><div class="c1">KEY<span>root note</span></div><div class="c2">MODE<span>MIN DOR PHRY MAJ MIX</span></div><div class="c3">PROG<span>the chords</span></div><div class="c4">BARS<span>GEN loop: 1, 2, 4 bars</span></div></div>
-  <svg class="dia" viewBox="0 0 320 70" role="img" aria-label="PROG SWAY over two bars: chord i in the first bar, then bVII; the bass plays each chord's root.">
-    <rect class="onl ch-a" x="8" y="22" width="148" height="20" rx="2"/><rect class="onl ch-b" x="164" y="22" width="148" height="20" rx="2"/>
-    <text class="big" x="16" y="38" style="fill:#0c0c11">i</text><text class="big" x="172" y="38" style="fill:#0c0c11">bVII</text>
-    <rect class="on1" x="8" y="52" width="10" height="6"/><rect class="on1" x="45" y="52" width="10" height="6"/><rect class="on1" x="82" y="52" width="10" height="6"/><rect class="on1" x="119" y="52" width="10" height="6"/>
-    <rect class="on1" x="164" y="48" width="10" height="6"/><rect class="on1" x="201" y="48" width="10" height="6"/><rect class="on1" x="238" y="48" width="10" height="6"/><rect class="on1" x="275" y="48" width="10" height="6"/>
-    <rect class="ph ph2" style="--run:304px" x="8" y="18" width="8" height="46"/>
-    <text x="10" y="13">PROG SWAY · BARS 1</text>
-  </svg>
-  <div class="prog">
-    <div><b>DRONE</b>i</div><div><b>SWAY</b>i – bVII</div><div><b>DEEP</b>i – iv</div>
-    <div><b>EPIC</b>i – bVI – bVII</div><div><b>POP</b>i – bVI – III – bVII</div><div><b>MOOD</b>i – iv – bVI – v</div>
-  </div>
-  <ul>
-    <li>The chords show on screen when PROG is turned.</li>
-    <li>KEY and MODE set all three synth tracks' ROOT / SCALE and ACID GEN's, and are saved with the project. PROG and BARS are not.</li>
-    <li>A key on the HARMONY page only sets the KEY (it never turns GEN on).</li>
-    <li>Turning any HARMONY knob rewrites every track that has GEN on; the message names them (e.g. <span class="btn">i bVII GEN 1 3</span>).</li>
-  </ul>
-</section>
-
-<section class="sl wide">
-  <h2>GEN roles <small>each track plays its part of the band</small></h2>
-  <div class="roles">
-    <div class="c1"><b>TRACK 1 · BASS</b><span>One acid rhythm repeated every bar, the chord's root at each chord change, accents and slides.</span></div>
-    <div class="c2"><b>TRACK 2 · LINE</b><span>Long chord notes, a new one each bar, moving smoothly. A short struck ELEMENTS sound is re-struck on the beats.</span></div>
-    <div class="c3"><b>TRACK 3 · LEAD</b><span>A one-bar motif developed over the loop, chord tones on the beats, ending on the home note.</span></div>
-  </div>
-</section>
-
-<section class="s1">
-  <h2>ACID GEN <small>acid lines, any synth track</small></h2>
-  <div class="how">SEQ → turn SELECT past STEP, PATTERN and PLAY</div>
-  <div class="pg">ACID GEN</div>
-  <div class="knobs"><div class="c1">DENS<span>notes that play</span></div><div class="c2">ACC<span>accents</span></div><div class="c3">SLIDE<span>slides</span></div><div class="c4">SEED<span>a new line each step</span></div></div>
-  <div class="pg">ACID GEN 2</div>
-  <div class="knobs"><div class="c1">SCALE<span>MIN PHRY HARM MPEN DOR MAJ</span></div><div class="c2">OCT<span>1–3 octaves</span></div><div class="c3">ROOT<span>key</span></div><div class="c4">VARY<span>GO: reroll ¼</span></div></div>
-  <p class="note">Turning any knob rewrites the track's pattern at once. EDIT + OCT− brings your old one back. HARMONY's KEY and MODE set its ROOT and SCALE too. The knob settings are not saved; the line is (it is the pattern).</p>
-</section>
-
-<section class="sl">
-  <h2>PLAY <small>how a track's steps play</small></h2>
-  <div class="how">SEQ → turn SELECT past PATTERN</div>
-  <div class="knobs"><div class="c1">DIR<span>FWD REV PEND RAND WALK</span></div><div class="c2">CHANCE<span>how often ? steps play</span></div><div class="c3">JUMP<span>random octave up</span></div><div class="c4">STRIDE<span>steps moved: 1–7</span></div></div>
-  <h3>Chance steps</h3>
-  <div class="how">Hold SEQ + hold step keys + OCT+ → NORMAL → FILL ONLY → NO FILL → CHANCE (a ? on the step)</div>
-  <p class="note">CHANCE steps are saved in the project; the PLAY knobs belong to the FM-1. While recording, steps go forward.</p>
-</section>
-
-<section class="s3">
-  <h2>LFO and ENV <small>tap LFO / ENV</small></h2>
-  <div class="pg">LFO · LFO 2 · LFO DEST</div>
-  <div class="knobs"><div class="c1">RATE</div><div class="c2">WAVE<span>SIN TRI SAW SQR S&amp;H</span></div><div class="c3">PHS<span>phase</span></div><div class="c4">FADE<span>fade in</span></div></div>
-  <div class="knobs"><div class="c1">SYNC<span>OFF = RATE, or 4BAR … 1/32</span></div><div class="c2">TRIG<span>NOTE · FREE</span></div><div class="c3">POL<span>BI · UNI</span></div><div class="c4"></div></div>
-  <div class="knobs"><div class="c1">PIT</div><div class="c2">FLT</div><div class="c3">SHP</div><div class="c4">AMP</div></div>
-  <svg class="dia" viewBox="0 0 320 64" role="img" aria-label="The LFO page: the wave runs live with the track's LFO, a dot on its current value.">
-    <defs><clipPath id="lfoclip"><rect x="8" y="4" width="304" height="56"/></clipPath></defs>
-    <line class="grid-l" x1="8" y1="32" x2="312" y2="32"/>
-    <g clip-path="url(#lfoclip)"><path class="wave lfo" d="M8 14 C38 14 38 50 68 50 S98 14 128 14 S158 50 188 50 S218 14 248 14 S278 50 308 50 S338 14 368 14 S398 50 428 50 S458 14 488 14"/></g>
-    <line x1="68" y1="6" x2="68" y2="58" stroke="var(--lav)" stroke-width="1" opacity=".5"/>
-    <circle class="dot" cx="68" cy="14" r="5" fill="var(--lav)"/>
-  </svg>
-  <p class="note">The LFO page's wave runs live with the track's LFO, a dot on its current value. ENV: ATK · DEC · SUS · REL; ENV DEST: FLT · PIT · SHP · ESYNC (note values). The character behind the curve grows and shrinks with the sound.</p>
-</section>
-
-<section class="sl">
-  <h2>Arpeggiator <small>tap ARP</small></h2>
-  <div class="pg">ARP</div>
-  <div class="knobs"><div class="c1">MODE<span>OFF UP DN UPDN RND ORD</span></div><div class="c2">RATE<span>1/4 … 16T</span></div><div class="c3">OCT<span>1–4</span></div><div class="c4">GATE<span>note length</span></div></div>
-  <div class="pg">ARP 2</div>
-  <div class="knobs"><div class="c1">SWG<span>swing</span></div><div class="c2">PROB<span>chance</span></div><div class="c3">HOLD<span>keeps playing</span></div><div class="c4">ORD<span>pitch / played</span></div></div>
-  <p class="note">MODE starts at OFF: turn it, then hold keys. The character hops on the stepping stones.</p>
-  <h3>Note repeat</h3>
-  <div class="how">Hold ARP + hold a key · ARP + KNOB 1 = repeat speed</div>
-</section>
-
-<section class="s4">
-  <h2>Drums: HEX kits</h2>
-  <div class="how">Select DRUM → drum screen · SEQ = GRID → KIT → DRUM GEN · SELECT = GRID ↔ KIT</div>
-  <svg class="dia" viewBox="0 0 320 52" role="img" aria-label="The GRID: sixteen steps, the white keys switch them on and off; a playhead walks the bar.">
-    <g>
-      <rect class="on4" x="8" y="16" width="16" height="22"/><rect class="off" x="27" y="16" width="16" height="22"/><rect class="off" x="46" y="16" width="16" height="22"/><rect class="off" x="65" y="16" width="16" height="22"/>
-      <rect class="on4" x="84" y="16" width="16" height="22"/><rect class="off" x="103" y="16" width="16" height="22"/><rect class="off" x="122" y="16" width="16" height="22"/><rect class="on4" x="141" y="16" width="16" height="22"/>
-      <rect class="on4" x="160" y="16" width="16" height="22"/><rect class="off" x="179" y="16" width="16" height="22"/><rect class="off" x="198" y="16" width="16" height="22"/><rect class="off" x="217" y="16" width="16" height="22"/>
-      <rect class="on4" x="236" y="16" width="16" height="22"/><rect class="off" x="255" y="16" width="16" height="22"/><rect class="on4" x="274" y="16" width="16" height="22"/><rect class="off" x="293" y="16" width="16" height="22"/>
-    </g>
-    <rect class="ph" style="--run:304px" x="6" y="12" width="20" height="30"/>
-    <text x="8" y="10">KICK · 16 STEPS = 16 WHITE KEYS</text>
-  </svg>
-  <div class="pg">KIT page</div>
-  <div class="knobs"><div class="c1">SOUND<span>which drum</span></div><div class="c2">KIT<span>HEX BOOM … ROOM</span></div><div class="c3">REVERB<span>this sound</span></div><div class="c4">DELAY<span>this sound</span></div></div>
-  <ul>
-    <li>GRID: KNOB 1 picks the sound, the white keys switch its 16 steps on and off.</li>
-    <li>While playing: hold OCT− / OCT+ for ghost / hard hits.</li>
-    <li>Kits 1–5 are HEX BOOM, ACID, METAL, GLITCH, ROOM; then 808, 909 and the others; MY HEX 1–4 at the end.</li>
-  </ul>
-</section>
-
-<section class="s4">
-  <h2>DRUM GEN <small>generated KICK, SNARE, HATS</small></h2>
-  <div class="how">Drum screen → SEQ twice (GRID → KIT → DRUM GEN) · SEQ again = back to the GRID</div>
-  <div class="pg">DRUM GEN</div>
-  <div class="knobs"><div class="c1">MODE<span>OFF · MAP · EUCL</span></div><div class="c2">MAP X<span>move over the map</span></div><div class="c3">MAP Y<span>of 25 grooves</span></div><div class="c4">CHAOS<span>random extra hits</span></div></div>
-  <div class="pg">DRUM GEN 2</div>
-  <div class="knobs"><div class="c1">KICK<span>how busy</span></div><div class="c2">SNARE<span>how busy</span></div><div class="c3">HATS<span>how busy</span></div><div class="c4">ROT<span>EUCL: shifts snare/hats</span></div></div>
-  <p class="note">MAP: grooves from Grids' drum map, blended as you turn X / Y. EUCL: hits spread evenly (KICK 25 % = 4 on the beats). Only KICK, SNARE and HAT lanes are written; the rest stay yours. MODE OFF keeps what's there; EDIT + OCT− goes back to before.</p>
-</section>
-
-<section class="s4">
-  <h2>Drums: edit a sound <small>EDIT on the drum screen</small></h2>
-  <div class="how">EDIT → sound pages · press a key to pick the sound · SEQ = back</div>
-  <div class="pg">HEX OSC · HEX AEG · HEX MOD <small>(the DRUM model's names; each model shows its own)</small></div>
-  <div class="knobs"><div class="c1">MODEL<span>DRUM SNARE CLAP CYM HAT</span></div><div class="c2">WAVE<span>SIN TRI SAW SQR NOIS PWM</span></div><div class="c3">TUNE<span>pitch</span></div><div class="c4">P.SLP<span>pitch-drop curve</span></div></div>
-  <div class="knobs"><div class="c1">ATK</div><div class="c2">DEC</div><div class="c3">SLOPE<span>tail ↔ punch</span></div><div class="c4">LEVEL</div></div>
-  <div class="knobs"><div class="c1">P.AMT<span>pitch drop</span></div><div class="c2">P.DEC<span>its speed</span></div><div class="c3">M.PIT<span>mod osc pitch</span></div><div class="c4">FM<span>depth (or mix)</span></div></div>
-  <div class="pg">HEX CLICK · HEX FILT · HEX MORE</div>
-  <div class="knobs"><div class="c1">TRANS<span>SNAP OFFS CLK TICK KICK RIM HAT CLAP SNR TOM…</span></div><div class="c2">T.LVL<span>click level</span></div><div class="c3">T.PIT<span>click pitch</span></div><div class="c4">CRUSH<span>sample rate down</span></div></div>
-  <div class="knobs"><div class="c1">FILT<span>LP HP BP UBP NTCH PEAK LP2 OFF</span></div><div class="c2">CUT</div><div class="c3">RES</div><div class="c4">DRIVE</div></div>
-  <div class="knobs"><div class="c1">MOD<span>mod osc wave, FM or MIX (snare: noise; clap: repeats)</span></div><div class="c2">DIST<span>distortion</span></div><div class="c3"></div><div class="c4"></div></div>
-  <p class="note">The drum voices come from the open-source LXR-02 firmware by Erica Synths (GPL-3.0), ported to COLD CASE: its drum, snare, cymbal and hi-hat voices and its short click transients. CLAP is the snare voice with repeats.</p>
-  <p class="note">The built-in kits never change: your first edit copies the kit into MY HEX 1–4 and switches to it. Saved on the FM-1 by itself.</p>
-</section>
-
-<section class="sl">
-  <h2>Effects <small>tap FX</small></h2>
-  <ul>
-    <li>Pages: FX (DST CHO DLY REV) · FILTER · SLICER · INSERT · INSERT 2 · DLY · REV/CHO · CLOUD · CLOUD 2.</li>
-    <li>Hold FX + a key: punch-in effects on the whole mix while the key is held.</li>
-  </ul>
-  <h3>CLOUD (Clouds grains)</h3>
-  <div class="knobs"><div class="c1">SEND<span>this track / drum sound</span></div><div class="c2">POS<span>how far back</span></div><div class="c3">SIZE<span>grain length</span></div><div class="c4">PITCH<span>±24</span></div></div>
-  <div class="knobs"><div class="c1">DENS<span>noon = none</span></div><div class="c2">TEXT<span>click ↔ smooth</span></div><div class="c3">FDBK<span>feedback</span></div><div class="c4">FRZ<span>freeze</span></div></div>
-  <p class="note">Per drum sound: pick the sound on the drum screen first (KNOB 1), then set SEND. Saved with the project.</p>
-</section>
-
-<section class="sl">
-  <h2>Mixer <small>hold GLO</small></h2>
-  <table>
-    <tr><td>KNOB 1–4</td><td>Levels of track 1, 2, 3, drums</td></tr>
-    <tr><td>Keys 1–4</td><td>Mute a track</td></tr>
-    <tr><td>Keys 5–8</td><td>Solo a track</td></tr>
-    <tr><td>Key 9 (hold)</td><td>Fill while held</td></tr>
-    <tr><td>Key 10</td><td>Fill on the next bar</td></tr>
-    <tr><td>Last key</td><td>Tap tempo</td></tr>
-  </table>
-</section>
-
-<section class="sl">
-  <h2>Record <small>REC</small></h2>
-  <table>
-    <tr><td>tap REC</td><td>The REC screen: KNOB 1 MODE (free / tempo, on an empty project), KNOB 2 the track's length (1, 2 or 4 bars), KNOB 3 START (on a note / a count-in)</td></tr>
-    <tr><td>hold REC</td><td>Clears the selected track (a ring fills; let go early and nothing happens)</td></tr>
-    <tr><td>EDIT + OCT−</td><td>Undo: brings a cleared or rewritten track back</td></tr>
-  </table>
-</section>
-
-<section class="sl">
-  <h2>MENU <small>hold HOME</small></h2>
-  <div class="how">SELECT = section (SCREEN · LIGHTS · AUDIO · SYSTEM) · KNOB 1–3 set its rows · PRESETS moves the cursor · OCT+ steps the setting round / opens it · OCT− closes</div>
-  <h3>AUDIO › USB AUDIO</h3>
-  <table>
-    <tr><td>MASTER</td><td>Follows the MASTER knob</td></tr>
-    <tr><td>FULL</td><td>Full level</td></tr>
-    <tr><td>STEMS</td><td>At the next start: 6 channels into a DAW (tracks 1, 2, 3, drums mono + FX return stereo), 44.1 kHz; the serial console is off</td></tr>
-  </table>
-  <p class="note">The FM-1 is a class-compliant USB audio interface and a USB MIDI device: no drivers.</p>
-</section>
-
-<section class="sl">
-  <h2>MIDI keyboard <small>e.g. Akai MPK mini</small></h2>
-  <ul>
-    <li>Keys on channel 1 play the <b>selected</b> track (GLO › MIDI 2 › IN = CH 1). Channels 2, 3 still play tracks 2, 3; channel 10 (the pads) the drums.</li>
-    <li>On the GEN page a key turns GEN on and sets the KEY; on the HARMONY page it sets the KEY only.</li>
-    <li>Knobs K1–K8 are the FM-1's eight rotaries (GLO › MIDI 3 › KNOBS = PANEL): K1 PRESETS (the sounds), K2 SELECT (pages), K3 ALGORITHM (tracks), K4 MASTER, K5–K8 KNOB 1–4 (whatever the screen shows). KNOBS = AUTO / 1-8 / 70-77: the EDIT knobs instead; GM: the old map.</li>
-    <li>Any other CC: MIDI LEARN (hold GLO + F#3, touch a knob, move the controller).</li>
-  </ul>
-</section>
-
-<section class="sl">
-  <h2>Simulator</h2>
-  <table>
-    <tr><td>Double-click</td><td>Hold a button down (blue outline); click again to let go. Shift-click does the same.</td></tr>
-    <tr><td>1 2 3 4 5 6</td><td>FX · SEL · ENV · LFO · EDIT · GLO</td></tr>
-    <tr><td>7 8 9 0 - =</td><td>HOME · SAVE · ARP · SEQ · PLAY · REC</td></tr>
-    <tr><td>Z … ' · Q … O</td><td>The keyboard's notes</td></tr>
-    <tr><td>[ ]</td><td>OCT− / OCT+</td></tr>
-    <tr><td>↑ ↓ / ← →</td><td>SELECT / ALGORITHM</td></tr>
-    <tr><td>Save / Open pattern</td><td>A reload starts a fresh pattern: Save pattern keeps yours (.fm1p, or .json on claude.ai), Open pattern brings it back</td></tr>
-    <tr><td>● Record</td><td>Records the screen and the sound to a video file</td></tr>
-  </table>
-  <p class="note">Web MIDI works when the simulator runs from a normal website or localhost (Chrome, Edge), e.g. an Akai MPK mini's knobs K1–K8 as the FM-1's 8 rotaries in PANEL mode. User presets and settings are not kept across a reload.</p>
-</section>
-
-<section class="sl">
-  <h2>What is saved</h2>
-  <ul>
-    <li>Sections A–D (SAVE + keys 5–8) and three whole songs (SONG screen → SAVE): patterns, sounds, the KEY and MODE, CLOUD settings and sends, each drum sound's reverb and delay.</li>
-    <li>MY HEX 1–4 drum kits: saved on the FM-1 by themselves, for every project.</li>
-    <li>Not saved: GEN on / off, HARMONY's PROG and BARS, the ACID GEN knobs. What they wrote is your pattern and is saved.</li>
-  </ul>
-</section>
-
-</div>
-
-<footer><span>COLD CASE · free FM-1 firmware by Ariel Muchnik · GPL-3.0-only</span><span>M-VAVE and FM-1 are trademarks of their owners; COLD CASE is not affiliated with them.</span></footer>
-</div>
-
-<script>
-/* cards rise in as they scroll into view; without JS, without IntersectionObserver or with reduced motion, they are simply there */
-(function () {
-  var mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
-  if ((mq && mq.matches) || !("IntersectionObserver" in window)) return;
-  var cards = document.querySelectorAll(".grid section");
-  var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, { rootMargin: "0px 0px -8% 0px" });
-  cards.forEach(function (c) { io.observe(c); });
-  document.documentElement.classList.add("rv");
-  window.addEventListener("beforeprint", function () { cards.forEach(function (c) { c.classList.add("in"); }); });
-})();
-</script>
+<h2>This emulator</h2>
+<p>The computer keyboard: <kbd>Z</kbd>…<kbd>/</kbd> and <kbd>S</kbd>…<kbd>'</kbd> the lower keys, <kbd>Q</kbd>…<kbd>O</kbd>
+the upper ones, the number row the buttons, <kbd>[</kbd> <kbd>]</kbd> OCT, the arrows SELECT and ALGORITHM.
+Double-click (or Shift-click) a button to hold it.</p>
 </body>
 </html>

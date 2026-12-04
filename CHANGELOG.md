@@ -14,6 +14,12 @@
   Wurlitzer, CC BY 3.0; the LXR-02 transients, GPL-3.0). LICENSING.md now lists the hip-hop pack.
 - README: how to play it (the first night, the scenes and their knobs, the chord plans, STAKEOUT, all 27 effect
   pads key by key), the FM-1's own screens, install and going back, the road as it stands.
+- The website's tools, as on the FM-1 Firmware Hub's other open firmwares: the **web emulator** (`/emu/`: the real
+  firmware in WebAssembly, starting on the first night), the **editor** and the **web installer** (`/webapp/`), the
+  **live view** (`/emu/live.html`: the FM-1's scene drawn big from its notes, tempo and RAIN, the firmware running
+  silently in the page) and the **manual** (`MANUAL.md`); the emulator's cheat sheet is COLD CASE's own now.
+  `tools/make_pages.sh X.Y` refreshes them in `docs/` after a release build. The editor's logo and the installer's
+  words are COLD CASE's.
 - Website: a section ON THE FM-1 (the six scenes from the firmware's renderer, the controls, the effect pads), an
   INSTALL section, the status at 0.6 beta.
 
