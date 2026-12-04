@@ -37,10 +37,42 @@ static const uint8_t GK_AG[GK_NMODE] = {0, 4, 1, 5, 5};    /* ACID GEN's SCALE *
 /* DRONE i, SWAY i-bVII, DEEP i-iv, EPIC i-bVI-bVII, POP i-bVI-III-bVII, MOOD i-iv-bVI-v (degrees of the mode) */
 static const uint8_t GK_PROG[GK_NPROG][4] = {{0}, {0, 6}, {0, 3}, {0, 5, 6}, {0, 5, 2, 6}, {0, 3, 5, 4}};
 static const uint8_t GK_PN[GK_NPROG] = {1, 2, 2, 3, 4, 4};
+/* COLD CASE: the noir plans (PROG NOIR, CLICHE, NEAPOL, PASSING, after the six above). Their chords are not the mode's
+ * triads: each has its own root and quality (semitones over the key's root), and a bass note of its own (the line
+ * cliche's C B Bb A under one chord). Bass, piano and horn read them (gen_*_noir); deg[] is each chord's nearest
+ * degree of the mode, for what still reads degrees */
+enum { NQ_MMAJ9, NQ_M9, NQ_M7, NQ_MMAJ7, NQ_M6, NQ_7B9B13, NQ_MAJ7S11, NQ_DIM7, NQ_M7B5, NQ_COUNT };
+static const int8_t NQ_TONE[NQ_COUNT][5] = {   /* root, third, fifth, seventh (sixth), tension: semitones over the root */
+    {0, 3, 7, 11, 14},                           /* m(maj9) */
+    {0, 3, 7, 10, 14},                           /* m9 */
+    {0, 3, 7, 10, 17},                           /* m7 (11) */
+    {0, 3, 7, 11, 14},                           /* m(maj7) */
+    {0, 3, 7, 9, 14},                            /* m6 (9) */
+    {0, 4, 7, 10, 13},                           /* 7(b9 b13): the b13 is NQ_ALT */
+    {0, 4, 7, 11, 18},                           /* maj7(#11) */
+    {0, 3, 6, 9, 14},                            /* dim7 */
+    {0, 3, 6, 10, 17},                           /* m7(b5) (11) */
+};
+#define NQ_ALT 20                                /* 7(b9 b13): its second tension */
+typedef struct {
+    int8_t root;                                 /* semitones over the key's root */
+    uint8_t q;                                   /* NQ_* */
+    int8_t bass;                                 /* the bass note, semitones over the key's root (the root, mostly) */
+    uint8_t deg;                                 /* the mode's degree nearest (for the parts that read degrees) */
+} nchord_t;
+#define GK_NNOIR 4
+static const nchord_t GK_NOIR[GK_NNOIR][4] = {
+    {{0, NQ_MMAJ9, 0, 0}, {0, NQ_M9, 0, 0}, {5, NQ_M9, 5, 3}, {7, NQ_7B9B13, 7, 4}},        /* NOIR  i(maj9) i9 iv9 V7(b9b13) */
+    {{0, NQ_M9, 0, 0}, {0, NQ_MMAJ7, -1, 0}, {0, NQ_M7, -2, 0}, {0, NQ_M6, -3, 0}},        /* CLICHE  i, the bass C B Bb A */
+    {{0, NQ_M9, 0, 0}, {1, NQ_MAJ7S11, 1, 5}, {7, NQ_7B9B13, 7, 4}, {0, NQ_MMAJ9, 0, 0}},   /* NEAPOL  i9 bIImaj7(#11) V7 i */
+    {{0, NQ_M9, 0, 0}, {1, NQ_DIM7, 1, 6}, {2, NQ_M7B5, 2, 3}, {7, NQ_7B9B13, 7, 4}},      /* PASSING  i9 #i dim7 ii(b5) V7 */
+};
+static int nq_minor(uint32_t q) { return NQ_TONE[q % NQ_COUNT][1] == 3; }
 static struct {
     uint8_t root, mode, n;                           /* the key; chords */
     uint8_t deg[4];
-} gk = {0, 0, 1, {0}};
+    const nchord_t *nc;                              /* a noir plan (its chords), 0: the mode's triads */
+} gk = {0, 0, 1, {0}, 0};
 /* the loop being written and its chords' span: gen_new's (the UI's) or gen_tick's (the audio's, which puts the UI's
  * back when it is done: it can come in the middle of a gen_new) */
 typedef struct {
@@ -91,9 +123,17 @@ static int32_t gk_fold(int32_t n, int32_t lo, int32_t hi)   /* into [lo, hi] by 
 static void gk_load(void)                            /* the plan, from the key and HARMONY's knobs */
 {
     const int16_t *g = song.g;
-    uint32_t p = (uint32_t)clamp(g[G_GKPROG], 0, GK_NPROG - 1), k;
+    uint32_t p = (uint32_t)clamp(g[G_GKPROG], 0, GK_NPROG + GK_NNOIR - 1), k;
     gk.root = (uint8_t)((uint32_t)trk[0].p[P_ROOT] % 12u);
     gk.mode = (uint8_t)gk_mode_of(trk[0].p[P_SCALE]);
+    if (p >= GK_NPROG) {                             /* (COLD CASE) a noir plan */
+        gk.nc = GK_NOIR[p - GK_NPROG];
+        gk.n = 4;
+        for (k = 0; k < 4u; k++)
+            gk.deg[k] = gk.nc[k].deg;
+        return;
+    }
+    gk.nc = 0;
     gk.n = GK_PN[p];
     for (k = 0; k < gk.n; k++) {
         uint32_t d = GK_PROG[p][k];
@@ -195,6 +235,102 @@ static void gen_bass(track_t *t)
         gen_bass_pick(i);
     for (i = 0; i < GK_LEN; i++)
         gen_bass_step(t, i);
+}
+
+/* ---- BASS, noir: an upright's two-feel over the noir plan (COLD CASE) ----
+ * Each chord's span: its bass note on the one (accented now and then), the fifth or the octave on the "and" of two;
+ * DENS walks (a chord tone on each beat, stepping, and now and then a ghosted "and" of two); the last beat before the
+ * next chord a half step above or below its bass note (the chromatic approach; under the same note, its fifth below).
+ * The notes ring until the next (ties). Register G1 .. C3 (OCT moves it), each note the octave nearest the one before.
+ * DRIFT: a chord's span walked again as it comes round */
+static int32_t nb_near(int32_t prev, int32_t pc, int32_t lo, int32_t hi)   /* pitch class pc nearest prev, in lo..hi */
+{
+    int32_t n = gk.root + ((pc % 12) + 12) % 12;
+    while (n < prev - 6)
+        n += 12;
+    while (n > prev + 5)
+        n -= 12;
+    return gk_fold(n, lo, hi);
+}
+static uint32_t nb_span_end(uint32_t a)              /* where the chord starting at a ends */
+{
+    uint32_t i = gk_span(a);
+    return i + 1u >= gk.n ? GK_LEN : (i + 1u) * GK_CST;
+}
+static void nb_note(track_t *t, uint32_t i, int32_t n, uint32_t lvl, int acc)
+{
+    step_t *s = &t->step[i];
+    memset(s, 0, sizeof *s);
+    s->time = ST_NOTE;
+    s->n = 1;
+    s->note[0] = (uint8_t)clamp(n, 0, 127);
+    s->lvl = (uint8_t)(lvl & 3u);
+    if (acc)
+        s->flags |= SF_ACCENT;
+}
+static int32_t gen_nbass_span(track_t *t, uint32_t a, int32_t prev)
+{
+    const nchord_t *c = &gk.nc[gk_span(a)], *nx = &gk.nc[(gk_span(a) + 1u) % gk.n];
+    uint32_t e = nb_span_end(a), len = e - a, i, dens = (uint32_t)clamp(song.g[G_GNDENS], 0, 127), walk;
+    int32_t lo = 31 + gen_oct(), hi = lo + 17, n, appr, k;
+    const int8_t *tone = NQ_TONE[c->q];
+    walk = len >= 8u && rng() % 127u < (dens > 40u ? (dens - 40u) * 3u / 2u : 0u);
+    for (i = a; i < e; i++) {                        /* (held: ties until the next note) */
+        memset(&t->step[i], 0, sizeof t->step[i]);
+        t->step[i].time = ST_TIE;
+        t->step[i].note[0] = (uint8_t)clamp(prev, 0, 127);
+    }
+    n = nb_near(prev, c->bass, lo, hi);              /* the one: the bass note */
+    nb_note(t, a, n, LV_NORM, rng() % 127u < (uint32_t)song.g[G_GNACC] * 2u);
+    prev = n;
+    if (len >= 8u) {                                 /* the "and" of two: the fifth or the octave */
+        int32_t f = nb_near(prev, c->root + tone[2], lo, hi);
+        if (rng() % 5u >= 3u && (n + 12 <= hi || n - 12 >= lo))
+            f = n + 12 <= hi ? n + 12 : n - 12;      /* (the octave, when it fits) */
+        nb_note(t, a + 6u, f, walk && rng() % 2u ? LV_GHOST : LV_NORM, 0);
+        if (!walk)
+            prev = f;
+    }
+    if (walk)                                        /* walking: the beats, chord tones, by step */
+        for (k = 4; k < (int32_t)len - 4; k += 4) {
+            static const uint8_t W[4] = {0, 1, 2, 3};
+            int32_t best = prev, bd = 99, j;
+            for (j = 0; j < 4; j++) {               /* the chord tone nearest, not the same note */
+                int32_t x = nb_near(prev + ((rng() & 1u) ? 2 : -2), c->root + tone[W[j]], lo, hi), d = x > prev ? x - prev : prev - x;
+                if (x != prev && d < bd)
+                    bd = d, best = x;
+            }
+            nb_note(t, a + (uint32_t)k, best, LV_NORM, 0);
+            prev = best;
+        }
+    /* the approach: the last beat (the last eighth in a short span) */
+    {
+        int32_t target = nb_near(prev, nx->bass, lo, hi);
+        uint32_t at = len >= 8u ? e - 4u : len >= 4u ? e - 2u : e;
+        if (at > a && at < e) {
+            if (nx->bass == c->bass)
+                appr = nb_near(prev, nx->bass + 7, lo, hi);   /* (the same note next: its fifth) */
+            else
+                appr = target + ((rng() & 1u) ? 1 : -1);
+            if (appr > hi)
+                appr -= 2;
+            if (appr < lo)
+                appr += 2;
+            nb_note(t, at, appr, LV_NORM, 0);
+            prev = appr;
+        }
+    }
+    for (i = a + 1u; i < e; i++)                     /* (the ties carry the note before them) */
+        if (t->step[i].time == ST_TIE)
+            t->step[i].note[0] = t->step[i - 1u].note[0];
+    return prev;
+}
+static void gen_bass_noir(track_t *t)
+{
+    uint32_t a;
+    int32_t prev = 36 + gen_oct();
+    for (a = 0; a < GK_LEN; a = nb_span_end(a))
+        prev = gen_nbass_span(t, a, prev);
 }
 
 /* ---- LINE ---- */
@@ -368,7 +504,10 @@ static void gen_new(track_t *t)                      /* NEW, ON, a key: the trac
     gk_fit(&gk_ui, t);
     gkf = &gk_ui;
     if (ti == 0u) {
-        gen_bass(t);
+        if (gk.nc)
+            gen_bass_noir(t);
+        else
+            gen_bass(t);
     } else if (ti == 1u) {
         gen_line(t);
     } else {
@@ -415,7 +554,10 @@ static void gen_tick(track_t *t, uint32_t idx)
         return;
     gk_fit(&f, t);
     gkf = &f;
-    if (ti == 0u) {                                  /* BASS: a hit's tone again, in every bar */
+    if (ti == 0u && gk.nc) {                         /* BASS, noir: a chord's span walked again as it comes round */
+        if (idx < GK_LEN && idx == gk_span(idx) * GK_CST && rng() % 16129u < c * c * 4u)
+            gen_nbass_span(t, idx, gen_held(t, idx, 36 + gen_oct()));
+    } else if (ti == 0u) {                           /* BASS: a hit's tone again, in every bar */
         uint32_t sl = idx % 16u;
         if (rng() % 16129u < c * c) {
             if (sl && rng() % 4u == 0u)

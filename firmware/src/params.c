@@ -46,7 +46,7 @@ static const char *const N_SCALE[] = {"CHR", "MAJ", "MIN", "DOR", "MIX", "PEN", 
                                     "PHRY", "LYD", "LOC", "MEL", "BLUES", "WHOLE", "DIMHW", "DIMWH"};
 static const char *const N_ONOFF[] = {"OFF", "ON"};
 static const char *const N_GKMODE[] = {"MIN", "DOR", "PHRY", "MAJ", "MIX"};   /* SEQ > HARMONY (gen_seq.c GK_SC) */
-static const char *const N_GKPROG[] = {"DRONE", "SWAY", "DEEP", "EPIC", "POP", "MOOD"};
+static const char *const N_GKPROG[] = {"DRONE", "SWAY", "DEEP", "EPIC", "POP", "MOOD", "NOIR", "CLICHE", "NEAPOL", "PASSING"};
 static const char *const N_GKBARS[] = {"1", "2", "4"};
 static const char *const N_QUANT[] = {"OFF", "SNAP", "WHITE"};   /* seq.c kb_map; 1 = SNAP as the old ON */
 static const char *const N_VOICE[] = {"POLY", "MONO", "LEG", "UNI"};   /* V_POLY .. V_UNISON */
@@ -265,7 +265,7 @@ static const param_desc_t GP[G_COUNT] = {
     [G_GNNEW] = PE("NEW", N_GO, 0),
     [G_GKROOT] = PD("KEY", F_NOTE, 0, 11, 0),         /* SEQ > HARMONY (gen_seq.c) */
     [G_GKMODE] = PE("MODE", N_GKMODE, 0),
-    [G_GKPROG] = PE("PROG", N_GKPROG, 1),
+    [G_GKPROG] = PE("PROG", N_GKPROG, 6),         /* (COLD CASE: NOIR) */
     [G_GKBARS] = PE("BARS", N_GKBARS, 1),
     [G_DGMODE] = PE("MODE", N_DGMODE, 0),           /* SEQ > DRUM GEN (gen_seq.c) */
     [G_DGX] = PD("MAP X", F_INT, 0, 127, 64),

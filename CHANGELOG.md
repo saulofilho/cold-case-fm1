@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (Phase 4: the band's brain)
+
+- The noir chord plans in SEQ > HARMONY's PROG, after the six diatonic ones, NOIR the default: NOIR (i(maj9) i9 iv9
+  V7(b9b13)), CLICHE (one minor chord over the line cliche's bass C B Bb A), NEAPOL (i9 bIImaj7(#11) V7 i(maj9)),
+  PASSING (i9 #i dim7 ii(b5) V7). Their chords have their own roots and qualities, not the mode's triads; the
+  HARMONY message names them.
+- GEN on track 1 over a noir plan writes an upright's line: the bass note on each chord's one, the fifth or the octave
+  on the "and" of two, a half-step approach on the last beat into the next chord, the notes ringing between; DENS
+  makes it walk; DRIFT walks a chord's bar again as it comes round. G1 to C3.
+- `tests/noirgen_test.c`.
+
 ## Unreleased (Phase 3: the band)
 
 - NOIR, the band's engine (`firmware/src/eng_noir.c`), on any synth track: KEYS (two-operator FM electric piano with

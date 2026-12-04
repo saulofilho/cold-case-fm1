@@ -315,8 +315,8 @@ static void gen_ui_sync(void)
                     undo_mark(&trk[i], undo_sess);
             gen_again();
             for (i = 0; i < gk.n && j < 24u; i++) {   /* the chords: "i bVII", minor in small letters */
-                const char *r = RN[(uint32_t)(gk_note(gk.deg[i]) - gk.root + 12) % 12u];
-                int minor = gk_note(gk.deg[i] + 2) - gk_note(gk.deg[i]) == 3;
+                const char *r = RN[gk.nc ? (uint32_t)(gk.nc[i].root + 12) % 12u : (uint32_t)(gk_note(gk.deg[i]) - gk.root + 12) % 12u];
+                int minor = gk.nc ? nq_minor(gk.nc[i].q) : gk_note(gk.deg[i] + 2) - gk_note(gk.deg[i]) == 3;
                 if (i)
                     m[j++] = ' ';
                 for (q = 0; r[q] && j < 30u; q++)
