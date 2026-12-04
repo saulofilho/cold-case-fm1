@@ -186,17 +186,17 @@ int main(int argc, char **argv)
 
     mixer_in(0);                                    /* 3. the mixer: the bass comes in */
     song.sel = 0; open_family(FAM_EDIT);
-    part(2, 0, 14, 20, 16);                         /* 4. ACID: the Buddha */
+    part(2, 0, 14, 20, 16);                         /* 4. ACID: the bassist */
     gen_part(2, 2);                                 /* 5. GEN on the bass: its notes change */
 
     mixer_in(2);                                    /* 6. the mixer: PLAITS in */
     song.sel = 2; open_family(FAM_EDIT);
-    part(2, 0, 16, 18, 16);                         /* 7. PLAITS: the saucer */
+    part(2, 0, 16, 18, 16);                         /* 7. PLAITS: the horn */
     gen_part(2, 4);                                 /* 8. GEN on PLAITS */
 
     mixer_in(1);                                    /* 9. the mixer: ELEMENTS in */
     song.sel = 1; open_family(FAM_EDIT);
-    part(2, 0, 16, 18, 12);                         /* 10. ELEMENTS: the gorilla */
+    part(2, 0, 16, 18, 12);                         /* 10. ELEMENTS: the piano man */
     gen_part(2, 3);                                 /* 11. GEN on ELEMENTS */
 
     song.sel = 0; go_home();

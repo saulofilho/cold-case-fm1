@@ -267,7 +267,7 @@ static void op_drum_scene(uint32_t bank, uint32_t len)
     te_digit(4, 4, 14, 30, 2, n / 10u, c);
     te_digit(22, 4, 14, 30, 2, n % 10u, c);
     cv_text(4, 38, &FONT_S, "STEP", TE_G3);
-    /* the drummer behind it all: headphones, a cap, a mouth that opens on the kick */
+    /* the drummer behind it all: a fedora, a loose tie, a mouth that opens on the kick */
     op_sprite_wh(LIT(0) || LIT(1) ? OP_SPR_DRUMMER_HIT : OP_SPR_DRUMMER, OP_SPR_DRUMMER_W, OP_SPR_DRUMMER_H, 80, 0, 0, TE_DRUM);
     /* stands first, the kit over them */
     op_stand(54, 45);
@@ -449,10 +449,10 @@ static void op_env_ghost(uint32_t trk_i, int32_t cx, int32_t bot, int32_t lvl)
 {
     const uint16_t pal[16] = {0, OP_PUR_D, RGB(32, 30, 27), TE_G2, TE_DIM[trk_i % 3u], TE_DIM[1], TE_DIM[3], TE_DIM[0], C_BLACK,
                               RGB(46, 44, 40)};
-    const uint8_t *d = trk_i % 3u == 0u ? OP_SPR_BUDDHA : trk_i % 3u == 1u ? OP_SPR_GORILLA : OP_SPR_SAUCER;
-    int32_t w = trk_i % 3u == 2u ? OP_SPR_SAUCER_W : OP_SPR_W, h = trk_i % 3u == 2u ? OP_SPR_SAUCER_H : OP_SPR_H;
+    const uint8_t *d = trk_i % 3u == 0u ? OP_SPR_BASS : trk_i % 3u == 1u ? OP_SPR_KEYS : OP_SPR_HORN;
+    int32_t w = trk_i % 3u == 2u ? OP_SPR_HORN_W : OP_SPR_W, h = trk_i % 3u == 2u ? OP_SPR_HORN_H : OP_SPR_H;
     int32_t k = 120 + lvl * 100 / 1000, ow = w * k >> 8, oh = h * k >> 8, x, y;   /* the size, of 256 */
-    if (trk_i % 3u == 2u) {                             /* (the saucer: larger for its size, and it rises too) */
+    if (trk_i % 3u == 2u) {                             /* (the horn: larger for its size, and it rises too) */
         k = 170 + lvl * 86 / 1000;
         ow = w * k >> 8;
         oh = h * k >> 8;
@@ -471,11 +471,11 @@ static void op_env_ghost(uint32_t trk_i, int32_t cx, int32_t bot, int32_t lvl)
 /* The three scenes draw into the graph canvas (240 x 124, ui_draw.c draw_graph). ratio: the four knobs,
  * 0..1000 (-1: none); each owns a part of the picture, in its colour. */
 
-/* synth 1, the laughing Buddha (the bass): a sumo. A note: he leans to one side, the other foot in the air, and
- * stamps it down (the sides take turns); with sound he rocks. KNOB 1 the wave behind him (ANALOG's WAVE as it
- * is, else from round to sharp; its ripples the last note's pitch), KNOB 2 the rays round his head, KNOB 3 a
- * moon that rises, KNOB 4 the dust of the stamp */
-static void op_scene_sumo(track_t *t, const int32_t ratio[4], int analog_wave)
+/* synth 1, the bass: the heavy man at his upright bass. A note: he leans into it, a foot up, and taps it down
+ * (the sides take turns); with sound he sways. KNOB 1 the wave behind him (ANALOG's WAVE as it is, else from
+ * round to sharp; its ripples the last note's pitch), KNOB 2 the spotlight round his hat, KNOB 3 a moon that
+ * rises, KNOB 4 the dust of the tap */
+static void op_scene_bass(track_t *t, const int32_t ratio[4], int analog_wave)
 {
     static uint8_t prev;
     static int32_t side = 1;
@@ -502,8 +502,8 @@ static void op_scene_sumo(track_t *t, const int32_t ratio[4], int analog_wave)
         int32_t hx = cx + (lean ? side * 9 : 0), co = SINE[(a + 256u) & 1023u], si = SINE[a & 1023u];
         cv_line(hx + ((co * 22) >> 15), 40 + ((si * 22) >> 15), hx + ((co * 28) >> 15), 40 + ((si * 28) >> 15), TE_COL[1]);
     }
-    op_ell(120, 120, 84, 3, op_hit > 4u ? C_WHITE : OP_PUR_D);   /* the ring: it rings under the stamp */
-    op_sprite(lean ? OP_SPR_BUDDHA_LEAN : OP_SPR_BUDDHA, cx - 56, 20, lean && side < 0, TE_COL[0]);
+    op_ell(120, 120, 84, 3, op_hit > 4u ? C_WHITE : OP_PUR_D);   /* the stage: it lights under the tap */
+    op_sprite(lean ? OP_SPR_BASS_LEAN : OP_SPR_BASS, cx - 56, 20, lean && side < 0, TE_COL[0]);
     n = ratio[3] <= 0 ? 0 : 2 + ratio[3] * 7 / 1000;    /* KNOB 4: dust where the foot came down */
     for (i = 0; op_hit > 4u && i < n; i++) {
         int32_t fx = 120 + side * 40, d = (9 - (int32_t)op_hit) * 3;
@@ -514,10 +514,10 @@ static void op_scene_sumo(track_t *t, const int32_t ratio[4], int analog_wave)
 #undef WY
 }
 
-/* synth 2, the gorilla (ELEMENTS): it plays congas. A note: a hand comes down on one (they take turns), the head
- * flashes; then the other hand goes up, ready; with sound it nods along. KNOB 1 the size of the drums, KNOB 2 the vines,
- * KNOB 3 a moon that rises, KNOB 4 the rings of sound off the drum */
-static void op_scene_conga(const int32_t ratio[4])
+/* synth 2, the keys: the piano man at his keyboard. A note: a hand comes down on one half of it (they take turns),
+ * that half flashes; then the other hand goes up, ready; with sound he nods along. KNOB 1 the width of the keys,
+ * KNOB 2 the bar's lamps, hanging, KNOB 3 a moon that rises, KNOB 4 the rings of sound off the keys */
+static void op_scene_keys(const int32_t ratio[4])
 {
     static uint8_t prev, hand, next = 1;                /* the hand that struck last, the one in the air for the next */
     int32_t big = ratio[0] < 0 ? 0 : ratio[0] * 6 / 1000, x, i, n, s, upp = op_hit < 4u;
@@ -530,7 +530,7 @@ static void op_scene_conga(const int32_t ratio[4])
         cv_pset(x, 122, OP_PUR_D);
     if (ratio[2] >= 0)                                  /* KNOB 3: the moon */
         op_ell(222 - (op_px ? 146 : 0), 70 - ratio[2] * 34 / 1000, 5, 5, TE_COL[2]);
-    n = ratio[1] < 0 ? 0 : 1 + ratio[1] * 5 / 1000;     /* KNOB 2: vines from above, at the sides, swinging with the sound */
+    n = ratio[1] < 0 ? 0 : 1 + ratio[1] * 5 / 1000;     /* KNOB 2: lamps from above, at the sides, swinging with the sound */
     for (i = 0; i < n; i++) {
         static const uint8_t VX[6] = {62, 190, 40, 212, 20, 230};
         uint32_t h = (uint32_t)(i + 1) * 2246822519u;
@@ -538,26 +538,33 @@ static void op_scene_conga(const int32_t ratio[4])
         x = VX[i];
         if (op_px && x > 150)
             y0 = 46;
-        cv_line(x, y0, x + sw, y0 + len, TE_COL[1]);
-        cv_line(x + sw, y0 + len, x + sw - 4, y0 + len + 5, TE_COL[1]);
-        cv_line(x + sw, y0 + len, x + sw + 4, y0 + len + 5, TE_COL[1]);
-        cv_line(x + sw / 2, y0 + len / 2, x + sw / 2 + 4, y0 + len / 2 + 4, TE_COL[1]);
-        cv_line(x + sw / 3, y0 + len / 3, x + sw / 3 - 4, y0 + len / 3 + 4, TE_COL[1]);
+        cv_line(x, y0, x + sw, y0 + len, OP_PUR_D);                              /* the cord, the shade, its glow */
+        cv_line(x + sw - 2, y0 + len, x + sw + 2, y0 + len, TE_COL[1]);
+        cv_line(x + sw - 2, y0 + len, x + sw - 6, y0 + len + 5, TE_COL[1]);
+        cv_line(x + sw + 2, y0 + len, x + sw + 6, y0 + len + 5, TE_COL[1]);
+        cv_line(x + sw - 6, y0 + len + 5, x + sw + 6, y0 + len + 5, TE_COL[1]);
+        cv_pset(x + sw, y0 + len + 7, op_lvl ? C_WHITE : TE_COL[1]);
     }
-    op_sprite(upp ? OP_SPR_GORILLA_UP : OP_SPR_GORILLA, 64, 18 - (op_lvl && (op_ph / 160u) & 1u ? 1 : 0), upp && next, TE_COL[1]);
-    for (s = -1; s <= 1; s += 2) {                      /* KNOB 1: the congas, in front of it */
+    op_sprite(upp ? OP_SPR_KEYS_UP : OP_SPR_KEYS, 64, 18 - (op_lvl && (op_ph / 160u) & 1u ? 1 : 0), upp && next, TE_COL[1]);
+    for (s = -1; s <= 1; s += 2) {                      /* KNOB 1: the keyboard's two halves, in front of him */
         int32_t dx = 120 + s * 35, rx = 13 + big, top = 99, mine = (s > 0) == (hand != 0), hot = op_hit > 3u && mine;
         if (upp && (s > 0) == (next != 0))                                /* (its hand is in the air: the whole head shows) */
             cv_rect(dx - rx, top - 2, rx * 2 + 1, 5, C_BLACK);
-        cv_rect(dx - rx - 2, top + 1, rx * 2 + 5, 122 - top - 1, C_BLACK);   /* a belly, a narrower foot, two hoops */
-        op_ell(dx, top, rx, 3, hot ? C_WHITE : TE_COL[0]);
-        cv_line(dx - rx, top, dx - rx - 2, top + 9, TE_COL[0]);
-        cv_line(dx - rx - 2, top + 9, dx - rx + 4, 122, TE_COL[0]);
-        cv_line(dx + rx, top, dx + rx + 2, top + 9, TE_COL[0]);
-        cv_line(dx + rx + 2, top + 9, dx + rx - 4, 122, TE_COL[0]);
-        cv_line(dx - rx + 4, 122, dx + rx - 4, 122, TE_COL[0]);
-        cv_line(dx - rx - 1, top + 6, dx + rx + 1, top + 6, TE_COL[0]);
-        cv_line(dx - rx + 2, top + 17, dx + rx - 2, top + 17, TE_COL[0]);
+        {                                               /* the keys: white ones in outline, the black ones filled */
+            int32_t kx0 = dx - rx - 2, kx1 = dx + rx + 2, k;
+            uint16_t kc = hot ? C_WHITE : TE_COL[0];
+            cv_rect(kx0, top, kx1 - kx0 + 1, 122 - top + 1, C_BLACK);
+            cv_line(kx0, top, kx1, top, kc);
+            cv_line(kx0, 122, kx1, 122, kc);
+            cv_line(kx0, top, kx0, 122, kc);
+            cv_line(kx1, top, kx1, 122, kc);
+            for (k = 1; kx0 + k * 5 < kx1; k++) {
+                int32_t kx = kx0 + k * 5;
+                cv_line(kx, top + 1, kx, 121, OP_PUR_D);
+                if (k % 7 != 3 && k % 7 != 0)
+                    cv_rect(kx - 1, top + 1, 3, 12, kc);
+            }
+        }
         if (op_hit && mine && ratio[3] > 0) {           /* KNOB 4: the rings */
             int32_t r = 8 + (8 - (int32_t)op_hit) * (2 + ratio[3] * 3 / 1000);
             op_arc(dx + s * 14, top - 2, r, r, s > 0 ? 704 : 512, s > 0 ? 1024 : 832, TE_COL[3]);
@@ -567,57 +574,57 @@ static void op_scene_conga(const int32_t ratio[4])
     }
 }
 
-/* synth 3, the flying saucer (PLAITS): it hovers among the stars. Its height is the last note's pitch (it glides
- * there); with sound it rocks, the lights on its rim run round and the stars pass, faster the louder; a note: its
- * beam flashes down and the lights all light. KNOB 1 the beam's width, KNOB 2 a planet that grows, KNOB 3 more
- * stars, KNOB 4 sparks drawn up the beam */
-static void op_scene_saucer(const int32_t ratio[4])
+/* synth 3, the muted horn: it floats in the rain, the bell up on a high note (its height is the last note's pitch,
+ * it glides there); with sound it rocks, a light runs over its valves and the bell's rim and the rain falls, faster
+ * the louder; a note: the sound opens out of the bell and the lights all light. KNOB 1 how wide the sound opens,
+ * KNOB 2 the moon behind a cloud, larger, KNOB 3 more rain, KNOB 4 the notes carried out on the sound */
+static void op_scene_horn(const int32_t ratio[4])
 {
     static int32_t alt = 60;
     int32_t ty = clamp(84 - ((int32_t)op_note - 36) * 5 / 4, 44, 84), i, n, x0, y0, bw, live = op_lvl || op_hit;
     alt += (ty - alt) / 3;
     x0 = 60 + (op_lvl ? (SINE[(op_ph / 2u) & 1023u] * 3) >> 15 : 0);
     y0 = alt - 30 + (op_lvl ? (SINE[(op_ph / 3u + 256u) & 1023u] * 2) >> 15 : 0);
-    n = 8 + (ratio[2] < 0 ? 0 : ratio[2] * 26 / 1000);  /* KNOB 3: the stars, three depths, some twinkling */
+    n = 8 + (ratio[2] < 0 ? 0 : ratio[2] * 26 / 1000);  /* KNOB 3: the rain, slanting, three depths */
     for (i = 0; i < n; i++) {
-        uint32_t h = (uint32_t)(i + 1) * 2654435761u;
-        int32_t x = (int32_t)(((h >> 4) % 240u + 240u * 64u - (op_ph >> (3u + (uint32_t)i % 3u)) % 240u) % 240u);
-        int32_t y = 22 + (int32_t)((h >> 14) % 100u), big = i % 5 == 0 && ((ui.frame / 8u + (uint32_t)i) & 3u);
-        cv_rect(x, y, 1 + big, 1, TE_COL[2]);
-        if (big && i % 10 == 0) {
-            cv_pset(x, y - 1, TE_COL[2]);
-            cv_pset(x, y + 1, TE_COL[2]);
-        }
+        uint32_t h = (uint32_t)(i + 1) * 2654435761u, sp = 2u + (uint32_t)i % 3u;
+        int32_t y = 22 + (int32_t)(((h >> 14) + (op_ph >> sp)) % 100u), x = (int32_t)((h >> 4) % 240u) - (y - 22) * 82 / 256;
+        if (x < 0)
+            x += 240;
+        cv_line(x, y, x - 2, y + 5 - (int32_t)((uint32_t)i % 3u), TE_COL[2]);
     }
-    if (ratio[1] >= 0) {                                /* KNOB 2: the planet and its ring */
-        int32_t r = 5 + ratio[1] * 10 / 1000, px = 206, py = 96;
+    if (ratio[1] >= 0) {                                /* KNOB 2: the moon, a cloud across it */
+        int32_t r = 5 + ratio[1] * 10 / 1000, px = 206, py = 44;
         op_ell(px, py, r, r, TE_COL[1]);
-        op_arc(px, py, r + 7, 3, 0, 512, TE_COL[1]);
-        cv_pset(px - r - 7, py, TE_COL[1]);
-        cv_pset(px + r + 7, py, TE_COL[1]);
         op_arc(px - 2, py - 2, r * 2 / 3, r * 2 / 3, 576, 768, TE_COL[1]);
+        cv_rect(px - r - 8, py + 1, 2 * r + 14, 4, C_BLACK);
+        op_arc(px - r / 2, py + 3, r / 2 + 5, 3, 512, 1024, OP_PUR);
+        op_arc(px + r / 2 + 2, py + 4, r / 2 + 4, 3, 512, 1024, OP_PUR);
+        cv_line(px - r - 8, py + 5, px + r + 8, py + 5, OP_PUR);
     }
-    bw = 6 + (ratio[0] < 0 ? 0 : ratio[0] * 20 / 1000); /* KNOB 1: the beam: wide open on a note, a glimmer with sound */
+    bw = 6 + (ratio[0] < 0 ? 0 : ratio[0] * 20 / 1000); /* KNOB 1: the sound out of the bell: wide on a note, a glimmer with sound */
     if (op_hit || op_lvl) {
         uint16_t c = op_hit > 5u ? C_WHITE : op_hit ? TE_COL[0] : TE_DIM[0];
-        int32_t bot = op_hit ? 122 : y0 + 60;
-        if (bot > 122)
-            bot = 122;
-        cv_line(x0 + 48 - 12, y0 + 44, x0 + 48 - 12 - bw, bot, c);
-        cv_line(x0 + 48 + 12, y0 + 44, x0 + 48 + 12 + bw, bot, c);
+        int32_t bx = x0 + 94, by = y0 + 26, len = op_hit ? 232 - bx : 30;
+        cv_line(bx, by - 20, bx + len, by - 20 - bw * len / 80, c);
+        cv_line(bx, by + 20, bx + len, by + 20 + bw * len / 80, c);
         if (op_hit)
-            op_ell(x0 + 48, 121, 12 + bw, 2, c);
+            for (i = 1; i <= 3; i++)
+                op_arc(bx, by, 22 + i * (12 - (int32_t)op_hit) * 2, 20 + i * 4 + bw / 2, 928, 1120, c);
     }
-    n = ratio[3] <= 0 || !live ? 0 : 2 + ratio[3] * 8 / 1000;   /* KNOB 4: the sparks, rising */
+    n = ratio[3] <= 0 || !live ? 0 : 2 + ratio[3] * 8 / 1000;   /* KNOB 4: the notes, carried out on the sound */
     for (i = 0; i < n; i++) {
         uint32_t h = (uint32_t)(i + 1) * 2246822519u;
-        int32_t up = (int32_t)(((h >> 7) + op_ph / 12u) % 64u);
-        cv_rect(x0 + 48 - 10 + (int32_t)((h >> 3) % 21u), 120 - up * (120 - y0 - 44) / 64, 2, 2, TE_COL[3]);
+        int32_t out = (int32_t)(((h >> 7) + op_ph / 12u) % 64u), nx = x0 + 96 + out * (232 - x0 - 96) / 64;
+        int32_t ny = y0 + 12 + (int32_t)((h >> 3) % 28u);
+        te_disc(nx, ny + 4, 2, TE_COL[3]);
+        cv_line(nx + 2, ny + 4, nx + 2, ny - 2, TE_COL[3]);
+        cv_pset(nx + 3, ny - 1, TE_COL[3]);
     }
-    op_sprite_wh(OP_SPR_SAUCER, OP_SPR_SAUCER_W, OP_SPR_SAUCER_H, x0, y0, 0, TE_COL[2]);
+    op_sprite_wh(OP_SPR_HORN, OP_SPR_HORN_W, OP_SPR_HORN_H, x0, y0, 0, TE_COL[2]);
     for (i = 0; i < 7; i++) {                           /* the rim: one light runs round; all of them on a note */
         int on = op_hit > 4u || (live && (uint32_t)i == (op_ph / 160u) % 7u);
-        te_disc(x0 + OP_SAUCER_LIGHTS[i][0], y0 + OP_SAUCER_LIGHTS[i][1], 2, on ? TE_COL[3] : TE_DIM[3]);
+        te_disc(x0 + OP_HORN_LIGHTS[i][0], y0 + OP_HORN_LIGHTS[i][1], 2, on ? TE_COL[3] : TE_DIM[3]);
     }
 }
 
@@ -721,9 +728,9 @@ static void op_synth_scene(track_t *t, const int32_t ratio[4], int analog_wave)
     note_name(b, op_note);                              /* the last note, large */
     cv_text(4, 22, &FONT_L, b, op_hit > 5u ? C_WHITE : TE_G4);
     switch ((uint32_t)(t - trk) % 3u) {
-    case 0: op_scene_sumo(t, ratio, analog_wave); break;
-    case 1: op_scene_conga(ratio); break;
-    default: op_scene_saucer(ratio); break;
+    case 0: op_scene_bass(t, ratio, analog_wave); break;
+    case 1: op_scene_keys(ratio); break;
+    default: op_scene_horn(ratio); break;
     }
     if (op_px)
         op_prism_panel(t);
@@ -768,18 +775,18 @@ static void op_band_tick(void)
 }
 static void op_band_member(uint32_t i, int32_t cx, int32_t fy, int up, int hl, int hr, uint16_t c)
 {
-    static const uint8_t *const SPR[2][4] = {{OP_SPR_BUDDHA_MX, OP_SPR_GORILLA_MX, OP_SPR_SAUCER_MX, OP_SPR_DRUMMER_MX},
-                                             {OP_SPR_BUDDHA_HM, OP_SPR_GORILLA_HM, OP_SPR_SAUCER_HM, OP_SPR_DRUMMER_HM}};
+    static const uint8_t *const SPR[2][4] = {{OP_SPR_BASS_MX, OP_SPR_KEYS_MX, OP_SPR_HORN_MX, OP_SPR_DRUMMER_MX},
+                                             {OP_SPR_BASS_HM, OP_SPR_KEYS_HM, OP_SPR_HORN_HM, OP_SPR_DRUMMER_HM}};
     static const uint8_t WH[2][4][2] = {
-        {{OP_SPR_BUDDHA_MX_W, OP_SPR_BUDDHA_MX_H}, {OP_SPR_GORILLA_MX_W, OP_SPR_GORILLA_MX_H}, {OP_SPR_SAUCER_MX_W, OP_SPR_SAUCER_MX_H},
+        {{OP_SPR_BASS_MX_W, OP_SPR_BASS_MX_H}, {OP_SPR_KEYS_MX_W, OP_SPR_KEYS_MX_H}, {OP_SPR_HORN_MX_W, OP_SPR_HORN_MX_H},
          {OP_SPR_DRUMMER_MX_W, OP_SPR_DRUMMER_MX_H}},
-        {{OP_SPR_BUDDHA_HM_W, OP_SPR_BUDDHA_HM_H}, {OP_SPR_GORILLA_HM_W, OP_SPR_GORILLA_HM_H}, {OP_SPR_SAUCER_HM_W, OP_SPR_SAUCER_HM_H},
+        {{OP_SPR_BASS_HM_W, OP_SPR_BASS_HM_H}, {OP_SPR_KEYS_HM_W, OP_SPR_KEYS_HM_H}, {OP_SPR_HORN_HM_W, OP_SPR_HORN_HM_H},
          {OP_SPR_DRUMMER_HM_W, OP_SPR_DRUMMER_HM_H}}};
     uint32_t sm = op_k == 1, k = i & 3u;
     int32_t w = WH[sm][k][0], h = WH[sm][k][1], x0 = cx - w / 2, y0 = fy - h + 1;
     (void)up;
     op_dim = op_ink == OP_PUR_D;
-    if (k == 2u)                                        /* the saucer hovers */
+    if (k == 2u)                                        /* the horn floats */
         y0 -= sm ? 2 : 5;
     op_sprite_wh(SPR[sm][k], w, h, x0, y0, 0, c);
     op_dim = 0;
@@ -794,11 +801,11 @@ static void op_band_member(uint32_t i, int32_t cx, int32_t fy, int up, int hl, i
 static void op_sprite_scaled(uint32_t ti, int32_t cx, int32_t fy, uint16_t c)
 {
     const uint16_t pal[16] = {0, OP_PUR, OP_PUR_D, C_WHITE, c, TE_COL[1], TE_COL[3], TE_COL[0], C_BLACK, OP_SKIN};
-    const uint8_t *d = ti == 0u ? OP_SPR_BUDDHA : ti == 1u ? OP_SPR_GORILLA : OP_SPR_SAUCER;
-    int32_t w = ti == 2u ? OP_SPR_SAUCER_W : OP_SPR_W, h = ti == 2u ? OP_SPR_SAUCER_H : OP_SPR_H;
+    const uint8_t *d = ti == 0u ? OP_SPR_BASS : ti == 1u ? OP_SPR_KEYS : OP_SPR_HORN;
+    int32_t w = ti == 2u ? OP_SPR_HORN_W : OP_SPR_W, h = ti == 2u ? OP_SPR_HORN_H : OP_SPR_H;
     int32_t k = ti == 2u ? 184 : 142, ow = w * k >> 8, oh = h * k >> 8, x, y;   /* of 256 */
     if (ti == 2u)
-        fy -= 4;                                    /* (the saucer hovers) */
+        fy -= 4;                                    /* (the horn floats) */
     for (y = 0; y < oh; y++) {
         const uint8_t *row = d + (uint32_t)((y << 8) / k) * (uint32_t)(w / 2);
         for (x = 0; x < ow; x++) {
@@ -959,10 +966,10 @@ static void op_hex_scene(void)
 }
 
 /* ------------------------------------------------------------------- FX --- */
-/* the FX pages (the sends, and those without a graph: FILTER, INSERT, DLY, REV/CHO): a wizard, a spell a
- * knob from the tip of its wand, each in the knob's colour and as strong as the knob is turned: KNOB 1 a
- * bolt of lightning, KNOB 2 two ribbons that wave, KNOB 3 stars that bounce away, smaller each, KNOB 4
- * rings that spread. The selected track's sound moves them, each note flicks the wand. */
+/* the FX pages (the sends, and those without a graph: FILTER, INSERT, DLY, REV/CHO): the detective, his flashlight
+ * out; from its lens a thing a knob, each in the knob's colour and as strong as the knob is turned: KNOB 1 a bolt
+ * of lightning, KNOB 2 two ribbons of smoke, KNOB 3 raindrops that splash, smaller each, KNOB 4 rings of light
+ * that spread. The selected track's sound moves them, each note flicks the light. */
 static void op_fx_scene(const int32_t ratio[4])
 {
     static uint32_t ph;
@@ -976,8 +983,8 @@ static void op_fx_scene(const int32_t ratio[4])
     ty = 62 - flick;
     for (x = 8; x < 232; x += 8)
         cv_pset(x, 122, OP_PUR_D);
-    /* the wizard (its star in the track's colour): it hops as the track sounds, the wand's tip is (tx, ty) */
-    op_sprite(OP_SPR_WIZARD, 4, 18 - flick, 0, TE_COL[sel]);
+    /* the detective (his hat band in the track's colour): he starts as the track sounds, the lens is (tx, ty) */
+    op_sprite(OP_SPR_DETECTIVE, 4, 18 - flick, 0, TE_COL[sel]);
     if (ratio[3] > 0) {                                 /* KNOB 4: the rings */
         int32_t maxr = 16 + ratio[3] * 30 / 1000;
         n = 1 + ratio[3] * 3 / 1000;
@@ -1011,18 +1018,18 @@ static void op_fx_scene(const int32_t ratio[4])
                 py = y;
             }
     }
-    if (ratio[2] > 0) {                                 /* KNOB 3: the stars */
+    if (ratio[2] > 0) {                                 /* KNOB 3: the raindrops: falling, then a splash on the ground */
         n = 1 + ratio[2] * 5 / 1000;
         for (i = 0; i < n; i++) {
             int32_t sx = tx + 14 + i * 19, s = 5 - i * 4 / 5, b = SINE[(ph * 3u + (uint32_t)i * 170u) & 1023u];
             int32_t sy = ty + 44 - (((b < 0 ? -b : b) * (9 - i)) >> 15);
-            cv_rect(sx - s, sy, 2 * s + 1, 1, TE_COL[2]);
-            cv_rect(sx, sy - s, 1, 2 * s + 1, TE_COL[2]);
-            if (s > 2) {
-                cv_pset(sx - 2, sy - 2, TE_COL[2]);
-                cv_pset(sx + 2, sy - 2, TE_COL[2]);
-                cv_pset(sx - 2, sy + 2, TE_COL[2]);
-                cv_pset(sx + 2, sy + 2, TE_COL[2]);
+            if (sy < ty + 42) {
+                cv_line(sx, sy - s, sx - 1, sy + s / 2, TE_COL[2]);
+                cv_pset(sx - 1, sy + s / 2 + 1, TE_COL[2]);
+            } else {
+                op_arc(sx, ty + 44, s + 2, s / 2 + 1, 512, 1024, TE_COL[2]);
+                cv_pset(sx - s - 3, ty + 42 - s / 2, TE_COL[2]);
+                cv_pset(sx + s + 3, ty + 42 - s / 2, TE_COL[2]);
             }
         }
     }

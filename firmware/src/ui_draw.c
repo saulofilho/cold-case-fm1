@@ -402,7 +402,7 @@ static uint32_t graph_signature(void)
     if (ui.home)
         return h ^ (ui.frame / 2u);                  /* scope: redraw every other frame */
     h ^= (uint32_t)pg->graph * 131u + TSEL->eng_req + song.sel * 7777u;
-    if (pg->fam == FAM_FX && (pg->graph == GR_FX || big_page(pg)))   /* the wizard: moves while the track sounds */
+    if (pg->fam == FAM_FX && (pg->graph == GR_FX || big_page(pg)))   /* the detective: moves while the track sounds */
         h ^= ((is_drum(t) ? drums.peak : t->peak) > 64 || op_mx[song.sel & 3u] || op_hop[song.sel & 3u] ? ui.frame / 2u : 0u) * 40503u;
     else if (big_page(pg) && !is_drum(t))            /* the character's scene (ui_op.c): moves while the track sounds */
         h ^= (t->peak > 64 || op_lvl || op_hit ? ui.frame / 2u : 0u) * 40503u + op_note * 977u + user_of(t) * 31u;
@@ -800,7 +800,7 @@ static void draw_graph(void)
             break;
         case GR_FX:
             cv_oy = 0;
-            op_fx_scene(opk.ratio);                  /* the wizard (ui_op.c) */
+            op_fx_scene(opk.ratio);                  /* the detective (ui_op.c) */
             break;
         case GR_SLCR:
             graph_slicer(t, c);
@@ -822,7 +822,7 @@ static void draw_graph(void)
                 cv_oy = 0;
                 if (menu_page(pg)) {
                     graph_menu(t);
-                } else if (pg->fam == FAM_FX) {              /* FILTER, INSERT, DLY, REV/CHO: the wizard too */
+                } else if (pg->fam == FAM_FX) {              /* FILTER, INSERT, DLY, REV/CHO: the detective too */
                     if (!is_drum(t))
                         op_names(t);
                     op_fx_scene(opk.ratio);
