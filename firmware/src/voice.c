@@ -69,7 +69,7 @@ static void track_lfo_tick(track_t *t)
 static uint32_t trk_nvoice(const track_t *t)
 {
     uint32_t c = ENGINES[t->engine] == &ENG_PHYS ? phys_poly(t) : ENGINES[t->engine] == &ENG_ELEM ? elem_poly(t) :
-                 ENGINES[t->engine] == &ENG_PRISM ? prism_poly(t) :
+                 (CC_PRISM && t->engine == ENGI_PRISM) ? PRISM_POLY(t) :
                  ENGINES[t->engine]->poly;                 /* (PHYS, PRISM: by MODEL) */
     return c && c < NPOLY ? c : NPOLY;
 }

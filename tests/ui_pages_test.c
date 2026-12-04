@@ -78,7 +78,7 @@ static int up_load_to(track_t *t, uint32_t k) { (void)t; (void)k; return 0; }
 static uint32_t up_count(void) { return 2; }
 static uint32_t up_nth(uint32_t n) { return n; }
 static uint32_t up_rank(uint32_t s) { return s; }
-static uint32_t up_engine(uint32_t k) { return k ? ENGI_PRISM : ENGI_ACID; }   /* (MY LEAD on track 1, MY PAD on 3) */
+static uint32_t up_engine(uint32_t k) { return k ? (CC_PRISM ? ENGI_PRISM : ENGI_NOIR) : ENGI_ACID; }   /* (MY LEAD on track 1, MY PAD on 3) */
 static void up_name(uint32_t k, char *b) { str_cpy(b, k ? "MY PAD" : "MY LEAD", 13); }
 static void up_slot_label(char *b, uint32_t k) { fmt_int(b, (int32_t)k + 1); }
 static void up_ui(uint32_t op, uint32_t k) { (void)op; (void)k; }
@@ -160,8 +160,9 @@ int main(int argc, char **argv)
                     seen[e] |= 1u << t;
                 }
             }
-        check(ok && seen[ENGI_ACID] == 1u && seen[ENGI_JUNO] == 1u && seen[ENGI_ELEM] == 2u && seen[ENGI_PRISM] == 4u,
-              "PRESETS: track 1 lists ACID and JUNO, track 2 ELEMENTS, track 3 PLAITS, nothing else");
+        check(ok && seen[ENGI_ACID] == 1u && seen[ENGI_JUNO] == 1u && seen[ENGI_ELEM] == 2u && seen[ENGI_PRISM] == (CC_PRISM ? 4u : 0u) &&
+              seen[ENGI_NOIR] == 7u,
+              "PRESETS: track 1 lists ACID and JUNO, track 2 ELEMENTS, NOIR on all three, PLAITS nowhere (0.7), nothing else");
     }
     panel = PANEL_DEFAULT;
     layers_init();

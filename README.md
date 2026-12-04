@@ -111,7 +111,8 @@ accuse. Its [mood board](https://saulofilho.github.io/cold-case-fm1/the-files/) 
 | CITY | the RAIN bed | rain, vinyl crackle, worn tape, a far rumble, thunder after lightning, a siren that passes, the chapel bell |
 
 The NOIR engine has nine presets, three per player: NOIR KEYS, SMOKE KEYS, BRIGHT TINE; UPRIGHT, DARK UPRIGHT,
-WALKER; MUTED HORN, LATE HORN, OPEN HORN. It runs on any synth track, next to the platform's other engines.
+WALKER; MUTED HORN, LATE HORN, OPEN HORN. It runs on any synth track, next to the platform's other engines (ACID and
+JUNO on track 1, ELEMENTS on track 2). The Plaits engine was taken out in 0.7: about 146 KB for THE CHASE and 1.0.
 
 ## Playing it
 

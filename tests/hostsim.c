@@ -358,6 +358,22 @@ static double tracks_cost(const uint8_t parts[NPART][3], uint32_t *busy_max)
  * voices of part 1 (and part 2). Each taken voice fades over one block. Compares the largest sample
  * step around each take with the largest one in the 0.25 s before it; a hard cut would be several
  * times larger. Writes DIR/steal.wav. */
+/* a plain held tone: PLAITS FOLD unfolded while PRISM was built; since 0.7 (PRISM cut) NOIR's MUTED HORN */
+#if CC_PRISM
+#define TONE_E ENGI_PRISM
+#else
+#define TONE_E ENGI_NOIR
+#endif
+static void tone_preset(track_t *t)
+{
+    host_preset(t, TONE_E, CC_PRISM ? 0u : 6u);
+#if CC_PRISM
+    t->p[P_E0] = 0;                                /* (FOLD, no shaper, no folds, no sub) */
+    t->p[P_E1] = t->p[P_E2] = t->p[P_E5] = 0;
+    t->p[P_E3] = 64;
+#endif
+}
+
 static int steal_test(const char *dir)
 {
     static const uint8_t N1[7] = {48, 52, 55, 59, 62, 65, 69};
@@ -373,10 +389,7 @@ static int steal_test(const char *dir)
     host_tracks_init();
     for (p = 0; p < NPART; p++) {
         track_t *t = &trk[p];
-        host_preset(t, ENGI_PRISM, 0);             /* PLAITS FOLD, unfolded: a plain held tone (8 voices) */
-        t->p[P_E0] = 0;                            /* (FOLD, no shaper, no folds, no sub) */
-        t->p[P_E1] = t->p[P_E2] = t->p[P_E5] = 0;
-        t->p[P_E3] = 64;
+        tone_preset(t);                            /* a plain held tone (8 voices) */
         t->p[P_ED_FLT] = 0;
         t->p[P_ATK] = 40;                          /* slow attack, full sustain, no sends */
         t->p[P_SUS] = 127;
@@ -437,10 +450,7 @@ static int steal_test(const char *dir)
  * Writes DIR/engine_switch.wav. */
 static void xfade_sine(track_t *t)
 {
-    host_preset(t, ENGI_PRISM, 0);                 /* PLAITS FOLD, unfolded: a plain held tone */
-    t->p[P_E0] = 0;
-    t->p[P_E1] = t->p[P_E2] = t->p[P_E5] = 0;
-    t->p[P_E3] = 64;
+    tone_preset(t);                                /* a plain held tone */
     t->p[P_ED_FX] = 0;
     t->p[P_ED_FLT] = 0;
     t->p[P_ATK] = 40;
@@ -511,7 +521,7 @@ static int xfade_test(const char *dir)
         for (i = sw[k]; i < sw[k] + FS / 100u; i++)
             at = abs(L[i] - L[i - 1]) > at ? abs(L[i] - L[i - 1]) : at;
         printf("tracks: engine switch %s -> %s (%s): largest sample step %d in the 10 ms after, %d in the 0.1 s "
-               "before (%.2f x)\n", ENGINES[ENGI_PRISM]->name, ENGINES[to[k]]->name, k ? "chord held" : "release tail", at,
+               "before (%.2f x)\n", ENGINES[TONE_E]->name, ENGINES[to[k]]->name, k ? "chord held" : "release tail", at,
                calm, (double)at / calm);
         worst = (double)at / calm > worst ? (double)at / calm : worst;
         bad += at > calm * 3 / 2;

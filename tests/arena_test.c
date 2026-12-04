@@ -35,14 +35,18 @@ typedef struct { uint8_t e, pi; int8_t model; const char *name; } cfg_t;   /* mo
 static const cfg_t CFG[] = {   /* (2026-10-19: the engines that are left: ACID, JUNO, PLAITS, ELEMENTS; JUNO without
                                 * its chorus, whose LFO runs on through silence as the Juno's: not a stale state) */
     {ENGI_ACID, 0, -1, "ACID TB ACID"}, {ENGI_JUNO, 4, -1, "JUNO SUB 106"}, {ENGI_JUNO, 3, -1, "JUNO BASS"},
+#if CC_PRISM   /* (0.7: PRISM cut; NOIR keeps nothing in an arena and varies each note: only in the fuzz, LIVE) */
     {ENGI_PRISM, 6, -1, "PLAITS SUPER SWARM"}, {ENGI_PRISM, 11, -1, "PLAITS TABLE SWEEP"},
+#endif
     {ENGI_ELEM, 0, 0, "ELEMENTS BOUNCE"}, {ENGI_ELEM, 3, 1, "ELEMENTS PICK"}, {ENGI_ELEM, 5, 2, "ELEMENTS BOW (solo)"},
     {ENGI_ELEM, 8, 3, "ELEMENTS BLOW (solo)"}, {ENGI_ELEM, 11, 4, "ELEMENTS OMIN (Ominous Voice)"},
+#if CC_PRISM
     {ENGI_PRISM, 47, -1, "PLAITS MODAL (her C++)"},
     {ENGI_PRISM, 23, -1, "PLAITS HOUSE STAB (CHORD: its own model, in the same arena)"},   /* (2026-10-31, Ariel's
                                 * song: CHORD wrote the arena, Plaits' MODAL then ran a stale instance: a crash) */
+#endif
 };
-static const uint8_t LIVE[] = {ENGI_ACID, ENGI_JUNO, ENGI_PRISM, ENGI_ELEM};
+static const uint8_t LIVE[] = {ENGI_ACID, ENGI_JUNO, CC_PRISM ? ENGI_PRISM : ENGI_NOIR, ENGI_ELEM};
 #define NCFG (sizeof CFG / sizeof CFG[0])
 
 static void load(track_t *t, const cfg_t *c)
@@ -59,7 +63,9 @@ static uint64_t phrase(track_t *t)
     int32_t out[CTL];
     uint64_t h = 0xCBF29CE484222325ull;
     uint32_t b, k;
+#if CC_PRISM
     pr_rng = 0x21;                                      /* (SWARM's random pitches: its generator runs on by design) */
+#endif
     for (b = 0; b < 3000u; b++) {                       /* ~2.2 s */
         if (b == 10u)
             for (k = 0; k < 3u; k++)
@@ -237,6 +243,7 @@ int main(int argc, char **argv)
         }
     snprintf(what, sizeof what, "arena: every engine after every other one (%u pairs, both ELEMENTS layouts) bit-identical to a fresh start", pairs);
     check(same == pairs, what);
+#if CC_PRISM
     {   /* within PLAITS: Plaits' MODAL and PRISM's own CHORD (HOUSE STAB) back and forth, both ways round */
         uint32_t x, y, ok = 1;
         for (x = 0; x < NCFG; x++)
@@ -254,6 +261,7 @@ int main(int argc, char **argv)
             }
         check(ok, "PLAITS: its models back and forth (Plaits' own and PRISM's, as song sections switch them) sound as on a fresh FM-1");
     }
+#endif
 
     /* 3. the long random session (2. is counted all along) */
     {

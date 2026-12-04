@@ -25,6 +25,10 @@ enum { V_POLY, V_MONO, V_LEGATO, V_UNISON };   /* P_VOICE */
 #define ENGI_PHYS 10u
 #define ENGI_NOISE 11u
 #define ENGI_SLICE 12u           /* with FELUCCA_SLICE: after NOISE */
+#ifndef CC_PRISM
+#define CC_PRISM 0               /* PRISM, the Plaits engine (eng_prism.c, prism_dsp.c, firmware/mi/plaits + plx.cc): cut in
+                                  * COLD CASE 0.7 (about 160 KB for THE CHASE and 1.0); its number stays, holding ENG_GONE */
+#endif
 #define ENGI_PRISM (12u + FELUCCA_SLICE)   /* PRISM (Plaits' models), appended after them all */
 #define ENGI_ELEM (13u + FELUCCA_SLICE)    /* ELEMENTS (Elements' exciters on PHYS's bank: eng_elem.c) */
 #define ENGI_ACID (14u + FELUCCA_SLICE)    /* ACID (X0X's TB-303: eng_acid.c) */

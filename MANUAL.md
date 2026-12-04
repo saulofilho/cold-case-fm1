@@ -128,7 +128,9 @@ DRUM GEN), ENV, LFO, ARP, FX, EDIT (the sound's own pages), GLO (the global sett
 | SMOKE KEYS | DARK UPRIGHT | LATE HORN |
 | BRIGHT TINE | WALKER | OPEN HORN |
 
-NOIR runs on any synth track, and the platform's other engines stay available on every track (PRESETS).
+NOIR runs on any synth track. PRESETS also lists the platform's other engines where a track has them: ACID and JUNO
+on track 1, ELEMENTS on track 2. Track 3 plays NOIR only: the Plaits engine was taken out in 0.7 to make room for
+THE CHASE and 1.0; a project saved with it opens with NOIR there.
 
 **Never robotic.** Every note gets its own small detune and brightness, and the horn its own scoop; the velocity
 changes the tone, not only the level. Every brush hit draws its own small offsets; a soft hit is darker, not only

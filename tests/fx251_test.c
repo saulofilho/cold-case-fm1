@@ -538,10 +538,10 @@ static void t_throw(void)
 }
 static void t_clicks(void)
 {
-    static const uint8_t E[5][3] = {{ENGI_JUNO, 0, 5}, {ENGI_ACID, 0, 2}, {ENGI_PRISM, 1, 6}, {ENGI_ELEM, 3, 0},
+    static const uint8_t E[5][3] = {{ENGI_JUNO, 0, 5}, {ENGI_ACID, 0, 2}, {CC_PRISM ? ENGI_PRISM : ENGI_NOIR, CC_PRISM ? 1 : 6, CC_PRISM ? 6 : 0}, {ENGI_ELEM, 3, 0},
                                     {ENGI_JUNO, 2, 9}};   /* engine, from, to */
     double worst = 0, base, sw;
-    uint32_t k;
+    uint32_t k, b0;
     for (k = 0; k < 5u; k++) {
         setup();
         host_preset(&trk[0], E[k][0], E[k][1]);
@@ -554,7 +554,7 @@ static void t_clicks(void)
         host_preset_req(&trk[0], E[k][0], E[k][2]);
         trk[0].p[P_REV] = trk[0].p[P_CHOR] = trk[0].p[P_DLY] = 0;
         panic_req |= 1u;
-        for (sw = 0, k = k; sw == 0; ) {
+        for (sw = 0, b0 = 0; sw == 0 && b0 < 50u; b0++) {   /* (at most 1000 blocks: a silent part ends the wait, no click) */
             uint32_t b;
             for (b = 0; b < 20u; b++) {
                 render(1);

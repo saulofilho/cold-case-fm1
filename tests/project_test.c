@@ -205,8 +205,8 @@ int main(void)
     bad += check("FUN2 -> FUN6: engine bytes kept (old WHEEL 7, ANALOG 0, TRIO 6), drum 0",
                  q.t[0].engine == 7 && q.t[1].engine == 0 && q.t[2].engine == 6 && q.t[3].engine == 0);
     proj_apply(&q, 1);                                  /* (2026-10-19: those engines are gone: each track its own) */
-    bad += check("FUN2 applied: a gone engine -> the track's own (ACID, ELEMENTS, PLAITS)",
-                 trk[0].eng_req == ENGI_ACID && trk[1].eng_req == ENGI_ELEM && trk[2].eng_req == ENGI_PRISM);
+    bad += check("FUN2 applied: a gone engine -> the track's own (ACID, ELEMENTS, NOIR since 0.7)",
+                 trk[0].eng_req == ENGI_ACID && trk[1].eng_req == ENGI_ELEM && trk[2].eng_req == ENGI_NOIR);
 
     /* a FUN4 image (upstream 2.0 .. 2.3, as stored) -> FUN5: the same, zero nudges, every lock free */
     memset(&v4, 0, sizeof v4);

@@ -128,7 +128,9 @@ int main(int argc, char **argv)
         bad += test_engine((uint32_t)atoi(argv[1]), rounds);
     else {
         bad += test_engine(ENGI_ELEM, rounds);
+#if CC_PRISM
         bad += test_engine(ENGI_PRISM, rounds);
+#endif
     }
     printf("%d preset(s) differ after browsing\n", bad);
     return 0;

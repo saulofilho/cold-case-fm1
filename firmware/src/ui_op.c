@@ -628,6 +628,7 @@ static void op_scene_horn(const int32_t ratio[4])
     }
 }
 
+#if CC_PRISM
 /* PRISM: the model's own picture, 80 x 40 at the top right, from the three controls as they stand (not from the
  * sound: it shows what the knobs set). FOLD and WAVE: a cycle of the wave, made by the model itself; HARM: its 24
  * harmonics; SWARM: the eight oscillators, as far apart as HARM spreads them, as long as MRPH makes their grains;
@@ -714,12 +715,13 @@ static void op_prism_panel(const track_t *t)
             cv_rect(x0 + 1 + (int32_t)i * 4, y0 + 36, 3, 2, (int32_t)i <= t->p[P_E2] * 20 / 128 ? TE_COL[2] : OP_PUR_D);
     }
 }
+#endif
 
 static void op_synth_scene(track_t *t, const int32_t ratio[4], int analog_wave)
 {
     int32_t m = meter_px(t->peak);
     char b[8];
-    op_px = t->eng_req % NENGINES == ENGI_PRISM;
+    op_px = CC_PRISM && t->eng_req % NENGINES == ENGI_PRISM;
     t->peak = 0;
     op_lvl = m > op_lvl ? m : op_lvl > 4 ? op_lvl - 4 : 0;
     if (op_lvl || op_hit)
@@ -732,8 +734,10 @@ static void op_synth_scene(track_t *t, const int32_t ratio[4], int analog_wave)
     case 1: op_scene_keys(ratio); break;
     default: op_scene_horn(ratio); break;
     }
+#if CC_PRISM
     if (op_px)
         op_prism_panel(t);
+#endif
 }
 
 /* the pages of the family, the one shown filled (one page: nothing) */
