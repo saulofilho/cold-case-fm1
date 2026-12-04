@@ -210,12 +210,16 @@ The FM-1's 240×240 screen shows art drawn at **120×120** and doubled, so every
 | 3 | The band's voices (NOIR, BRUSHES) and the city | done |
 | 4 | The chord plans and the generators (brush groove, bass line, comping, trumpet phrases) | done |
 | 5 | The other five scenes, case mode, RED INK, RAIN | done |
-| 6 | STAKEOUT, the effect pads, leaning into the keys (done); a ten-minute run on the FM-1 | in progress |
+| 6 | STAKEOUT, the effect pads, leaning into the keys, a ten-minute run on the FM-1 | done |
 | – | **THE CHASE**: a game in the CAR scene, the road bends on the music ([mood board](https://saulofilho.github.io/cold-case-fm1/the-chase/)) | |
 | 7 | Factory cases and sounds, the guide, 1.0 | |
 
 Every phase is checked on a real FM-1: the CPU load is logged over USB (`tools/cc_stat.py`) while the band plays
 with a scene on the screen, with no dropout allowed.
+
+The STAKEOUT run (`tools/cc_stakeout_run.py`, 2026-12-04, [the log](tests/device/stakeout-10min.log)): 10.5 minutes
+untouched at 76 BPM, the three GEN tracks and the brushes. The night turned 12 times (NOIR, CLICHE, NEAPOL,
+PASSING, three times round), CPU 40 % on average and 48 % at worst, no late audio, no notes cut.
 
 ## Install
 

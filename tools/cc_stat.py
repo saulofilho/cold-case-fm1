@@ -11,7 +11,8 @@ import mido
 FIELDS = ["ms", "halves", "late", "max_us", "last_us", "cpu_q8", "shed", "kills", "playing", "bpm",
           "core1", "c1_faults", "c1_timeouts", "c1_mask", "pk1", "pk2", "pk3", "pkd",
           "stems", "underruns", "overruns", "missed", "stalls", "nested", "t5_us", "worst_blk", "midi_rx", "t5_irqs", "t5_all", "flips0", "flips1", "flip_last1", "flip_reads1", "aw_rejected",
-          "rs_lo", "pk_lo", "adj_up", "adj_down", "repaid", "owe", "lost", "gap"]
+          "rs_lo", "pk_lo", "adj_up", "adj_down", "repaid", "owe", "lost", "gap",
+          "so_on", "so_turns", "so_forced", "prog", "gen_on", "lean"]
 
 
 def port(names):
@@ -64,6 +65,14 @@ def t5(s, prev):
     return f" t5_tick_us={us / n:.1f} t5_cpu0={us / (ms * 10.0):.1f}%" if n and ms > 0 else ""
 
 
+def stake(s):
+    """(COLD CASE 6d) STAKEOUT: on, the turns, loops varied, the chord plan, the GEN tracks, the lean"""
+    if "lean" not in s:
+        return ""
+    return (f" stakeout={'ON' if s['so_on'] else 'off'} turns={s['so_turns']} varied={s['so_forced']}"
+            f" prog={s['prog']} gen={s['gen_on']:#x} lean={s['lean']}")
+
+
 def main():
     secs = float(sys.argv[1]) if len(sys.argv) > 1 else 60.0
     i = mido.open_input(port(mido.get_input_names()))
@@ -80,7 +89,7 @@ def main():
                   f"late+={d('late')} cut+={d('shed')} last_us={s['last_us']} max_us={s['max_us']} worst_blk={s['worst_blk']} "
                   f"core1={'on' if s['core1'] & 1 else 'OFF'}{' BARRED' if s['core1'] & 2 else ''} mask={s['c1_mask']} "
                   f"pk={s['pk1']},{s['pk2']},{s['pk3']},{s['pkd']} stems={s['stems']} usb_under+={d('underruns')} "
-                  f"usb_over+={d('overruns')} usb_missed+={d('missed')} t5_nested_us={s['t5_us']}{t5(s, prev)}{ring(s, prev)}{flips(s)}", flush=True)
+                  f"usb_over+={d('overruns')} usb_missed+={d('missed')} t5_nested_us={s['t5_us']}{t5(s, prev)}{ring(s, prev)}{flips(s)}{stake(s)}", flush=True)
         prev = s or prev
         time.sleep(max(0.0, 1.0 - 0.05))
 

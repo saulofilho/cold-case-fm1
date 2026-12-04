@@ -997,6 +997,12 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
 #else
         ed_bk_u32(100000u);
 #endif
+        ed_bk_u32(so.on);                                   /* (COLD CASE 6d) STAKEOUT: on, turns, loops varied, the plan, */
+        ed_bk_u32(so.turns);                                /* the GEN tracks, the lean */
+        ed_bk_u32(so.forced);
+        ed_bk_u32((uint32_t)song.g[G_GKPROG]);
+        ed_bk_u32(gen_on);
+        ed_bk_u32(cc_lean);
         break;
     case ED_PROF:                                          /* (3.1.3) mix_block's parts (fx.c PF_*): the blocks, then each part's
                                                             * us summed and its worst block's, since the last read (then 0),
