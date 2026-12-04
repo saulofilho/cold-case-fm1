@@ -1515,7 +1515,9 @@ static void mix_block(int32_t *out, uint32_t n)
     if (fx_stems)                                       /* the FX return: what is added from here (not the metronome) */
         for (i = 0; i < n; i++)
             stem_fx[0][i] = mix_l[i], stem_fx[1][i] = mix_r[i];
+    city_pads(punch.req == PX_THUNDER, punch.req == PX_SIREN);   /* (COLD CASE) the pads: FX + SIREN / THUNDER */
     texture_mix(mix_l, mix_r, n);                       /* GLO > TEXTURE (2.6): the bed, dry */
+    city_alone(mix_l, mix_r, n, song.playing);          /* (the pads' sounds without the rain bed) */
     punch_freeze_feed(send_r, mix_l, mix_r, n);         /* punch-in FREEZE: the dry mix into the held reverb */
 #if !CC_DUAL_CORE || (!CC_CPU1_FX && !CC_FX_WAIT)
     fxp_n = n;                                          /* (3.1.5) the effects on this block's sends, here */

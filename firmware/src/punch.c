@@ -5,7 +5,9 @@
  * running transport. A mono ring of the mix (PUNCH_N samples, 0.74 s; 8 bits mu-law since the CLOUD shares its
  * memory) feeds the loops, reverse,
  * tape stop, half speed, wobble, echo, rewind, octave up and the flanger; the filters, kills,
- * crush and gate run in stereo. FREEZE holds the reverb (fx.c). Every change crossfades over
+ * crush and gate run in stereo. FREEZE holds the reverb (fx.c). COLD CASE: SIREN and THUNDER (in AUTO-PAN's and
+ * MONO's places) leave the mix as it is and call the city (city.c city_pads): a siren close by, held in front while
+ * the key is, and a strike close by, its flash on the screen. Every change crossfades over
  * 64 samples. Runs in the audio ISR (mix_block, fx.c). */
 #define PUNCH_N 32768u                    /* power of two */
 /* the transport clock (core.h clk_pos) places the loops and the gate on the grid */
@@ -14,11 +16,11 @@ static uint32_t clk_samples(void) { return clk_pos / (uint32_t)song.g[G_BPM]; } 
 enum { PX_LOOP4, PX_LOOP8, PX_LOOP16, PX_LOOP32, PX_STUT, PX_REV, PX_STOP, PX_HALF,
        PX_LPF, PX_HPF, PX_TEL, PX_CRUSH, PX_DOWN, PX_GATE, PX_ECHO, PX_WOBBLE,
        /* the black keys, F#3 .. F#5 */
-       PX_KLOW, PX_KMID, PX_KHIGH, PX_RWD, PX_OCT, PX_FLANGE, PX_PAN, PX_FREEZE, PX_LOOP8T, PX_MONO, PX_FADE };
+       PX_KLOW, PX_KMID, PX_KHIGH, PX_RWD, PX_OCT, PX_FLANGE, PX_SIREN, PX_FREEZE, PX_LOOP8T, PX_THUNDER, PX_FADE };
 static const char *const PUNCH_NAME[PUNCH_NFX] = {
     "LOOP 4", "LOOP 8", "LOOP 16", "LOOP 32", "STUTTER", "REVERSE", "STOP", "HALF",
     "LOW", "HIGH", "PHONE", "CRUSH", "ALIAS", "GATE", "ECHO", "WOBBLE",
-    "KILL LOW", "KILL MID", "KILL HIGH", "REWIND", "OCT UP", "FLANGER", "AUTO-PAN", "FREEZE", "LOOP 8T", "MONO",
+    "KILL LOW", "KILL MID", "KILL HIGH", "REWIND", "OCT UP", "FLANGER", "SIREN", "FREEZE", "LOOP 8T", "THUNDER",
     "FADE OUT"};
 #define PX_OCT_W 2048u                    /* OCT UP: the window of its two read taps (46 ms) */
 #define PX_FRZ_CAP 8192u                  /* FREEZE: samples of the mix poured into the held reverb (186 ms) */
@@ -102,8 +104,6 @@ static void punch_start(int32_t fx)
     memset(punch.z, 0, sizeof punch.z);
     punch.v = 65536;
     punch.fv = 32767u << 8;
-    if (fx == PX_PAN && song.playing)                   /* AUTO-PAN: a turn a beat, on the grid */
-        punch.lfo = ph * (0xFFFFFFFFu / beat);
     if (fx == PX_FLANGE)                                /* FLANGER: the sweep starts at its shortest delay */
         punch.lfo = 0xC0000000u;
 }
@@ -379,14 +379,11 @@ static void punch_process(int32_t *l, int32_t *r, uint32_t n)
             wr = ((y + (er << 3)) * 5) >> 3;
             break;
         }
-        case PX_PAN: {                                  /* the mix in mono, left to right and back once a beat */
-            uint32_t a = (uint32_t)(((sine_i(punch.lfo) * 28000) >> 15) + 32768) << 14;   /* 0..a quarter turn */
-            int32_t gl = (sine_i(a + 0x40000000u) * 46341) >> 15, gr = (sine_i(a) * 46341) >> 15;   /* x sqrt 2 */
-            punch.lfo += binc;
-            wl = ((m >> 4) * gl) >> 11;                 /* (>> 4: no overflow on a hot mix, gl up to 46341) */
-            wr = ((m >> 4) * gr) >> 11;
+        case PX_SIREN:                                  /* (the city's: city.c city_pads) the mix as it is */
+        case PX_THUNDER:
+            wl = x;
+            wr = y;
             break;
-        }
         case PX_FREEZE: {                               /* the held reverb (rev_l / rev_r), the dry mix fading under it */
             int32_t c = punch.t < PX_FRZ_CAP ? (int32_t)(punch.t << 2) : 32767;   /* PX_FRZ_CAP << 2 = 32768 */
             int32_t fl = (rev_l[i & (CTL - 1u)] * punch.fg) >> 10, fr = (rev_r[i & (CTL - 1u)] * punch.fg) >> 10;
@@ -394,9 +391,6 @@ static void punch_process(int32_t *l, int32_t *r, uint32_t n)
             wr = y + ((((fr - y) >> 3) * (c >> 3)) >> 9);
             break;
         }
-        case PX_MONO:
-            wl = wr = m;
-            break;
         case PX_FADE: {
             int32_t v = (int32_t)(punch.fv >> 8), gq = (v * v) >> 15;   /* squared: the ear hears it even */
             punch.fv = punch.fv > fdec ? punch.fv - fdec : 0u;

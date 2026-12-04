@@ -135,23 +135,13 @@ static void punch_new_fx(void)
     a = tone_pow(ol, FS * 3u / 5u, FS * 7u / 5u, 440), b2 = tone_pow(ol, FS * 3u / 5u, FS * 7u / 5u, 220);
     printf("oct up: 440 Hz / 220 Hz power %.1f, level %.2f\n", a / b2, rms(ol, FS * 3u / 5u, FS * 7u / 5u) / rms(ol, 0, FS / 2u));
     assert(a > 30 * b2 && fabs(rms(ol, FS * 3u / 5u, FS * 7u / 5u) / rms(ol, 0, FS / 2u) - 1) < 0.25);
-    /* MONO: a left-only tone comes out on both sides */
+    /* (COLD CASE) SIREN and THUNDER: the mix as it is (their sounds are the city's: city.c city_pads) */
     sweep_hz = 440;
-    run_fx(PX_MONO, g_left, FS, FS / 4u, FS * 3u / 4u, 0);
-    for (t = FS / 4u + 128u; t < FS * 3u / 4u; t++) assert(abs(ol[t] - or_[t]) <= 64);   /* (the wet gain tops at 4095 / 4096) */
-    assert(rms(or_, FS / 4u + 128u, FS * 3u / 4u) > 0.4 * rms(ol, 0, FS / 4u));
-    /* AUTO-PAN: once a beat the mix goes left, then right */
-    run_fx(PX_PAN, g_sine, FS * 2u, FS / 2u, FS * 3u / 2u, 0);
-    {
-        uint32_t lw = 0, rw = 0, q = beat / 8u;
-        for (t = FS / 2u; t + q < FS * 3u / 2u; t += q) {
-            double el = rms(ol, t, t + q), er = rms(or_, t, t + q);
-            lw += el > 4 * er, rw += er > 4 * el;
-        }
-        printf("auto-pan: %u eighths of a beat hard left, %u hard right (of 16)\n", lw, rw);
-        assert(lw >= 3 && rw >= 3);
-        assert(fabs(rms(ol, FS / 2u, FS * 3u / 2u) / rms(ol, 0, FS / 2u) - 1) < 0.2);   /* as loud overall */
-    }
+    run_fx(PX_SIREN, g_left, FS, FS / 4u, FS * 3u / 4u, 0);
+    for (t = FS / 4u + 128u; t < FS * 3u / 4u; t++) assert(abs(ol[t] - g_left(t, 0)) <= 64 && abs(or_[t]) <= 64);
+    run_fx(PX_THUNDER, g_sine, FS * 2u, FS / 2u, FS * 3u / 2u, 0);   /* (2 s of tone: FREEZE below finds the reverb as it did) */
+    for (t = FS / 2u + 128u; t < FS * 3u / 2u; t++) assert(abs(ol[t] - g_sine(t, 0)) <= 64 && abs(or_[t] - g_sine(t, 1)) <= 64);
+    printf("siren, thunder: the mix through as it is\n");
     /* FADE OUT: a quarter at one beat (squared), nothing at two */
     run_fx(PX_FADE, g_sine, FS * 3u, FS / 2u, FS * 5u / 2u, 0);
     a = rms(ol, FS / 2u + beat - 400u, FS / 2u + beat + 400u) / rms(ol, 0, FS / 2u);
@@ -214,7 +204,7 @@ static void punch_new_fx(void)
             punch.req = PX_KLOW;
             punch_process(L, R, CTL);
         }
-        punch.req = PX_MONO;
+        punch.req = PX_OCT;
         for (bk = 0; bk < 2u; bk++) {
             for (k = 0; k < CTL; k++) L[k] = R[k] = (int32_t)(150000.0 * sin(2 * M_PI * 80 * (bk * CTL + k) / FS));
             punch_process(L, R, CTL);
@@ -225,13 +215,13 @@ static void punch_new_fx(void)
             punch_process(L, R, CTL);
             for (k = 0; k < CTL; k++) mx = abs(L[k]) > mx ? abs(L[k]) : mx;
         }
-        printf("quick switch KILL LOW -> MONO -> KILL MID over silence: peak %d\n", mx);
+        printf("quick switch KILL LOW -> OCT UP -> KILL MID over silence: peak %d\n", mx);
         assert(mx == 0);
         punch.req = -1;
         for (bk = 0; bk < 4u; bk++) punch_process(L, R, CTL);
     }
     song.playing = 0;
-    printf("black keys: KILL LOW / MID / HIGH, REWIND, OCT UP, FLANGER, AUTO-PAN, FREEZE, LOOP 8T, MONO, FADE OUT do what they say PASS\n");
+    printf("black keys: KILL LOW / MID / HIGH, REWIND, OCT UP, FLANGER, SIREN, FREEZE, LOOP 8T, THUNDER, FADE OUT do what they say PASS\n");
 }
 
 int main(int argc, char **argv)
@@ -241,6 +231,8 @@ int main(int argc, char **argv)
     FILE *f = argc > 1 ? fopen(argv[1], "wb") : 0;
     for (fx = 0; fx < PUNCH_NFX; fx++) {
         uint64_t diff = 0;
+        if (fx == PX_SIREN || fx == PX_THUNDER)       /* (the city's sounds, not the mix's: city_test) */
+            continue;
         beat_setup();
         song.playing = 1;
         clk_pos = 0;

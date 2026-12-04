@@ -10,6 +10,12 @@
 - `tests/stakeout_test.c`: nothing before eight bars; the scene, the caption, DRIFT; ten minutes on its own with no
   loop played twice and the night turning through the noir plans; a touch and STOP put things back; no GEN, no
   STAKEOUT.
+- 6b. Effect pads: hold FX and press a black key. THUNDER (in place of MONO) strikes close by, once a press: the
+  flash, then the rumble within a second. SIREN (in place of AUTO-PAN) brings a siren up the street and holds it in
+  front for as long as the key is down; let go, it goes on its way. They are the city's own voices, so they sound
+  with RAIN off too, and fade out half a second after STOP. PHONE and TAPE STOP stay where they were.
+- `tests/city_test.c`: one strike a press; one siren held in front, then gone; the pads without the rain bed, never
+  twice with it; the fade after STOP. `tests/punch_test.c`: SIREN and THUNDER leave the mix as it is.
 
 ## Unreleased (Phase 5: the case)
 

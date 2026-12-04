@@ -257,6 +257,53 @@ int main(int argc, char **argv)
         check(city.bells == b0 + 1u && city.sirens == s0 + 1u && !city.req_bell && !city.req_siren && city.be_tolls == 0,
               "a scene asks: one toll, one siren at once (a second siren while one sounds: none)");
     }
+    /* (6b) THE PADS: FX + THUNDER strikes once a press, close by; FX + SIREN brings one in front, held there */
+    {
+        uint32_t b0, s0, i, t;
+        int32_t blk[2][CTL];
+        double a, b;
+        quiet();
+        b0 = city.bolts, s0 = city.sirens;
+        for (i = 0; i < 200u; i++) {                    /* held for 200 blocks: one strike */
+            city_pads(1, 0);
+            city_gen(blk[0], blk[1], CTL, 0);
+        }
+        city_pads(0, 0);
+        city_pads(1, 0);                                /* pressed again: a second */
+        check(city.bolts == b0 + 2u && city.th_in >= 0 && city.th_in < SR, "THUNDER: one strike a press, the rumble within a second");
+        quiet();
+        city.pad_was = 0;
+        memset(L, 0, sizeof L), memset(R, 0, sizeof R);
+        for (t = 0; t + CTL <= SR * 50u; t += CTL) {    /* SIREN held 20 s, then let go: it goes on its way */
+            city_pads(0, t < SR * 20u);
+            city_gen(L + t, R + t, CTL, 0);
+        }
+        a = rms(L, SR * 17, SR * 19) + rms(R, SR * 17, SR * 19);
+        b = rms(L, SR * 48, SR * 50) + rms(R, SR * 48, SR * 50);
+        snprintf(nm, sizeof nm, "SIREN: one siren (%u), in front while held (rms %.0f at 18 s), gone after (%.0f at 49 s)", city.sirens - s0, a, b);
+        check(city.sirens == s0 + 1u && a > 1500 && b < 1 && !city.si_hold, nm);
+        /* city_alone: the pads sound with the rain bed off (city_gen not run), and add nothing when it ran */
+        quiet();
+        city.pad_was = 0;
+        city_pads(0, 1);
+        memset(L, 0, sizeof L), memset(R, 0, sizeof R);
+        for (t = 0; t + CTL <= SR * 4u; t += CTL)
+            city_alone(L + t, R + t, CTL, 1);
+        a = rms(L, SR * 2, SR * 4);
+        memset(blk, 0, sizeof blk);
+        city_gen(blk[0], blk[1], CTL, 0);
+        memset(blk, 0, sizeof blk);
+        city_alone(blk[0], blk[1], CTL, 1);
+        for (b = 0, i = 0; i < CTL; i++) b += abs(blk[0][i]) + abs(blk[1][i]);
+        snprintf(nm, sizeof nm, "with the bed off the pads sound alone (rms %.0f); after city_gen nothing twice (%.0f)", a, b);
+        check(a > 500 && b == 0, nm);
+        city_pads(0, 0);
+        memset(L, 0, sizeof L), memset(R, 0, sizeof R);
+        for (t = 0; t + CTL <= SR; t += CTL)             /* the transport stops: gone in half a second */
+            city_alone(L + t, R + t, CTL, 0);
+        snprintf(nm, sizeof nm, "stopped: the pads fade (rms %.0f, then %.0f) and let go", rms(L, 0, SR / 8), rms(L, SR * 3 / 5, SR));
+        check(rms(L, 0, SR / 8) > 100 && rms(L, SR * 3 / 5, SR) < 1 && !city.si_len, nm);
+    }
     /* to listen to: a storm, a siren crossing, a bell (the rain bed itself is fx.c's) */
     quiet();
     city.next_bolt = SR * 2;

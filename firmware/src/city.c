@@ -10,13 +10,17 @@
  *            octave) dying at their own speeds
  * Never twice the same: each event draws its distance, its length, its pitch, its side. city_thunder / city_siren /
  * city_bell start one at once (the effect pads, later); the scenes ask through req_bell / req_siren (cc_scene.c sc_ev). The sounds come out at the bed's scale
- * (texture_mix scales them with the rain). Integer only; nothing runs between events but three timers. */
+ * (texture_mix scales them with the rain). Integer only; nothing runs between events but three timers.
+ * THE PADS (punch.c, FX held + a black key: SIREN, THUNDER; city_pads): a strike close by (the screen flashes), a siren
+ * that comes close and stays in front while the key is held, then goes. Heard with the rain bed or without it (fx.c
+ * city_alone: the city's voices alone, at the bed's level ~80, when the bed is not playing them). */
 typedef struct {
     int32_t rnd;
     int32_t next_bolt, next_far, next_siren, next_bell;   /* samples to the next event (<= 0: armed on the next block) */
     volatile uint32_t bolts;                             /* lightning flashes so far (the screen flashes on a change) */
     volatile uint32_t sirens, bells;                     /* sirens and bells so far (for the scenes) */
     volatile uint8_t req_bell, req_siren;                /* asked for by the scenes (main loop), started here */
+    uint8_t pad_was, si_near, si_hold, ran;              /* the pads last block; the siren close by, held; city_gen ran */
     /* thunder */
     int32_t th_in;                                       /* samples to the rumble (the sound on its way), -1 none */
     int32_t th_env, th_peak, th_atk, th_n, th_k;          /* envelope Q15, its top, swell blocks, blocks done, fall Q16 */
@@ -90,10 +94,10 @@ static void city_bell(uint32_t tolls)
     }
 }
 
+static void city_voices(int32_t *l, int32_t *r, uint32_t n);
 /* one block of the city into l, r (added), n <= CTL; lvl: the bed's LEVEL */
 static void city_gen(int32_t *l, int32_t *r, uint32_t n, int32_t lvl)
 {
-    uint32_t i;
     /* the events: the scenes' first (a toll on the cemetery's bar, a siren when the car scene opens) */
     if (city.req_bell) {
         city.req_bell = 0;
@@ -127,6 +131,13 @@ static void city_gen(int32_t *l, int32_t *r, uint32_t n, int32_t lvl)
         city_bell(0);
         city.next_bell = city_between(90, 200);
     }
+    city.ran = 1;
+    city_voices(l, r, n);
+}
+/* the voices sounding (thunder, siren, bell) into l, r (added) */
+static void city_voices(int32_t *l, int32_t *r, uint32_t n)
+{
+    uint32_t i;
     /* thunder */
     if (city.th_in >= 0 && (city.th_in -= (int32_t)n) < 0) {
         city.th_n = 0;                                   /* it arrives */
@@ -166,6 +177,8 @@ static void city_gen(int32_t *l, int32_t *r, uint32_t n, int32_t lvl)
         e = sine_i((uint32_t)clamp(q, 0, 32767) << 16) * 3 / 8;
         e = e < 0 ? 0 : e;
         e = mulq15(e, e);                                /* (the distance: the level falls faster than linear) */
+        if (city.si_near)
+            e = e * 5 / 2;                               /* (a pad's: close by) */
         hz = city.si_mid + mulq15(city.si_dev, sine_i(city.si_lfo));
         inc = (uint32_t)hz * 97391u;
         city.si_lfo += city.si_lfo_inc * n;
@@ -181,8 +194,8 @@ static void city_gen(int32_t *l, int32_t *r, uint32_t n, int32_t lvl)
             l[i] += mulq15(y, 16384 - pan / 2);
             r[i] += mulq15(y, 16384 + pan / 2);
         }
-        if ((city.si_t += (int32_t)n) >= len)
-            city.si_len = 0;
+        if (!(city.si_hold && t >= len / 2) && (city.si_t += (int32_t)n) >= len)   /* (held: it stays in front) */
+            city.si_len = 0, city.si_near = 0;
     }
     /* the bell */
     if (city.be_tolls || city.be_env[0] > 16) {
@@ -209,5 +222,53 @@ static void city_gen(int32_t *l, int32_t *r, uint32_t n, int32_t lvl)
         }
         for (k = 0; k < 5u; k++)
             city.be_env[k] = (int32_t)(((uint32_t)city.be_env[k] * (uint32_t)city.be_k[k]) >> 16);
+    }
+}
+
+/* the pads, a block: thunder (1 while its key is held), siren (likewise); fx.c, before the texture (punch.req) */
+static void city_pads(int thunder, int siren)
+{
+    uint32_t now = (uint32_t)(thunder != 0) | (uint32_t)(siren != 0) << 1;
+    if ((now & 1u) && !(city.pad_was & 1u))
+        city_thunder(city_r() % 50u, 1);                 /* a strike close by */
+    if ((now & 2u) && !(city.pad_was & 2u)) {
+        if (!city.si_len)
+            city_siren();
+        city.si_near = 1;
+        city.si_t = city.si_len / 4;                     /* (already coming: close in a few seconds) */
+    }
+    city.si_hold = (uint8_t)((now & 2u) != 0u);
+    city.pad_was = (uint8_t)now;
+}
+/* the city's voices alone into l, r (added), when the rain bed did not play them this block (fx.c, after it); once the
+ * transport stops (and no bed), they fade in half a second and let go */
+static void city_alone(int32_t *l, int32_t *r, uint32_t n, int playing)
+{
+    static int32_t al[CTL], ar[CTL], g = 32767;          /* g: Q15, falls to 0 in half a second once stopped */
+    uint32_t i;
+    if (city.ran) {
+        city.ran = 0;
+        g = 32767;
+        return;
+    }
+    if (playing)
+        g = 32767;
+    else if ((g -= (int32_t)(32767u * n / (FS / 2u))) <= 0) {   /* stopped, no bed: the pads' sounds let go */
+        g = 0;
+        city.si_len = 0, city.si_near = 0, city.si_hold = 0;
+        city.th_in = -1, city.th_env = 0;
+        city.be_tolls = 0;
+        for (i = 0; i < 5u; i++)
+            city.be_env[i] = 0;
+        return;
+    }
+    if (n > CTL || (city.th_in < 0 && city.th_env <= 0 && !city.si_len && !city.be_tolls && city.be_env[0] <= 16))
+        return;
+    for (i = 0; i < n; i++)
+        al[i] = ar[i] = 0;
+    city_voices(al, ar, n);
+    for (i = 0; i < n; i++) {                            /* (as the bed at LEVEL ~80: about as it is) */
+        l[i] += (int32_t)(((int64_t)al[i] * g) >> 15);
+        r[i] += (int32_t)(((int64_t)ar[i] * g) >> 15);
     }
 }
