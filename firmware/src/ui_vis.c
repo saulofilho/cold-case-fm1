@@ -528,10 +528,28 @@ static void vis_wires(void)
  * its dB), at 0 VU an RMS of 18000 (-5 dBFS: the mix runs hot, so loud parts touch the red), rising in a third of
  * a picture's way and falling slower; the level in dB under it; a lamp for the peaks (near full scale). Silence: the
  * needles rest at the left */
-static const uint32_t CC_ROW[7] = {0x0E44F391u, 0x116D1449u, 0x11551445u, 0x1F54F7C3u, 0x11445445u, 0x11449449u,
-                                      0x11451451u};             /* tools/gen_logo.py CC_CELLS, a bit a cell */
-static const uint16_t CC_COL[5] = {RGB(40, 124, 255), RGB(30, 204, 112), RGB(228, 228, 236), RGB(255, 98, 26),
-                                      RGB(141, 130, 236)};       /* (a letter each) */
+/* COLD CASE's wordmark in the screen's 3 x 5 letters (tools/gen_logo.py FONT): a letter a row of 15 bits, the top row
+ * first, each row 3 bits left to right. The ink of the boot and the TAPE meter: PAPER, the full stop BLOOD */
+static const uint16_t CC_GLYPH[2][4] = {{0x3923u, 0x2B6Au, 0x4927u, 0x6B6Eu},     /* C O L D (bit 14: top left) */
+                                        {0x3923u, 0x2BEDu, 0x388Eu, 0x79A7u}};   /* C A S E */
+#define CC_PAPER RGB(236, 230, 214)
+#define CC_BLOOD RGB(211, 18, 28)
+static int cc_glyph_px(uint32_t w, uint32_t l, uint32_t i)   /* word w, letter l, font pixel i (0..14, row by row) */
+{
+    return (CC_GLYPH[w][l] >> (14u - i)) & 1u;
+}
+/* the wordmark, COLD over CASE, each font pixel k x k at (x0, y0), the lines gap apart; the red full stop after */
+static void cc_word_draw(int32_t x0, int32_t y0, int32_t k, int32_t gap, uint16_t ink, uint16_t red)
+{
+    uint32_t w, l, i;
+    for (w = 0; w < 2u; w++)
+        for (l = 0; l < 4u; l++)
+            for (i = 0; i < 15u; i++)
+                if (cc_glyph_px(w, l, i))
+                    cv_rect(x0 + (int32_t)(l * 4u + i % 3u) * k, y0 + (int32_t)w * (5 * k + gap) + (int32_t)(i / 3u) * k,
+                            k, k, ink);
+    cv_rect(x0 + 15 * k + k * 2 / 3, y0 + 5 * k + gap + 4 * k, k, k, red);
+}
 #define VU_REF 18000                                            /* the RMS at 0 VU */
 static int32_t vu_amp[2];                                       /* the needles: the RMS, with the meter's ballistics */
 static uint8_t vu_lamp[2];                                      /* pictures the peak lamp stays lit */
@@ -602,10 +620,7 @@ static void vis_reel(void)
     te_digit(8, 10, 20, 40, 4, bar / 10u, lit);                 /* the bar (a 1: a bar) */
     te_digit(34, 10, bar % 10u == 1u ? 8 : 20, 40, 4, bar % 10u, lit);
     cv_text(bar % 10u == 1u ? 48 : 60, 36, &FONT_S, "BAR", TE_G3);
-    for (y = 0; y < 7u; y++)                                    /* COLD CASE */
-        for (x = 0; x < 29u; x++)
-            if ((CC_ROW[y] >> x) & 1u)
-                cv_rect(83 + (int32_t)(x * 2u), 30 + (int32_t)(y * 2u), 2, 2, CC_COL[x / 6u]);
+    cc_word_draw(97, 26, 2, 2, CC_PAPER, CC_BLOOD);             /* COLD CASE */
     for (i = 0; i < 4u; i++) {                                  /* the sections */
         char ch[2] = {(char)('A' + i), 0};
         int32_t sx = 144 + (int32_t)i * 24;
@@ -759,17 +774,46 @@ static void vis_select(int32_t s)
     settings_later = 1;                                 /* (kept with the settings, once stopped) */
 }
 
-/* ---- the boot animation (upstream 3.0): the COLD CASE letters pop in a cell at a time in the tracks' colours, the four
- * tracks' bars sweep in, the version, then it fades into the UI; ~2 s at the UI's frame rate, a button or a key skips
- * it. boot_t: started at 0 by the boot (main.c, the browser simulator's web_boot); 0xFFFF: none (the host tests) */
+/* ---- the boot animation: COLD CASE's boot screen (tools/gen_logo.py, docs/img/splash.png) coming to life. Rain falls at
+ * the scenes' 72 degrees, never through a letter; the wordmark's paper blocks land one at a time, each at its own
+ * moment; one lightning flash flips the inks; the red full stop closes the case; the version; then it fades into the
+ * UI. ~2 s at the UI's frame rate; a button or a key skips it. boot_t: started at 0 by the boot (main.c, the browser
+ * simulator's web_boot); 0xFFFF: none (the host tests) */
 static uint16_t boot_t = 0xFFFFu;
-#define BOOT_END 124u                                   /* (~2.1 s; 2026-10-28: the logo screen gone; 2.5 s felt slow) */
+#define BOOT_END 124u                                   /* (~2.1 s) */
+#define BOOT_K 9                                        /* a font pixel: 9 x 9 (3 x 5 -> 27 x 45 a letter) */
+#define BOOT_X0 52                                      /* (240 - 4 letters x 4 x 9 + 9) / 2 */
+#define BOOT_Y0 46
+#define BOOT_GAP 14
+static int boot_in_word(int32_t x, int32_t y)           /* (x, y) on a letter or 2 px around it (the rain keeps off) */
+{
+    int32_t w, l, cx, cy;
+    for (w = 0; w < 2; w++) {
+        cy = y - BOOT_Y0 - w * (5 * BOOT_K + BOOT_GAP);
+        if (cy < -2 || cy >= 5 * BOOT_K + 2)
+            continue;
+        for (l = 0; l < 4; l++) {
+            int32_t dy, dx;
+            cx = x - BOOT_X0 - l * 4 * BOOT_K;
+            if (cx < -2 || cx >= 3 * BOOT_K + 2)
+                continue;
+            for (dy = -2; dy <= 2; dy += 2)
+                for (dx = -2; dx <= 2; dx += 2) {
+                    int32_t px = cx + dx, py = cy + dy;
+                    if (px >= 0 && px < 3 * BOOT_K && py >= 0 && py < 5 * BOOT_K &&
+                        cc_glyph_px((uint32_t)w, (uint32_t)l, (uint32_t)(py / BOOT_K * 3 + px / BOOT_K)))
+                        return 1;
+                }
+        }
+    }
+    return 0;
+}
 static int boot_draw(void)
 {
-    const uint32_t *ROW = CC_ROW;
-    const uint16_t *COL = CC_COL;
-    uint32_t t = boot_t, pass, x, y;
+    uint32_t t = boot_t, pass, i, w, l;
     int32_t fade;
+    int flash;
+    uint16_t bg, ink, rain;
     if (t >= BOOT_END)
         return 0;
     if (fm1_in.buttons || fm1_in.notes || ++boot_t >= BOOT_END) {
@@ -779,31 +823,42 @@ static int boot_draw(void)
         return 0;
     }
     fade = t > BOOT_END - 20u ? (int32_t)(t - (BOOT_END - 20u)) * 256 / 20 : 0;   /* (the last 20 frames: to black) */
+    flash = t == 58u || t == 59u;                       /* the lightning: the inks flip, the red stays */
+    bg = flash ? CC_PAPER : C_BLACK;
+    ink = mix565(flash ? C_BLACK : CC_PAPER, C_BLACK, fade);
+    rain = mix565(flash ? RGB(60, 58, 54) : RGB(118, 114, 104), C_BLACK, fade);
     for (pass = 0; pass < 2u; pass++) {
-        cv_begin(240, 120, C_BLACK);
+        cv_begin(240, 120, bg);
         cv_oy = -(int32_t)(pass * 120u);
-        for (y = 0; y < 7u; y++)
-            for (x = 0; x < 29u; x++) {
-                uint32_t d = ((x * 7u + y * 13u) * 2654435761u >> 26) % 44u, s;   /* (each cell its own moment) */
-                uint16_t c;
-                if (!((ROW[y] >> x) & 1u) || t < d)
-                    continue;
-                s = t - d >= 3u ? 6u : (t - d + 1u) * 2u;
-                c = t - d < 4u ? C_WHITE : COL[x / 6u];
-                c = mix565(c, C_BLACK, fade);
-                cv_rect(18 + (int32_t)(x * 7u) + (6 - (int32_t)s) / 2, 76 + (int32_t)(y * 7u) + (6 - (int32_t)s) / 2,
-                        (int32_t)s, (int32_t)s, c);
+        for (i = 0; i < 90u; i++) {                     /* the rain: streaks at 72 degrees, each its speed */
+            uint32_t h = i * 2654435761u, sp = 3u + (h >> 28) % 3u, j;
+            int32_t y = (int32_t)((((h >> 8) % 260u) + t * sp) % 260u) - 10, xb = (int32_t)(h % 300u) - 30;
+            for (j = 0; j < 7u; j++) {
+                int32_t py = y - (int32_t)j, px = xb + py * 82 / 256;
+                if (px >= 0 && px < 240 && py >= (int32_t)(pass * 120u) && py < (int32_t)(pass * 120u) + 120 &&
+                    !boot_in_word(px, py))
+                    cv_rect(px, py, 1, 1, rain);
             }
-        for (x = 0; x < 4u; x++) {                              /* the tracks' bars */
-            int32_t w = clamp(((int32_t)t - 50 - (int32_t)x * 4) * 5, 0, 44);
-            if (w)
-                cv_rect(26 + (int32_t)x * 48 + (44 - w) / 2, 150, w, 5, mix565(COL[x], C_BLACK, fade));
         }
-        if (t >= 72u) {
+        for (w = 0; w < 2u; w++)                        /* the wordmark, a block at a time */
+            for (l = 0; l < 4u; l++)
+                for (i = 0; i < 15u; i++) {
+                    uint32_t d = (((w * 4u + l) * 15u + i) * 2654435761u >> 26) % 46u, s;
+                    if (!cc_glyph_px(w, l, i) || t < d)
+                        continue;
+                    s = t - d >= 3u ? (uint32_t)BOOT_K : (t - d + 1u) * 3u;   /* (it lands: 3, 6, then 9 px) */
+                    cv_rect(BOOT_X0 + (int32_t)(l * 4u + i % 3u) * BOOT_K + (BOOT_K - (int32_t)s) / 2,
+                            BOOT_Y0 + (int32_t)w * (5 * BOOT_K + BOOT_GAP) + (int32_t)(i / 3u) * BOOT_K + (BOOT_K - (int32_t)s) / 2,
+                            (int32_t)s, (int32_t)s, t - d < 2u ? mix565(C_WHITE, C_BLACK, fade) : ink);
+                }
+        if (t >= 66u)                                   /* the red full stop: the case closed */
+            cv_rect(BOOT_X0 + 15 * BOOT_K + BOOT_K * 2 / 3, BOOT_Y0 + 5 * BOOT_K + BOOT_GAP + 4 * BOOT_K, BOOT_K, BOOT_K,
+                    mix565(CC_BLOOD, C_BLACK, fade));
+        if (t >= 76u) {                                 /* the version, under it */
             const char *v = FELUCCA_VERSION;
-            if (v[0] == 'K' && v[5] == ' ')
-                v += 6;
-            cv_text(120 - text_w(&FONT_S, v) / 2, 172, &FONT_S, v, mix565(RGB(196, 196, 204), C_BLACK, fade));
+            if (v[0] == 'C' && v[1] == 'O' && v[9] == ' ')
+                v += 10;                                /* ("COLD CASE 0.6" -> "0.6") */
+            cv_text(120 - text_w(&FONT_S, v) / 2, 186, &FONT_S, v, mix565(RGB(141, 136, 125), C_BLACK, fade));
         }
         cv_oy = 0;
         cv_blit(0, pass * 120u);
