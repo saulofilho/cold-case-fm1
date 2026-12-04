@@ -99,6 +99,9 @@ EXPORT void web_boot(void)
         trk[i].engine = trk[i].eng_req;
     }
     TDRUM->p[P_E0] = DRUM_DEFAULT_KIT;
+    if (project_empty())
+        cc_first_night();                             /* (as main.c: the band set up at 76 BPM; a project the page
+                                                       *  brings back afterwards, web_proj_put, replaces it) */
     go_home();
     ui.force = 1;
     boot_t = 0;                                       /* (upstream 3.0: the boot animation) */
