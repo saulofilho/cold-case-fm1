@@ -45,8 +45,8 @@ On Linux x86-64 the toolchain runs natively and Docker is not needed.
 PATH=$PWD/.venv/bin:$PATH PYTHON=$PWD/.venv/bin/python AC79_SDK=/path/to/fw-AC79_AIoT_SDK ./build.sh
 ```
 
-The package is `build/coldcase.fwsc` (the same file as `build/felucca.fwsc`), identity `FM-1_955`.
-`./build.sh --release 0.2` makes a release build: the identity stays `FM-1_955` and the version string becomes
+The package is `build/coldcase.fwsc` (the same file as `build/felucca.fwsc`), identity `FM-1_1955`.
+`./build.sh --release 0.2` makes a release build: the identity stays `FM-1_1955` and the version string becomes
 `0.2`.
 
 Build options (environment, `0` or `1`; defaults in `firmware/src/felucca.c`):

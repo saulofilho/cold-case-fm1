@@ -53,7 +53,7 @@ SDK_SHA256 = {
     "cfg/eq_cfg_hw.bin": "41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d",
 }
 
-PRODUCT = "FM-1_955"                # package identity: COLD CASE's own on the Firmware Hub
+PRODUCT = "FM-1_1955"               # package identity: COLD CASE's own on the Firmware Hub (the year: 955 was taken)
 VERSION = None                      # FELUCCA_VERSION for release builds (default: firmware/src/ui.c)
 
 
@@ -424,7 +424,7 @@ def mmio_check():
 def main():
     global PRODUCT, VERSION
     ap = argparse.ArgumentParser()
-    ap.add_argument("--release", metavar="X.Y", help="release build: version string X.Y (the identity stays FM-1_955)")
+    ap.add_argument("--release", metavar="X.Y", help="release build: version string X.Y (the identity stays FM-1_1955)")
     ap.add_argument("--sdk", type=Path, help="JieLi AC79 SDK checkout (default: $AC79_SDK)")
     a = ap.parse_args()
     name = "felucca.fwsc"
@@ -432,7 +432,7 @@ def main():
         m = re.fullmatch(r"(\d)\.(\d)(-[A-Za-z0-9]+)?", a.release)
         if not m:
             raise SystemExit(f"--release {a.release}: use X.Y or X.Y-suffix, one digit each")
-        # (COLD CASE keeps its own identity, FM-1_955, in every build: the version is in VERSION, not the identity;
+        # (COLD CASE keeps its own identity, FM-1_1955, in every build: the version is in VERSION, not the identity;
         #  Felucca's FM-1_9XY scheme would make 3.0 FM-1_930, another firmware's on the Firmware Hub)
         VERSION = a.release.upper() if "BETA" in a.release.upper() else a.release.upper() + " BETA"
         name = f"felucca-{a.release}.fwsc"

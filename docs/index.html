@@ -92,6 +92,15 @@ h2.h{margin:0 0 18px;line-height:0}
 .card h3{font:700 15px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}
 .card h3 span{color:var(--blood);margin-right:8px}
 .card p{margin:0;font-size:15px;color:#d4cebf}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:0}
+.shots figure{margin:0;border:2px solid var(--line);background:#000;padding:8px}
+.shots img{display:block;width:100%;image-rendering:pixelated}
+.shots figcaption{font:700 12px "Courier Prime",monospace;letter-spacing:.14em;color:var(--grey);margin-top:6px;text-transform:uppercase}
+table.keys2{border-collapse:collapse;width:100%;font-size:14px;margin-top:14px}
+table.keys2 th,table.keys2 td{border:1px solid var(--line);padding:5px 8px;text-align:left;color:#d4cebf}
+table.keys2 th{font:700 12px "Courier Prime",monospace;letter-spacing:.12em;color:var(--grey)}
+table.keys2 b{color:var(--paper)}
+pre.cmd{background:#000;border:2px solid var(--line);padding:10px 12px;overflow:auto;font-size:13px;color:var(--paper)}
 .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 @media (max-width:700px){.shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 .shots figure{margin:0}
@@ -140,8 +149,10 @@ footer p{margin:12px 0 0;max-width:720px}
     <a href="#top" class="on">Play</a>
     <a href="#case">The case</a>
     <a href="#evidence">Scenes</a>
+    <a href="#fm1">On the FM-1</a>
     <a href="#rules">Rules</a>
     <a href="#games">Games</a>
+    <a href="#install">Install</a>
     <a href="#notes">Notes</a>
   </nav>
 </div>
@@ -150,7 +161,7 @@ footer p{margin:12px 0 0;max-width:720px}
 <section class="hero" id="try" aria-label="Playable prototype">
   <div>
     <div class="bezel">
-      <div class="bar"><span>COLD CASE · FM-1_955</span><span><i>●</i> 120×120 · 2×</span></div>
+      <div class="bar"><span>COLD CASE · FM-1_1955</span><span><i>●</i> 120×120 · 2×</span></div>
       <canvas id="scr" width="120" height="120" aria-label="Firmware screen: animated pixel-art scene"></canvas>
     </div>
   </div>
@@ -204,13 +215,55 @@ footer p{margin:12px 0 0;max-width:720px}
     <div class="card"><h3><span>■</span>Six scenes</h3><p>Office, alley, car, club, interrogation, cemetery. Each has its own set, its own arrangement and a comic-book caption. Case mode moves on every 8 bars.</p></div>
     <div class="card"><h3><span>■</span>The band</h3><p>Brushes, a plucked upright bass, a two-operator electric piano and a muted trumpet, all on one chord plan in C minor, 76 BPM, swung.</p></div>
     <div class="card"><h3><span>■</span>Never robotic</h3><p>Every note varies in timing, force and tone: the snare drags, the piano rolls its chords, the trumpet scoops up into the note.</p></div>
-    <div class="card"><h3><span>■</span>Stakeout</h3><p>Stop playing and the city carries on by itself, the band in loops that drift apart.</p></div>
+    <div class="card"><h3><span>■</span>Stakeout</h3><p>Leave the FM-1 alone and the city carries on by itself: the band drifts, the night turns to the next chord plan, and no loop plays twice the same.</p></div>
   </div>
 </section>
 
 <section id="evidence" aria-labelledby="h-ev">
   <h2 class="h" id="h-ev"><span class="sr">The evidence</span><span data-px="THE EVIDENCE" data-s="5" data-c="1"></span></h2>
   <div class="shots" id="shots"></div>
+</section>
+
+<section id="fm1" aria-labelledby="h-fm1">
+  <h2 class="h" id="h-fm1"><span class="sr">On the FM-1</span><span data-px="ON THE FM-1" data-s="5" data-c="1"></span></h2>
+  <p style="color:var(--grey);font-size:14px;margin-top:0">The six scenes as the firmware draws them on the FM-1's 240×240 screen (the art at 120×120, doubled), captured from its own renderer.</p>
+  <div class="shots">
+    <figure><img src="img/screens/office.png" alt="Office as the FM-1 draws it" width="240" height="240" loading="lazy"><figcaption>1 · Office</figcaption></figure>
+    <figure><img src="img/screens/alley.png" alt="Alley as the FM-1 draws it" width="240" height="240" loading="lazy"><figcaption>2 · Alley</figcaption></figure>
+    <figure><img src="img/screens/car.png" alt="Car as the FM-1 draws it" width="240" height="240" loading="lazy"><figcaption>3 · Car</figcaption></figure>
+    <figure><img src="img/screens/club.png" alt="Club as the FM-1 draws it" width="240" height="240" loading="lazy"><figcaption>4 · Club</figcaption></figure>
+    <figure><img src="img/screens/interrogation.png" alt="Interrogation as the FM-1 draws it" width="240" height="240" loading="lazy"><figcaption>5 · Interrogation</figcaption></figure>
+    <figure><img src="img/screens/cemetery.png" alt="Cemetery as the FM-1 draws it" width="240" height="240" loading="lazy"><figcaption>6 · Cemetery</figcaption></figure>
+  </div>
+  <div class="grid3" style="margin-top:14px">
+    <div class="card r"><h3><span>■</span>Open a scene</h3><p>On HOME, tap HOME again. SELECT steps through CASE (the six scenes in turn, eight bars each), each scene on its own, then the meters. HOME or any page closes it; keys, PLAY and REC work as always.</p></div>
+    <div class="card"><h3><span>■</span>Two knobs</h3><p>On a scene, KNOB 1 is RAIN (0 to 100 %; from about 80 % a storm: lightning and thunder) and KNOB 2 is RED INK: which track lights the red object (SEL, DRUMS, BASS, PIANO, HORN).</p></div>
+    <div class="card"><h3><span>■</span>The first night</h3><p>On an empty FM-1 the band is set up for you: 76 BPM, swung, the NOIR chord plan, bass, piano and horn on GEN. Press PLAY.</p></div>
+    <div class="card"><h3><span>■</span>Chord plans</h3><p>On the GEN page PROG picks the harmony all three players read: NOIR, CLICHE (the bass falling C B B♭ A), NEAPOL (D♭maj7♯11 before G7), PASSING (C♯dim7, Dm7♭5, G7). DRIFT is how much the parts change.</p></div>
+    <div class="card"><h3><span>■</span>Stakeout</h3><p>Play with GEN on and leave the FM-1 alone for eight bars: the scene comes up, the parts keep walking, every sixteen bars the night turns to the next plan, and no loop plays twice the same. Any touch gives it back.</p></div>
+    <div class="card"><h3><span>■</span>Effect pads</h3><p>Hold FX and press a key: the whole mix goes through the effect while the key is held, synced to the tempo. SIREN and THUNDER are the city's own voices, rain or not.</p></div>
+  </div>
+  <table class="keys2" aria-label="The effect pads: FX held and a key">
+    <thead><tr><th>White key</th><th>Effect</th><th>Black key</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td>F3</td><td>LOOP 4</td><td>F#3</td><td>KILL LOW</td></tr>
+      <tr><td>G3</td><td>LOOP 8</td><td>G#3</td><td>KILL MID</td></tr>
+      <tr><td>A3</td><td>LOOP 16</td><td>A#3</td><td>KILL HIGH</td></tr>
+      <tr><td>B3</td><td>LOOP 32</td><td>C#4</td><td>REWIND</td></tr>
+      <tr><td>C4</td><td>STUTTER</td><td>D#4</td><td>OCT UP</td></tr>
+      <tr><td>D4</td><td>REVERSE</td><td>F#4</td><td>FLANGER</td></tr>
+      <tr><td>E4</td><td>STOP (tape stop)</td><td>G#4</td><td><b>SIREN</b>: a siren up the street, held in front while the key is down</td></tr>
+      <tr><td>F4</td><td>HALF</td><td>A#4</td><td>FREEZE</td></tr>
+      <tr><td>G4</td><td>LOW</td><td>C#5</td><td>LOOP 8T</td></tr>
+      <tr><td>A4</td><td>HIGH</td><td>D#5</td><td><b>THUNDER</b>: a strike close by, the flash, the rumble</td></tr>
+      <tr><td>B4</td><td>PHONE</td><td>F#5</td><td>FADE OUT</td></tr>
+      <tr><td>C5</td><td>CRUSH</td><td></td><td></td></tr>
+      <tr><td>D5</td><td>ALIAS</td><td></td><td></td></tr>
+      <tr><td>E5</td><td>GATE</td><td></td><td></td></tr>
+      <tr><td>F5</td><td>ECHO</td><td></td><td></td></tr>
+      <tr><td>G5</td><td>WOBBLE</td><td></td><td></td></tr>
+    </tbody>
+  </table>
 </section>
 
 <section id="rules" aria-labelledby="h-rules">
@@ -251,7 +304,7 @@ footer p{margin:12px 0 0;max-width:720px}
   <div class="games">
     <a class="game" href="the-chase/">
       <img src="img/readme/scene-3-car.png" alt="The car scene: the windshield in the rain">
-      <span><b>THE CHASE</b> · on the FM-1. The stakeout turns into a tail: the road bends on your music and you steer on the beat. Phase 6b of the firmware.<br><u>Mood board, playable →</u></span>
+      <span><b>THE CHASE</b> · on the FM-1. The stakeout turns into a tail: the road bends on your music and you steer on the beat. Comes after Phase 6 of the firmware.<br><u>Mood board, playable →</u></span>
     </a>
     <a class="game" href="the-files/">
       <img src="img/readme/scene-5-interrogation.png" alt="The interrogation room seen from above">
@@ -260,10 +313,23 @@ footer p{margin:12px 0 0;max-width:720px}
   </div>
 </section>
 
+<section id="install" aria-labelledby="h-inst">
+  <h2 class="h" id="h-inst"><span class="sr">Install</span><span data-px="INSTALL" data-s="5" data-c="1"></span></h2>
+  <p style="color:#d4cebf;font-size:15px;margin-top:0">Download <b>coldcase.fwsc</b> from the newest
+    <a href="https://github.com/saulofilho/cold-case-fm1/releases">release</a>, connect the FM-1 over USB and run the
+    installer from the <a href="https://github.com/saulofilho/cold-case-fm1">repository</a> (Python 3 with
+    <code>mido</code> and <code>python-rtmidi</code>):</p>
+  <pre class="cmd">python3 tools/fm1_install.py coldcase.fwsc
+python3 tools/fm1_install.py --info     # what the FM-1 runs now</pre>
+  <p style="color:#d4cebf;font-size:15px">It puts the FM-1 in update mode, writes the package and checks that it comes back as COLD CASE
+    (identity <b>FM-1_1955</b>, USB name <b>FM-1 COLD CASE</b>). Going back to the official firmware works the same way.
+    Both flash chips the FM-1 has shipped with are supported. Hold OCT− while switching on for USB rescue.</p>
+</section>
+
 <section id="notes" aria-labelledby="h-warn">
   <h2 class="h" id="h-warn"><span class="sr">Before you go in</span><span data-px="BEFORE YOU GO IN" data-s="5" data-c="1"></span></h2>
   <div class="warn"><ul>
-    <li>COLD CASE is at <b>0.1</b>: it installs, runs and goes back, but the sound and the screens are still the platform's. The band and the scenes above live on this page for now.</li>
+    <li>COLD CASE is at <b>0.6 beta</b>: the band, the six scenes, RAIN, RED INK, STAKEOUT and the effect pads run on the FM-1. Still to come: key pressure into the scene, THE CHASE, factory cases and the guide. The page above is the mood board: it plays a sketch of the band in your browser.</li>
     <li>Installing replaces the FM-1's firmware and can erase what the current one keeps in flash. The official firmware can always be put back the same way.</li>
     <li>Free and open source (GPL-3.0), made by one person. Changes are in the <a href="https://github.com/saulofilho/cold-case-fm1/blob/main/CHANGELOG.md">changelog</a>.</li>
   </ul></div>

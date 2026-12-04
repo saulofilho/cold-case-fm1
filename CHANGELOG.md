@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6 beta (Firmware Hub)
+
+- A new identity: **FM-1_1955** (FM-1_955 belongs to another firmware on the Firmware Hub). The update loader answers
+  `ota-FM-1_1955`; the installer, the web installer and the site's package check accept it (and still Felucca's
+  `ota-FM-1_9XX` loaders). An FM-1 running an older COLD CASE build installs this one as usual.
+- The version string is "COLD CASE 0.6"; release builds say "0.6 BETA".
+- `fmhub.json` complete for the Firmware Hub: the card text, the picture (`docs/card.png`, the CLUB as the firmware
+  draws it), the colour, the link to the site and the `sounds` line (CC0 VSCO-2, VCSL and Sonic Pi; Greg Sullivan's
+  Wurlitzer, CC BY 3.0; the LXR-02 transients, GPL-3.0). LICENSING.md now lists the hip-hop pack.
+- README: how to play it (the first night, the scenes and their knobs, the chord plans, STAKEOUT, all 27 effect
+  pads key by key), the FM-1's own screens, install and going back, the road as it stands.
+- Website: a section ON THE FM-1 (the six scenes from the firmware's renderer, the controls, the effect pads), an
+  INSTALL section, the status at 0.6 beta.
+
 ## Unreleased (Phase 6: the night on its own)
 
 - 6a. STAKEOUT: when the band plays under GEN and nobody touches the FM-1 for eight bars, the city carries on by

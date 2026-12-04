@@ -3,7 +3,7 @@
 /* Felucca user interface. Four columns map to KNOB 1..4. Rendering is lazy:
  * every element remembers what it last drew and is redrawn only on change. */
 #ifndef FELUCCA_VERSION
-#define FELUCCA_VERSION "COLD CASE 0.1"  /* (0.1: Phase 1, the identity; release builds pass X.Y, tools/build.py) */
+#define FELUCCA_VERSION "COLD CASE 0.6"  /* (0.6: Phase 6, the night on its own; release builds pass X.Y, tools/build.py) */
 #endif
 static void project_save(uint32_t slot);
 static void arrangement_save(void);

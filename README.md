@@ -10,6 +10,7 @@ A black-and-white city, at night, in the rain. A noir jazz band plays the case.<
 <p align="center">
   <a href="https://saulofilho.github.io/cold-case-fm1/"><b>Try it in the browser</b></a> ·
   <a href="#the-case">The case</a> ·
+  <a href="#playing-it">Playing it</a> ·
   <a href="#install">Install</a> ·
   <a href="#build">Build</a> ·
   <a href="LICENSING.md">Credits</a>
@@ -17,9 +18,9 @@ A black-and-white city, at night, in the rain. A noir jazz band plays the case.<
 
 ---
 
-> **Status: 0.1, identity.** COLD CASE installs, runs and goes back to the official firmware. Its sound and screens
-> are still the platform's: the band and the scenes below run on the [website](https://saulofilho.github.io/cold-case-fm1/)
-> today and come to the FM-1 phase by phase (see [the road](#the-road)). Not for daily use yet.
+> **Status: 0.6 beta.** The band, the six scenes, the case, RAIN, RED INK, STAKEOUT and the effect pads all run on
+> the FM-1. Still to come: key pressure into the scene, THE CHASE, factory cases and the guide (see
+> [the road](#the-road)). It installs from the official firmware and goes back to it.
 
 ## What it is
 
@@ -57,6 +58,23 @@ panel of a noir comic.
 
 Case mode plays the six scenes in order and changes on the bar, never in the middle of one.
 
+## On the FM-1
+
+The scenes as the firmware draws them (240×240, the art at 120×120 doubled), straight from the host renders:
+
+<table>
+  <tr>
+    <td><img src="docs/img/screens/office.png" alt="OFFICE on the FM-1 screen" width="200"></td>
+    <td><img src="docs/img/screens/alley.png" alt="ALLEY on the FM-1 screen" width="200"></td>
+    <td><img src="docs/img/screens/car.png" alt="CAR on the FM-1 screen" width="200"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/screens/club.png" alt="CLUB on the FM-1 screen" width="200"></td>
+    <td><img src="docs/img/screens/interrogation.png" alt="INTERROGATION on the FM-1 screen" width="200"></td>
+    <td><img src="docs/img/screens/cemetery.png" alt="CEMETERY on the FM-1 screen" width="200"></td>
+  </tr>
+</table>
+
 **THE CHASE.** In the CAR scene the stakeout can turn into a tail: a small game on the FM-1 where the suspect's
 red tail lights turn at every chord change and you steer on the beat with two keys. The road is your pattern: its
 tempo, its chords, its kicks, its rain. Try the sketch on its [mood board](https://saulofilho.github.io/cold-case-fm1/the-chase/).
@@ -75,17 +93,79 @@ accuse. Its [mood board](https://saulofilho.github.io/cold-case-fm1/the-files/) 
   together. The default is C minor, 76 BPM, swung: Cm(maj9), Cm9, Fm9, G7(♭9♭13).
 - **Never robotic.** Every note varies in timing, force and tone: the snare drags behind the beat, the piano rolls
   its chords, the trumpet scoops up into a note and only long notes get vibrato.
-- **Stakeout.** Stop playing and the city carries on by itself, the band in loops that drift apart.
+- **Stakeout.** Stop touching the FM-1 and the city carries on by itself: the band drifts, the night turns to the
+  next chord plan, and no loop ever plays twice the same.
 
 ## The band
 
 | Track | Voice | Made of |
 | --- | --- | --- |
-| DRUMS | lo-fi brushes | a sine kick with a pitch drop, a brushed snare dragged behind the beat, metallic hi-hat and ride, a constant swish |
-| BASS | upright bass | a plucked string (Karplus-Strong) with a sine underneath; the filter follows how hard you play |
-| PIANO | electric piano | two-operator FM with a metallic tine at the attack and a slow tremolo |
-| HORN | muted trumpet | a sawtooth through a nasal formant (the harmon mute), breath noise, a scoop into each note |
-| CITY | the bed | rain, vinyl crackle, tape hiss, a distant siren, thunder, a bell |
+| DRUMS | BRUSHES kit | a jazz drummer with brushes: a felt kick, a snare swept rather than struck, the ride's ping and wash, a swish. Every hit draws its own small offsets; a soft hit is darker, not only quieter |
+| 1 | NOIR · UPRIGHT | a plucked upright bass: a pluck that darkens fast, the string settling from a little sharp, the finger's thump under it |
+| 2 | NOIR · KEYS | an electric piano: two-operator FM whose brightness falls as the note rings, a metallic tine at the attack, a slow tremolo |
+| 3 | NOIR · MUTED HORN | a muted trumpet: a band-limited saw through the harmon mute's nasal peak, breath noise, a scoop into each note, vibrato only on long notes |
+| CITY | the RAIN bed | rain, vinyl crackle, worn tape, a far rumble, thunder after lightning, a siren that passes, the chapel bell |
+
+The NOIR engine has nine presets, three per player: NOIR KEYS, SMOKE KEYS, BRIGHT TINE; UPRIGHT, DARK UPRIGHT,
+WALKER; MUTED HORN, LATE HORN, OPEN HORN. It runs on any synth track, next to the platform's other engines.
+
+## Playing it
+
+**The first night.** On an empty FM-1, COLD CASE sets the band up for you: 76 BPM, swung, the NOIR chord plan,
+the three players on GEN (their parts written for you), four bars of 16 steps. Press **PLAY**.
+
+**The scenes.** On HOME (the TRACKS screen), tap **HOME** again to open the scene. **SELECT** steps through the
+styles: CASE (the six scenes in turn, eight bars each, changing on the bar), each scene on its own (OFFICE, ALLEY,
+CAR, CLUB, INTERROGATION, CEMETERY), then the platform's meters (TAPE, SPECTRUM, … OSCILLOSCOPE). HOME, or any page,
+closes it. Keys, PLAY and REC work as always while it is open.
+
+| On a scene | Does |
+| --- | --- |
+| KNOB 1 | **RAIN**: 0 to 100 %. Rain on the screen and in the sound; from about 80 % a storm: lightning and thunder |
+| KNOB 2 | **RED INK**: which track lights the red object: SEL (the track you are on), DRUMS, BASS, PIANO, HORN |
+
+The scenes listen to the band: in the OFFICE a chord opens the blinds and a bass note lights the lamp; in the
+ALLEY the kick ripples the puddle; in the CAR the wipers keep time; in the CLUB the piano keys go down with its
+notes and the sax tilts with the horn's pitch; in the INTERROGATION the lamp swings with the swing; in the CEMETERY
+the bell tolls on the bar. With RAIN on, the CAR brings a siren and the CEMETERY the bell into the sound too.
+
+**The chord plans.** On the GEN page, PROG picks the harmony every GEN track reads: NOIR (Cm(maj9) Cm9 Fm9
+G7(♭9♭13)), CLICHE (Cm with the bass falling C B B♭ A), NEAPOL (Cm9 D♭maj7(♯11) G7 Cm(maj9)), PASSING (Cm9 C♯dim7
+Dm7(♭5) G7), besides the platform's plans. DRIFT is how
+much the parts change as they come round.
+
+**STAKEOUT.** Play with GEN on and leave the FM-1 alone for eight bars. The scene comes up with STAKEOUT in its
+caption, DRIFT goes up so the parts keep walking, and every sixteen bars the night turns to the next noir plan. A
+loop is never played twice the same. Touch anything (a button, a key, a knob) or press STOP and DRIFT and the plan
+go back to yours. Tracks without GEN are never changed.
+
+**The effect pads.** Hold **FX** and press a key: the whole mix goes through that effect while the key is held,
+synced to the tempo; let go and the mix comes back.
+
+| White key | Effect | | Black key | Effect |
+| --- | --- | --- | --- | --- |
+| F3 | LOOP 4 | | F#3 | KILL LOW |
+| G3 | LOOP 8 | | G#3 | KILL MID |
+| A3 | LOOP 16 | | A#3 | KILL HIGH |
+| B3 | LOOP 32 | | C#4 | REWIND |
+| C4 | STUTTER | | D#4 | OCT UP |
+| D4 | REVERSE | | F#4 | FLANGER |
+| E4 | STOP (tape stop) | | G#4 | **SIREN**: a siren up the street, held in front while the key is down |
+| F4 | HALF | | A#4 | FREEZE |
+| G4 | LOW | | C#5 | LOOP 8T |
+| A4 | HIGH | | D#5 | **THUNDER**: a strike close by, the flash on the screen, the rumble within a second |
+| B4 | PHONE | | F#5 | FADE OUT |
+| C5 | CRUSH | | | |
+| D5 | ALIAS | | | |
+| E5 | GATE | | | |
+| F5 | ECHO | | | |
+| G5 | WOBBLE | | | |
+
+SIREN and THUNDER are the city's own voices: they sound with RAIN off too, and fade out half a second after STOP.
+
+**Everything else** is the platform COLD CASE is built on and works as before: step and live recording, four
+pattern layers, song mode, the sampler and its user slots (a free hip-hop pack is in `assets/hiphop-pack/`), the
+mixer, the send effects, MIDI in and out, and the web editor in `web/editor.html` (Chrome, over USB MIDI).
 
 ## The screen
 
@@ -107,28 +187,39 @@ The FM-1's 240×240 screen shows art drawn at **120×120** and doubled, so every
 | Phase | What | State |
 | --- | --- | --- |
 | 0 | Pick the platform, build it on a Mac, measure it on the FM-1 | done |
-| 1 | Identity: name, package `FM-1_955`, USB name, SysEx, boot screen, docs, website | done (0.1) |
-| 2 | The screen engine and the first scene (ALLEY) on the FM-1 | next |
-| 3 | The band's four voices and the city, with tests for natural playing | |
-| 4 | The chord plan and the generators (groove, bass line, comping, trumpet phrases) | |
-| 5 | The other five scenes, case mode, red ink, rain | |
-| 6 | Stakeout, effect pads (siren, thunder, phone, tape stop), key pressure into the scene | |
-| 6b | **THE CHASE**: a game in the CAR scene, the road bends on the music ([mood board](https://saulofilho.github.io/cold-case-fm1/the-chase/)) | |
-| 7 | Factory cases and sounds, the guide, device tests, 1.0 on the Firmware Hub | |
+| 1 | Identity: name, package, USB name, SysEx, boot screen, docs, website | done |
+| 2 | The screen engine and the first scene (ALLEY) | done |
+| 3 | The band's voices (NOIR, BRUSHES) and the city | done |
+| 4 | The chord plans and the generators (brush groove, bass line, comping, trumpet phrases) | done |
+| 5 | The other five scenes, case mode, RED INK, RAIN | done |
+| 6 | STAKEOUT and the effect pads (done); key pressure into the scene; a ten-minute run on the FM-1 | in progress |
+| – | **THE CHASE**: a game in the CAR scene, the road bends on the music ([mood board](https://saulofilho.github.io/cold-case-fm1/the-chase/)) | |
+| 7 | Factory cases and sounds, the guide, 1.0 | |
+
+Every phase is checked on a real FM-1: the CPU load is logged over USB (`tools/cc_stat.py`) while the band plays
+with a scene on the screen, with no dropout allowed.
 
 ## Install
 
 Installing replaces the FM-1's firmware and can erase what the current firmware keeps in its flash. The official
-firmware can always be put back the same way.
+firmware can always be put back the same way. COLD CASE works on both flash chips the FM-1 has shipped with (Puya
+P25Q80 and, from late 2026, UC25HQ80).
+
+**From the release.** Download `coldcase.fwsc` from the newest [release](https://github.com/saulofilho/cold-case-fm1/releases),
+connect the FM-1 over USB and run:
 
 ```
-python3 tools/fm1_install.py build/coldcase.fwsc
+python3 tools/fm1_install.py coldcase.fwsc
 python3 tools/fm1_install.py --info          # what the connected FM-1 runs
 ```
 
-`tools/fm1_install.py` needs Python 3 with `mido` and `python-rtmidi` (`pip3 install mido python-rtmidi`). Hold
-OCT− while switching on for USB rescue. If an install fails and the FM-1 no longer starts, recovery needs
-[FM-1-transporter](https://github.com/kurogedelic/FM-1-transporter).
+`tools/fm1_install.py` needs Python 3 with `mido` and `python-rtmidi` (`pip3 install mido python-rtmidi`). It finds
+the FM-1, puts it in update mode, writes the package and checks that the FM-1 comes back as COLD CASE.
+
+**Going back.** Install the official firmware (or any other) the same way: COLD CASE carries its own update loader.
+
+**If something goes wrong.** Hold OCT− while switching on for USB rescue. If an install fails and the FM-1 no longer
+starts, recovery needs [FM-1-transporter](https://github.com/kurogedelic/FM-1-transporter).
 
 ## Build
 
@@ -136,16 +227,18 @@ On a Mac with Docker Desktop, the JieLi toolchain (`tools/get_toolchain.sh`) and
 
 ```
 PATH=$PWD/.venv/bin:$PATH PYTHON=$PWD/.venv/bin/python AC79_SDK=/path/to/fw-AC79_AIoT_SDK ./build.sh
+./build.sh --release 0.6                       # a release build: the version string "0.6 BETA"
 ```
 
-The package is `build/coldcase.fwsc`. The host tests (49 groups: storage, MIDI, the update path, golden renders,
-CPU budget, the web pages) run in a Linux container. Everything is in [BUILDING.md](BUILDING.md).
+The package is `build/coldcase.fwsc`. The host tests (over 50 groups: every voice and scene rendered and measured,
+the generators, STAKEOUT over ten minutes, storage, MIDI, the update path, golden renders, the CPU budget against
+the firmware build, the web pages) run in a Linux container. Everything is in [BUILDING.md](BUILDING.md).
 
 ## Identity
 
 | | |
 | --- | --- |
-| Package identity | `FM-1_955` |
+| Package identity | `FM-1_1955` |
 | USB name | `FM-1 COLD CASE` |
 | Editor SysEx header | `F0 7D 43 43 …` ([web/EDITOR_PROTOCOL.md](web/EDITOR_PROTOCOL.md)) |
 | Load and CPU over USB | `tools/cc_stat.py` |

@@ -1,7 +1,12 @@
 {
-  "what": "Lo-fi noir: a rain-soaked 1-bit pixel city where a noir jazz band (brushes, upright bass, electric piano, muted trumpet) plays the case. Every song is a case, every part an animated scene; one red ink follows the track you pick, and one RAIN control wears the sound and floods the screen.",
+  "displayname": "COLD CASE",
+  "what": "Lo-fi noir groovebox: a noir jazz band (brushes, upright bass, electric piano, muted trumpet) plays a case of six 1-bit animated scenes in the rain. Chord plans write the parts; RAIN floods sound and screen; leave it alone and STAKEOUT plays the night by itself.",
   "author": "saulofilho",
   "kinds": [
     "groove"
-  ]
+  ],
+  "play": "https://saulofilho.github.io/cold-case-fm1/",
+  "image": "docs/card.png",
+  "color": "#EF2B33",
+  "sounds": "licensed: VSCO-2 CE and VCSL by Versilian Studios and the Sonic Pi sample set, CC0 1.0; Wurlitzer EP200 samples by Greg Sullivan, CC BY 3.0; LXR-02 transient samples by Erica Synths, GPL-3.0"
 }
