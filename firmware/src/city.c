@@ -9,13 +9,14 @@
  *   BELL     a church bell far off, every 90 .. 200 s: one to four tolls, its partials (hum, prime, minor third, fifth,
  *            octave) dying at their own speeds
  * Never twice the same: each event draws its distance, its length, its pitch, its side. city_thunder / city_siren /
- * city_bell start one at once (the scenes and the effect pads, later). The sounds come out at the bed's scale
+ * city_bell start one at once (the effect pads, later); the scenes ask through req_bell / req_siren (cc_scene.c sc_ev). The sounds come out at the bed's scale
  * (texture_mix scales them with the rain). Integer only; nothing runs between events but three timers. */
 typedef struct {
     int32_t rnd;
     int32_t next_bolt, next_far, next_siren, next_bell;   /* samples to the next event (<= 0: armed on the next block) */
     volatile uint32_t bolts;                             /* lightning flashes so far (the screen flashes on a change) */
     volatile uint32_t sirens, bells;                     /* sirens and bells so far (for the scenes) */
+    volatile uint8_t req_bell, req_siren;                /* asked for by the scenes (main loop), started here */
     /* thunder */
     int32_t th_in;                                       /* samples to the rumble (the sound on its way), -1 none */
     int32_t th_env, th_peak, th_atk, th_n, th_k;          /* envelope Q15, its top, swell blocks, blocks done, fall Q16 */
@@ -93,7 +94,18 @@ static void city_bell(uint32_t tolls)
 static void city_gen(int32_t *l, int32_t *r, uint32_t n, int32_t lvl)
 {
     uint32_t i;
-    /* the events */
+    /* the events: the scenes' first (a toll on the cemetery's bar, a siren when the car scene opens) */
+    if (city.req_bell) {
+        city.req_bell = 0;
+        city_bell(1);
+        if (city.next_bell < FS * 30)
+            city.next_bell = FS * 30;                    /* (no chance toll on top of it) */
+    }
+    if (city.req_siren) {
+        city.req_siren = 0;
+        if (!city.si_len)
+            city_siren();
+    }
     if (lvl >= CITY_STORM) {
         if ((city.next_bolt -= (int32_t)n) <= 0) {
             city_thunder(city_r() % 256u, 1);

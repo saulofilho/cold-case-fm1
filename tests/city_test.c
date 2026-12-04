@@ -242,6 +242,21 @@ int main(int argc, char **argv)
         printf("city: %.1f ns a sample, thunder + siren + bell at once, on this host\n",
                ((t1.tv_sec - t0.tv_sec) * 1e9 + (t1.tv_nsec - t0.tv_nsec)) / (SR * 4.0));
     }
+    /* the scenes ask: a toll now (the cemetery's bar), a siren now (the car opens), and only one siren at a time */
+    {
+        uint32_t b0, s0, i;
+        int32_t blk[2][CTL];
+        quiet();
+        b0 = city.bells, s0 = city.sirens;
+        city.req_bell = 1;
+        city.req_siren = 1;
+        city_gen(blk[0], blk[1], CTL, 60);
+        city.req_siren = 1;                             /* (asked again while it sounds: ignored) */
+        for (i = 0; i < 100u; i++)
+            city_gen(blk[0], blk[1], CTL, 60);
+        check(city.bells == b0 + 1u && city.sirens == s0 + 1u && !city.req_bell && !city.req_siren && city.be_tolls == 0,
+              "a scene asks: one toll, one siren at once (a second siren while one sounds: none)");
+    }
     /* to listen to: a storm, a siren crossing, a bell (the rain bed itself is fx.c's) */
     quiet();
     city.next_bolt = SR * 2;

@@ -201,6 +201,29 @@ static void office_and_case(const char *alley_out)
         sc_set(1u + SC_CEMETERY, 0);
         sc_feed(0, 0, 0, 0, 10, bolts, ms += 66);
         check(sc_scene == SC_CEMETERY, "case: a scene picked stays, whatever the bar");
+        /* the city sounds the scenes ask for: a toll on each of the cemetery's bars, a siren as the car opens */
+        {
+            uint32_t tolls = 0, sir = 0, other = 0;
+            sc_ev = 0;
+            for (i = 0; i < 64u; i++) {                 /* four bars in the cemetery */
+                sc_feed((int32_t)(i * 64u), 0, 0, 0, 10, bolts, ms += 66);
+                tolls += (sc_ev & SC_EV_BELL) != 0u;
+                sc_ev = 0;
+            }
+            sc_set(1u + SC_ALLEY, 0);
+            for (i = 64; i < 128u; i++) {                /* four in the alley */
+                sc_feed((int32_t)(i * 64u), 0, 0, 0, 10, bolts, ms += 66);
+                other += sc_ev != 0u;
+                sc_ev = 0;
+            }
+            sc_set(1u + SC_CAR, 0);
+            for (i = 128; i < 192u; i++) {
+                sc_feed((int32_t)(i * 64u), 0, 0, 0, 10, bolts, ms += 66);
+                sir += (sc_ev & SC_EV_SIREN) != 0u;
+                sc_ev = 0;
+            }
+            check(tolls == 3u && other == 0u && sir == 1u, "case: the cemetery tolls on each bar, the car calls one siren as it opens, the alley none");
+        }
     }
 }
 

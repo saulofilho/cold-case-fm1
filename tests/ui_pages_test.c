@@ -1015,6 +1015,21 @@ int main(int argc, char **argv)
             song.master_q12 = m0; frames(4);
         }
         check(vis_style == 0u, "visualiser: SELECT goes round (18 -> 1)");
+        {   /* on a scene: KNOB 1 RAIN (the rain bed: its source RAIN, its level), KNOB 2 RED INK */
+            int16_t src = song.g[G_TXSRC], lvl = song.g[G_TXLVL];
+            song.g[G_TXSRC] = 0; red_ink = 0;
+            encs[panel.enc[EN_K1]] = 3; frame();
+            check(song.g[G_TXSRC] == 3 && song.g[G_TXLVL] > 0 && ui.msg_t && !strncmp(ui.msg, "RAIN ", 5),
+                  "visualiser: on a scene KNOB 1 is RAIN (the rain bed's source and level, a message)");
+            encs[panel.enc[EN_K2]] = 1; frame();
+            encs[panel.enc[EN_K2]] = 1; frame();
+            check(red_ink == 2u && !strcmp(ui.msg, "RED INK BASS"), "visualiser: on a scene KNOB 2 is RED INK (SEL DRUMS BASS ..)");
+            encs[panel.enc[EN_K2]] = -1; frame();
+            encs[panel.enc[EN_K2]] = -1; frame();
+            encs[panel.enc[EN_K2]] = -1; frame();
+            check(red_ink == 4u, "visualiser: RED INK goes round (SEL <- HORN)");
+            song.g[G_TXSRC] = src; song.g[G_TXLVL] = lvl; red_ink = 0; frames(45);
+        }
         encs[panel.enc[EN_SELECT]] = -1; frames(2);
         check(vis_style == VIS_SCOPE && (lights_word() >> 17 & 15u) == (VIS_SCOPE & 15u) && (lights_word() >> 30 & 1u) == 1u,
               "visualiser: SELECT left: OSCILLOSCOPE (18), kept in the settings word (its fifth bit: 30)");

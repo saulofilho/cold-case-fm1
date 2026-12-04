@@ -424,19 +424,20 @@ static void proj_tx_put(project_t *p)
                           ((uint32_t)song.g[G_TXDUCK] & 1u) << 5);
     p->rsv[1] = (uint8_t)song.g[G_TXRATE];
     p->g[G_DRCH] = (int16_t)((song.g[G_TXLVL] & 127) | ((song.g[G_TXTONE] + 64) & 127) << 7);
-    p->g[G_INFO] = song.g[G_TXMOVE];
+    p->g[G_INFO] = (int16_t)((song.g[G_TXMOVE] & 255) | (red_ink % 5u) << 8);   /* (COLD CASE: RED INK above MOVE) */
 }
 static void proj_tx_get(const project_t *p)
 {
     static const uint8_t ID[7] = {G_TXSRC, G_TXLVL, G_TXTONE, G_TXMOVE, G_TXRATE, G_TXWHEN, G_TXDUCK};
     int32_t v[7];
     uint32_t i;
+    red_ink = (uint8_t)((p->rsv[0] & 0x80u) && ((p->g[G_INFO] >> 8) & 7) <= 4 ? (p->g[G_INFO] >> 8) & 7 : 0);
     if (!(p->rsv[0] & 0x80u)) {
         for (i = 0; i < 7u; i++)
             v[i] = GP[ID[i]].def;
     } else {
         v[0] = p->rsv[0] & 15u, v[5] = (p->rsv[0] >> 4) & 1u, v[6] = (p->rsv[0] >> 5) & 1u, v[4] = p->rsv[1];
-        v[1] = p->g[G_DRCH] & 127, v[2] = ((p->g[G_DRCH] >> 7) & 127) - 64, v[3] = p->g[G_INFO];
+        v[1] = p->g[G_DRCH] & 127, v[2] = ((p->g[G_DRCH] >> 7) & 127) - 64, v[3] = p->g[G_INFO] & 255;
     }
     for (i = 0; i < 7u; i++)
         song.g[ID[i]] = (int16_t)clamp(v[i], GP[ID[i]].min, GP[ID[i]].max);

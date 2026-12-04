@@ -693,9 +693,20 @@ static void vis_draw(void)
                     notes |= (uint32_t)(vs.flash[k] == 8u) << k;
                 sc_set(vis_style, notes);
                 sc_pitches(vis_note[0], vis_note[1], vis_note[2]);
-                sc_feed((int32_t)vis_beat_q8(), vs.kick, vs.flash[3] == 8u, vs.flash[song.sel & 3u] != 0u,
+                static const uint8_t RED_TRK[5] = {0, 3, 0, 1, 2};   /* RED INK: SEL, DRUMS, BASS, PIANO, HORN */
+                uint32_t red = red_ink % 5u ? RED_TRK[red_ink % 5u] : song.sel & 3u;
+                sc_feed((int32_t)vis_beat_q8(), vs.kick, vs.flash[3] == 8u, vs.flash[red] != 0u,
                         /* the rain: GLO > TEXTURE's level when its source is RAIN (sound and picture together), a drizzle else */
                         song.g[G_TXSRC] == 3 ? (uint32_t)song.g[G_TXLVL] * 16u / 127u : 4u, city.bolts, fm1_ms);
+            }
+            if (!pass && sc_ev) {                       /* the city sounds the scene asked for (heard in the rain bed) */
+                if (song.g[G_TXSRC] == 3 && song.g[G_TXLVL] > 0) {
+                    if (sc_ev & SC_EV_BELL)
+                        city.req_bell = 1;
+                    if (sc_ev & SC_EV_SIREN)
+                        city.req_siren = 1;
+                }
+                sc_ev = 0;
             }
             sc_frame(pass, !pass);
             break;
@@ -717,6 +728,27 @@ static void vis_draw(void)
     }
     if (vis_name_t)
         vis_name_t--;
+}
+/* the scenes' knobs (ui_input.c): KNOB 1 RAIN, the rain bed's level (GLO > TEXTURE, its source set to RAIN): the
+ * sound and the picture at once, a storm from 82 %; KNOB 2 RED INK, the track that lights the scene's red object */
+static void vis_knob(uint32_t k, int32_t s)
+{
+    char n[12];
+    if (vis_style % VIS_N > SC_N)                       /* (the meters: no knobs) */
+        return;
+    if (k == 0u) {
+        int32_t v = song.g[G_TXSRC] == 3 ? song.g[G_TXLVL] : 0;
+        song.g[G_TXSRC] = 3;
+        v = clamp(v + accel(EN_K1, s, 127), 0, 127);
+        song.g[G_TXLVL] = (int16_t)v;
+        fmt_int(n, v * 100 / 127);
+        str_cpy(n + str_len(n), v >= CITY_STORM ? "% STORM" : "%", 8);
+        ui_say("RAIN ", n);
+    } else if (k == 1u) {
+        static const char *const NM[5] = {"SEL", "DRUMS", "BASS", "PIANO", "HORN"};
+        red_ink = (uint8_t)((red_ink + (s > 0 ? 1u : 4u)) % 5u);
+        ui_say("RED INK ", NM[red_ink]);
+    }
 }
 /* SELECT on the visualiser: the next / previous style (round) */
 static void vis_select(int32_t s)

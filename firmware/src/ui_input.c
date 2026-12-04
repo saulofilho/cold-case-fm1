@@ -1105,12 +1105,13 @@ static void ui_input(void)
     }
     if ((s = panel_enc(EN_ALGO)) != 0 && !ft_on)     /* ALGORITHM: the selected track, on every page (not in a take) */
         track_select((uint32_t)clamp((int32_t)song.sel + (s > 0 ? 1 : -1), 0, NTRK - 1));
-    if (vis_shown() && !rec_wait && !ft_on) {           /* the visualiser: SELECT its style; KNOB 1..4 (the TRACKS
-                                                         * screen's, out of sight) do nothing */
+    if (vis_shown() && !rec_wait && !ft_on) {           /* the visualiser: SELECT its style; on a scene KNOB 1
+                                                         * RAIN, KNOB 2 RED INK; the TRACKS screen's knobs, out of sight, edit nothing */
         if ((s = panel_enc(EN_SELECT)) != 0)
             vis_select(s);
-        for (k = 0; k < 4u; k++)
-            panel_enc(EN_K1 + k);
+        for (k = 0; k < 4u; k++)                        /* (on a scene: KNOB 1 RAIN, KNOB 2 RED INK, ui_vis.c) */
+            if ((s = panel_enc(EN_K1 + k)) != 0)
+                vis_knob(k, s);
     }
     if ((s = panel_enc(EN_SELECT)) != 0 && (rec_wait || ft_on || !page_walk(s))) {   /* SELECT: the pages of the
                                                      * family shown, else (and on the REC screen) the tempo */

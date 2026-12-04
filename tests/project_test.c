@@ -448,6 +448,17 @@ int main(void)
         bad += check("2.6 TEXTURE: kept in a project (SRC LEVEL TONE MOVE RATE WHEN DUCK), a section sets it, an older one: OFF; "
                      "the drum channel not taken from a project", ok);
     }
+    {   /* COLD CASE 5d: RED INK in the project, above TEXTURE's MOVE; an older project: SEL */
+        song.g[G_TXMOVE] = 127, red_ink = 4;
+        proj_capture(&q2);
+        red_ink = 0, song.g[G_TXMOVE] = 0;
+        proj_apply(&q2, 1);
+        ok = red_ink == 4 && song.g[G_TXMOVE] == 127;
+        q2.rsv[0] = 0;
+        proj_apply(&q2, 1);
+        ok &= red_ink == 0;
+        bad += check("RED INK: kept in a project with TEXTURE's MOVE (both whole), an older project: SEL", ok);
+    }
     {   /* what format 6 packs in fewer bits holds every value: the byte parameters (P_ITYPE .. P_LPOL: 0..255), TEXTURE's
          * SRC (4 bits), WHEN and DUCK (1), RATE (a byte), LEVEL and TONE + 64 (7 bits each) */
         uint32_t k;

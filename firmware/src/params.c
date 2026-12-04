@@ -284,6 +284,10 @@ static const param_desc_t GP[G_COUNT] = {
                                                      * KNOB 1..4); 70-77, 1-8, AUTO: EDIT's two pages; GM: the GM map */
     [G_BEND] = PD("BEND", F_SEMI, 1, 12, 2),      /* 2.6, GLO > MIDI 2: MIDI pitch bend's range (a setting of the FM-1) */
 };
+/* COLD CASE: RED INK (the scenes' KNOB 2, ui_vis.c vis_knob): the track that lights the scene's red object, 0 SEL (the
+ * selected track), 1 DRUMS, 2 BASS, 3 PIANO, 4 HORN; kept in the project with GLO > TEXTURE (project.c proj_tx_put) */
+static uint8_t red_ink;
+
 
 static const param_desc_t DRUM_KIT_DESC = PE("KIT", DRUM_KIT_NAMES, 0);
 /* the INSERT's A B C as its TYPE means them (TP's ranges and defaults): the drives DRIVE TONE LEVEL, CRUSH BITS RATE

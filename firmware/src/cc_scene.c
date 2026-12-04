@@ -318,6 +318,10 @@ static struct {
 enum { SC_OFFICE, SC_ALLEY, SC_CAR, SC_CLUB, SC_INTERROGATION, SC_CEMETERY };
 static const char *const SC_NAME[SC_N] = {"OFFICE", "ALLEY", "CAR", "CLUB", "INTERROGATION", "CEMETERY"};
 static uint8_t sc_pick, sc_scene = SC_ALLEY;
+static uint8_t sc_ev;            /* the city sounds the scenes ask for (ui_vis.c hands them to city.c): */
+#define SC_EV_BELL 1u            /*   the cemetery: a toll on every bar */
+#define SC_EV_SIREN 2u           /*   the car: a siren behind, when the scene opens */
+static int32_t sc_bar = -1;
 static uint8_t sc_notes;         /* the band's notes that started on this frame: 1 bass, 2 piano, 4 horn */
 /* before sc_feed: the visualiser's style (0 CASE, 1..6 a scene) and the band's new notes */
 static void sc_set(uint32_t pick, uint32_t notes)
@@ -338,8 +342,16 @@ static void sc_pitches(uint32_t bass, uint32_t piano, uint32_t horn)
 static void sc_feed(int32_t beat_q8, uint32_t kick, int drum_hit, int red_on, uint32_t rain, uint32_t bolts, uint32_t now_ms)
 {
     uint32_t scene = sc_pick ? sc_pick - 1u : (uint32_t)(beat_q8 < 0 ? 0 : beat_q8) / (256u * 4u * SC_BARS) % SC_N;
-    if (now_ms - sc.last_ms > 1000u || !sc.cap_until || scene != sc_scene)
+    if (now_ms - sc.last_ms > 1000u || !sc.cap_until || scene != sc_scene) {
         sc.cap_until = now_ms + SC_CAP_MS;              /* (a scene that opens: its caption) */
+        if (scene == SC_CAR)
+            sc_ev |= SC_EV_SIREN;
+    }
+    if ((beat_q8 >> 10) != sc_bar) {
+        if (sc_bar >= 0 && scene == SC_CEMETERY)
+            sc_ev |= SC_EV_BELL;
+        sc_bar = beat_q8 >> 10;
+    }
     sc_scene = (uint8_t)scene;
     sc.last_ms = now_ms;
     sc.rain = (uint8_t)(rain > 16u ? 16u : rain);
