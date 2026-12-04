@@ -5,7 +5,9 @@
   "kinds": [
     "groove"
   ],
-  "play": "https://saulofilho.github.io/cold-case-fm1/",
+  "play": "https://saulofilho.github.io/cold-case-fm1/emu/",
+  "editor": "https://saulofilho.github.io/cold-case-fm1/webapp/editor/",
+  "cheat": "https://saulofilho.github.io/cold-case-fm1/emu/cheatsheet.html",
   "image": "docs/card.png",
   "color": "#EF2B33",
   "sounds": "licensed: VSCO-2 CE and VCSL by Versilian Studios and the Sonic Pi sample set, CC0 1.0; Wurlitzer EP200 samples by Greg Sullivan, CC BY 3.0; LXR-02 transient samples by Erica Synths, GPL-3.0"
