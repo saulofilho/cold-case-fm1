@@ -6,6 +6,9 @@
   `ota-FM-1_1955`; the installer, the web installer and the site's package check accept it (and still Felucca's
   `ota-FM-1_9XX` loaders). An FM-1 running an older COLD CASE build installs this one as usual.
 - The version string is "COLD CASE 0.6"; release builds say "0.6 BETA".
+- Tested on a real FM-1 (2026-12-04), the release package `coldcase.fwsc`: an older COLD CASE build → official V15
+  → COLD CASE 0.6 (from V15) → glitch 3.2 (leaving COLD CASE through its own loader) → COLD CASE 0.6 (from another
+  firmware). Each install with `tools/fm1_install.py`; the FM-1 came back with the expected identity every time.
 - `fmhub.json` complete for the Firmware Hub: the card text, the picture (`docs/card.png`, the CLUB as the firmware
   draws it), the colour, the link to the site and the `sounds` line (CC0 VSCO-2, VCSL and Sonic Pi; Greg Sullivan's
   Wurlitzer, CC BY 3.0; the LXR-02 transients, GPL-3.0). LICENSING.md now lists the hip-hop pack.
