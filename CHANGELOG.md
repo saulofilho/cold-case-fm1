@@ -17,7 +17,13 @@
 - GEN on track 3 over a noir plan: the lead's motif and form fitted to the chords (a chord tone on every beat, the
   chord's own notes between: B over the V, Db over the bII), held like a muted trumpet, a breath at the end of every
   second bar, the phrase ending on the tonic or the ninth.
-- `tests/noirgen_test.c`: the plans, the bass, the piano's voicings and rhythm, the horn's notes and breaths.
+- SEQ > DRUM GEN's new MODE BRUSH, for the BRUSHES kit: the ride on every beat (louder on two and four) with its skip,
+  the hat's foot and a tap on two and four, the swish on one and three, feathered kicks, ghost taps, now and then a
+  bomb, a fill of taps on a loop's last beat; a little different every pass. HATS, SNARE, KICK and CHAOS set how much.
+- The default sounds are the band: NOIR UPRIGHT on track 1, NOIR KEYS on track 2, MUTED HORN on track 3.
+- The first night: when the FM-1 starts with nothing written, the band is ready at 76 BPM with swing, four bars over
+  the NOIR plan (GEN on the three tracks, DRUM GEN BRUSH). Press PLAY.
+- `tests/noirgen_test.c`: the plans, the bass, the piano's voicings and rhythm, the horn's notes and breaths; the brush groove; the first night.
 
 ## Unreleased (Phase 3: the band)
 

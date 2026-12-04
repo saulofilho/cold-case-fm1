@@ -236,6 +236,62 @@ int main(void)
             ck(ties > notes && ok_breath, nm);
         }
     }
+    /* DRUM GEN BRUSH */
+    {
+        track_t *d = TDRUM;
+        uint32_t ok_ride = 1, ok_foot = 1, ok_swish = 1, ok_fill = 1, ok_other = 1, skips = 0, diff = 0, pass;
+        static dstep_t was[NSTEP];
+        d->p[P_SLEN] = 64;
+        for (i = 0; i < 64u; i++)
+            dstep_set(&d->dstep[i], 7, LV_NORM, 0);        /* (a rim on every step: not BRUSH's lane) */
+        song.g[G_DGMODE] = DG_BRUSH; song.g[G_DGH] = 80; song.g[G_DGS] = 64; song.g[G_DGK] = 80; song.g[G_DGCHAOS] = 0;
+        for (pass = 0; pass < 10u; pass++) {
+            memcpy(was, d->dstep, sizeof was);
+            if (!pass)
+                drum_gen_fill(d);
+            else
+                for (i = 0; i < 64u; i++)
+                    drum_gen_tick(d, i);
+            if (pass)
+                diff += memcmp(was, d->dstep, sizeof(dstep_t) * 64u) != 0;
+            for (i = 0; i < 64u; i++) {
+                const dstep_t *s = &d->dstep[i];
+                uint32_t sl = i % 16u;
+                if (sl % 4u == 0u)
+                    ok_ride &= dstep_has(s, 12) && dstep_lvl(s, 12) == (sl == 4u || sl == 12u ? LV_HARD : LV_SOFT);
+                if (sl == 7u || sl == 15u)
+                    skips += dstep_has(s, 12);
+                if (sl == 4u || sl == 12u)
+                    ok_foot &= dstep_has(s, 4) && dstep_has(s, 2);
+                if ((sl == 0u || sl == 8u) && i < 60u)
+                    ok_swish &= dstep_has(s, 3);
+                if (i >= 60u)
+                    ok_fill &= dstep_has(s, 2) && !dstep_has(s, 3);
+                ok_other &= dstep_has(s, 7);
+            }
+        }
+        snprintf(nm, sizeof nm, "BRUSH: the ride on every beat (2 and 4 louder), its skip in %u of 80 places; the foot and a tap on 2 and 4", skips);
+        ck(ok_ride && ok_foot && skips > 40u && skips < 80u, nm);
+        ck(ok_swish && ok_fill, "BRUSH: the swish on 1 and 3; the loop's last beat a fill of taps");
+        snprintf(nm, sizeof nm, "BRUSH: a little different every pass (%u of 9), the other lanes left alone", diff);
+        ck(diff >= 7u && ok_other, nm);
+        song.g[G_DGMODE] = DG_OFF;
+    }
+    /* the first night: a fresh FM-1 */
+    {
+        uint32_t ok = 1, notes = 0, hits = 0;
+        cc_first_night();
+        for (i = 0; i < NPART; i++)
+            ok &= TRK_DEF[i][0] == ENGI_NOIR;           /* (felucca_init gives the tracks these) */
+        for (k = 0; k < NPART; k++)
+            for (i = 0; i < 64u; i++)
+                notes += trk[k].step[i].time == ST_NOTE;
+        for (i = 0; i < 64u; i++)
+            hits += dstep_mask(&TDRUM->dstep[i]) != 0u;
+        snprintf(nm, sizeof nm, "the first night: 76 BPM, swing, NOIR, BRUSH, four bars written (%u notes, %u drum steps), NOIR sounds", notes, hits);
+        ck(ok && song.g[G_BPM] == 76 && song.g[G_SWING] == 48 && gk.nc == GK_NOIR[0] && gen_on == 7u && trk_len(&trk[0]) == 64u &&
+           notes > 30u && hits > 30u && song.g[G_DGMODE] == DG_BRUSH, nm);
+    }
     /* the diatonic plans are as they were */
     song.g[G_GKPROG] = 1;
     gk_load();

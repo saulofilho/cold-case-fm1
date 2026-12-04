@@ -769,7 +769,7 @@ static void gen_tick(track_t *t, uint32_t idx)
  * over the pattern (as many as its density says), SNARE and HATS turned by ROT, CHAOS some taken out or
  * added. MODE OFF: the lanes stay as written. The other lanes are never touched. */
 #include "grids_maps.h"
-enum { DG_OFF, DG_MAPM, DG_EUCL };
+enum { DG_OFF, DG_MAPM, DG_EUCL, DG_BRUSH };
 static const uint8_t DG_LANE[3] = {0, 2, 4};        /* KICK, SNARE, HAT (drums.c LANE_NAME) */
 static uint8_t dg_pert[3];
 
@@ -806,9 +806,53 @@ static uint32_t dg_hit(uint32_t idx, uint32_t part, uint32_t len)
         return hit ? (pos == 0u ? 2u : 1u) : 0u;
     }
 }
+/* BRUSH (COLD CASE): a jazz drummer with brushes, for the BRUSHES kit (brush_dsp.c), written as it plays, a little
+ * different every pass. Each bar: the ride on every beat, louder on two and four, and its skip ("ding ding-a ding": the
+ * sixteenth before three and before one, which SWING pushes towards the triplet); the hat's foot on two and four; the
+ * swish on one and three, a tap on two and four; feathered kicks on the beats. HATS: how many skips (more: the
+ * sixteenths before two and four too); SNARE: ghost taps between; KICK: how many feathered kicks; CHAOS: a dropped
+ * bomb (the kick on the "and" of two or four) now and then. The last beat of a loop of two bars or more: a fill.
+ * Lanes: KICK, KICK 2, SNARE, CLAP (the swish), HAT (the foot), RIDE */
+static void dg_brush(track_t *t, uint32_t idx, uint32_t len)
+{
+    static const uint8_t L[6] = {0, 1, 2, 3, 4, 12};
+    const int16_t *g = song.g;
+    dstep_t *st = &t->dstep[idx];
+    uint32_t sl = idx % 16u, beat = sl % 4u == 0u, k, fill = len >= 32u && idx + 4u >= len;
+    uint32_t hats = (uint32_t)g[G_DGH], sn = (uint32_t)g[G_DGS], kk = (uint32_t)g[G_DGK], ch = (uint32_t)g[G_DGCHAOS];
+    for (k = 0; k < 6u; k++)
+        dstep_clr(st, L[k]);
+    if (beat)                                        /* the ride: 2 and 4 louder */
+        dstep_set(st, 12, sl == 4u || sl == 12u ? LV_HARD : LV_SOFT, 0);
+    else if ((sl == 7u || sl == 15u) ? rng() % 127u < 40u + hats : (sl == 3u || sl == 11u) && rng() % 254u < hats)
+        dstep_set(st, 12, LV_GHOST, 0);              /* its skip */
+    if (sl == 4u || sl == 12u) {
+        dstep_set(st, 4, LV_NORM, 0);                /* the foot */
+        dstep_set(st, 2, LV_SOFT, 0);                /* a tap with it */
+    }
+    if (sl == 0u || sl == 8u)
+        dstep_set(st, 3, LV_SOFT, 0);                /* the swish */
+    if (!beat && sl % 2u == 0u && rng() % 400u < sn)
+        dstep_set(st, 2, LV_GHOST, 0);               /* ghost taps between */
+    if (beat && rng() % 127u < kk)
+        dstep_set(st, 1, LV_GHOST, 0);               /* feathered */
+    if ((sl == 6u || sl == 14u) && rng() % 900u < ch + 20u)
+        dstep_set(st, 0, LV_NORM, 0);                /* a bomb */
+    if (fill) {                                      /* the fill: taps rising to the one */
+        static const uint8_t F[4] = {LV_SOFT, LV_GHOST, LV_NORM, LV_HARD};
+        dstep_clr(st, 3);
+        dstep_set(st, 2, F[sl % 4u], 0);
+        if (sl % 4u == 3u)
+            dstep_set(st, 0, LV_NORM, 0);
+    }
+}
 static void dg_write(track_t *t, uint32_t idx, uint32_t len)
 {
     uint32_t p;
+    if (song.g[G_DGMODE] == DG_BRUSH) {
+        dg_brush(t, idx, len);
+        return;
+    }
     for (p = 0; p < 3u; p++) {
         uint32_t h = dg_hit(idx, p, len), k = DG_LANE[p];
         dstep_t *st = &t->dstep[idx];
@@ -837,3 +881,25 @@ static void drum_gen_tick(track_t *t, uint32_t idx)
         dg_roll_chaos();
     dg_write(t, idx, trk_len(t));
 }
+
+/* ---- COLD CASE's first night: what an empty FM-1 plays (main.c felucca_init, when the project resumed has nothing written) ----
+ * The band at 76 BPM with a swing (62 %), four bars: GEN on the three tracks over the NOIR plan (the bass, the piano's
+ * comping, the horn), DRUM GEN BRUSH on the drum track. Press PLAY: the case begins. The sounds are the tracks' own */
+static void cc_first_night(void)
+{
+    uint32_t i;
+    song.g[G_BPM] = 76;
+    song.g[G_SWING] = 48;                            /* (62 % in MPC's terms) */
+    song.g[G_GKPROG] = GK_NPROG;                     /* NOIR */
+    song.g[G_DGMODE] = DG_BRUSH;
+    gen_key_set(0, 0);                               /* C minor */
+    song.g[G_GKROOT] = 0, song.g[G_GKMODE] = 0;
+    for (i = 0; i < NTRK; i++)
+        trk[i].p[P_SLEN] = 64;
+    gen_on = 7u;
+    song.g[G_GNON] = 1;
+    for (i = 0; i < NPART; i++)
+        gen_new(&trk[i]);
+    drum_gen_fill(TDRUM);
+}
+

@@ -368,7 +368,7 @@ static void go_home(void)
  * writes the sequencer: every pattern is the one the player records or enters. */
 
 /* the parts' sounds at power-on (engine, preset): bass, pad, lead */
-static const uint8_t TRK_DEF[NPART][2] = {{ENGI_ACID, 0}, {ENGI_ELEM, 3}, {ENGI_PRISM, 0}};   /* ACID TB ACID, ELEMENTS PICKED BAR, PRISM FOLD LEAD */
+static const uint8_t TRK_DEF[NPART][2] = {{ENGI_NOIR, 3}, {ENGI_NOIR, 0}, {ENGI_NOIR, 6}};   /* COLD CASE's band: NOIR UPRIGHT, NOIR KEYS, MUTED HORN */
 static uint32_t trk_def_engine(uint32_t i) { return i < NPART ? TRK_DEF[i][0] : 0u; }
 
 static int seq_is_empty(const track_t *t) { return track_empty(t); }

@@ -133,7 +133,10 @@ static void felucca_init(void)
     TDRUM->p[P_E0] = DRUM_DEFAULT_KIT;        /* the brushes */
     song.sel = 0;
     song.master_q12 = 2048;
-    autosave_resume();                        /* the project as it was left (project.c) */
+    autosave_resume();
+    if (project_empty())
+        cc_first_night();                     /* (COLD CASE) nothing written (a fresh FM-1, or a project left empty): the
+                                               * band, four bars, ready to play */                        /* the project as it was left (project.c) */
     song.g[G_SYNC] = (int16_t)lights_sync;    /* a setting of the FM-1 (panel.c) */
     song.g[G_MIDI] = (int16_t)lights_mout;
     song.g[G_ROUTE] = (int16_t)lights_min;

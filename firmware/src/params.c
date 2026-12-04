@@ -59,7 +59,7 @@ static const char *const N_NOTE[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", 
 static const char *const N_DASH[] = {"--"};
 static const char *const N_SYNC[] = {"INT", "USB", "TRS"};   /* G_SYNC: the tempo and PLAY / STOP from (seq.c mclk) */
 static const char *const N_GO[] = {"--", "GO"};
-static const char *const N_DGMODE[] = {"OFF", "MAP", "EUCL"};
+static const char *const N_DGMODE[] = {"OFF", "MAP", "EUCL", "BRUSH"};
 static const char *const N_PLDIR[] = {"FWD", "REV", "PEND", "RAND", "WALK"};
 static const char *const N_KNOBS[] = {"GM", "70-77", "1-8", "AUTO", "PANEL"};
 /* HEX (hex_drums.c: the LXR's drum voices, lxr_dsp.c): HM_*, HW_*, HC_* (the transients), HF_* */
