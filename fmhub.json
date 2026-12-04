@@ -1,5 +1,4 @@
 {
-  "displayname": "COLD CASE",
   "what": "Lo-fi noir groovebox: a noir jazz band (brushes, upright bass, electric piano, muted trumpet) plays a case of six 1-bit animated scenes in the rain. Chord plans write the parts; RAIN floods sound and screen; leave it alone and STAKEOUT plays the night by itself.",
   "author": "saulofilho",
   "kinds": [
@@ -10,5 +9,6 @@
   "cheat": "https://saulofilho.github.io/cold-case-fm1/emu/cheatsheet.html",
   "image": "docs/card.png",
   "color": "#EF2B33",
-  "sounds": "licensed: VSCO-2 CE and VCSL by Versilian Studios and the Sonic Pi sample set, CC0 1.0; Wurlitzer EP200 samples by Greg Sullivan, CC BY 3.0; LXR-02 transient samples by Erica Synths, GPL-3.0"
+  "sounds": "licensed: VSCO-2 CE and VCSL by Versilian Studios and the Sonic Pi sample set, CC0 1.0; Wurlitzer EP200 samples by Greg Sullivan, CC BY 3.0; LXR-02 transient samples by Erica Synths, GPL-3.0",
+  "verify": "hub-2fa6b14c"
 }
