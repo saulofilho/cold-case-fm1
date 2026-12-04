@@ -1124,6 +1124,7 @@ static struct {
     uint8_t uwrap;                                      /* USR: tx_usr_next went round */
     djf_t f;                                            /* TONE */
 } tx = {.rnd = 0x2545F491};
+#include "city.c"                                     /* COLD CASE: thunder, a siren, a bell in the RAIN bed */
 static inline int32_t tx_n16(void) { return (int32_t)(noise32(&tx.rnd) >> 16) - 32768; }   /* -32768 .. 32767 */
 static void texture_reset(uint32_t src)
 {
@@ -1237,6 +1238,7 @@ static void texture_gen(uint32_t src, int32_t *l, int32_t *r, uint32_t n)
                 (k ? r : l)[i] = (tx.a[k] >> 1) + (((w - tx.c[k]) * tx.b[k]) >> 14);
                 tx.b[k] -= tx.b[k] >> 5;
             }
+        city_gen(l, r, n, clamp(song.g[G_TXLVL], 0, 127));   /* (COLD CASE) the city in the rain */
         break;
     case TX_WIND: {                                     /* t0, t1: the cutoffs wandering (Q8 index), t2: their targets */
         if (!(noise32(&tx.rnd) & 31u))

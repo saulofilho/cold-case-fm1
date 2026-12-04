@@ -18,7 +18,7 @@ static uint16_t cv_px[240u * 124u];
 
 static uint8_t pic[SC_H][SC_W];
 static uint16_t INKS[3];
-static uint32_t ms = 1;                                 /* the clock the scene is fed (a drawn frame ~66 ms) */
+static uint32_t ms = 1, bolts;                          /* the clock; the city's lightning flashes so far */                                 /* the clock the scene is fed (a drawn frame ~66 ms) */
 static int fails;
 static uint32_t fx_umbrella(void) { return (uint32_t)(-12 + (int32_t)((sc.beat_q8 * 5 / 4 / 256) % 146) + 5); }
 static uint32_t blocks_bad;
@@ -57,7 +57,7 @@ int main(int argc, char **argv)
     uint32_t n[4] = {0, 0, 0, 0}, x, y, redx0 = 999, redx1 = 0, redy0 = 999, redy1 = 0, moved = 0;
     static uint8_t before[SC_H][SC_W];
     FILE *f;
-    sc_feed(13926, 0, 0, 1, 10, ms += 66);                           /* the walker at the lamp's edge, the red-ink track sounding */
+    sc_feed(13926, 0, 0, 1, 10, bolts, ms += 66);                           /* the walker at the lamp's edge, the red-ink track sounding */
     render(0);
     for (y = 0; y < SC_H; y++)
         for (x = 0; x < SC_W; x++) {
@@ -87,27 +87,27 @@ int main(int argc, char **argv)
     /* the music: no red without its track; a kick drops a ripple; the walker steps on the beat */
     {
         uint32_t reds = 0, rip = 0;
-        sc_feed(13926, 0, 0, 0, 10, ms += 66);
+        sc_feed(13926, 0, 0, 0, 10, bolts, ms += 66);
         render(0);
         for (y = 0; y < SC_H; y++)
             for (x = 0; x < SC_W; x++)
                 reds += pic[y][x] == SC_BLOOD;
         check(reds == 0, "no red while the red-ink track is silent");
-        sc_feed(13926, 255, 1, 0, 10, ms += 66);
+        sc_feed(13926, 255, 1, 0, 10, bolts, ms += 66);
         render(1);
         for (x = 0; x < AL_RIPS; x++)
             rip += al_rip[x].r != 0;
         check(rip == 1, "a kick drops one ripple in a puddle");
-        sc_feed(13926, 235, 0, 0, 10, ms += 66);
+        sc_feed(13926, 235, 0, 0, 10, bolts, ms += 66);
         render(1);
         rip = 0;
         for (x = 0; x < AL_RIPS; x++)
             rip += al_rip[x].r != 0;
         check(rip == 1, "a fading kick drops no second ripple");
-        sc_feed(13926 + 128, 0, 0, 1, 10, ms += 66);
+        sc_feed(13926 + 128, 0, 0, 1, 10, bolts, ms += 66);
         render(0);
         memcpy(before, pic, sizeof pic);
-        sc_feed(13926 + 256, 0, 0, 1, 10, ms += 66);
+        sc_feed(13926 + 256, 0, 0, 1, 10, bolts, ms += 66);
         render(0);
         moved = 0;
         for (y = 60; y < 100; y++)
@@ -119,15 +119,15 @@ int main(int argc, char **argv)
     {
         int on_open, later, again;
         ms += 5000;                                     /* (not drawn for five seconds: the scene opens again) */
-        sc_feed(13926, 0, 0, 0, 10, ms);
+        sc_feed(13926, 0, 0, 0, 10, bolts, ms);
         render(0);
         on_open = pic[110][117] == SC_INK && pic[112][116] == SC_PAPER;
         for (x = 0; x < (SC_CAP_MS + 500u) / 66u; x++)     /* drawn all along: the caption's seconds run out */
-            sc_feed(13926, 0, 0, 0, 10, ms += 66);
+            sc_feed(13926, 0, 0, 0, 10, bolts, ms += 66);
         render(0);
         later = pic[112][116] != SC_PAPER || pic[110][117] != SC_INK;
         ms += 2000;
-        sc_feed(13926, 0, 0, 0, 10, ms);
+        sc_feed(13926, 0, 0, 0, 10, bolts, ms);
         render(0);
         again = pic[110][117] == SC_INK && pic[112][116] == SC_PAPER;
         check(on_open && later && again, "the narration caption: on when the scene opens, off after 7 s, on again");
@@ -135,25 +135,27 @@ int main(int argc, char **argv)
     /* the rain: more drops at a higher level; lightning flips the inks only in a storm */
     {
         uint32_t lit_lo = 0, lit_hi = 0, flips = 0, f;
-        sc_feed(13926, 0, 0, 0, 0, ms += 66);
+        sc_feed(13926, 0, 0, 0, 0, bolts, ms += 66);
         render(1);
         for (y = 12; y < 100; y++) for (x = 0; x < 30; x++) lit_lo += pic[y][x] == SC_PAPER;
-        sc_feed(13926, 0, 0, 0, 16, ms += 66);
+        sc_feed(13926, 0, 0, 0, 16, bolts, ms += 66);
         render(1);
         for (y = 12; y < 100; y++) for (x = 0; x < 30; x++) lit_hi += pic[y][x] == SC_PAPER;
         check(lit_hi > lit_lo + 20u, "more rain on screen at a higher RAIN level");
-        for (f = 0; f < 600u; f++) {                   /* forty seconds of storm */
-            sc_feed(13926, 0, 0, 0, 16, ms += 66);
+        for (f = 0; f < 600u; f++) {                   /* forty seconds of storm: the city strikes twice */
+            if (f == 100u || f == 400u)
+                bolts++;
+            sc_feed(13926, 0, 0, 0, 16, bolts, ms += 66);
             flips += (sc.flash & 1u) != 0u;
         }
-        check(flips >= 2u && flips < 40u, "lightning in a storm: a few short flashes, not a strobe");
+        check(flips == 4u, "a flash for each of the city's lightning bolts (flash, dark, flash), not a strobe");
         flips = 0;
         for (f = 0; f < 600u; f++) {
-            sc_feed(13926, 0, 0, 0, 8, ms += 66);
+            sc_feed(13926, 0, 0, 0, 16, bolts, ms += 66);
             flips += sc.flash != 0u;
         }
-        check(flips == 0u, "no lightning in light rain");
-        sc_feed(13926, 0, 0, 1, 0, ms += 66);
+        check(flips == 0u, "no flash without a bolt, however hard it rains");
+        sc_feed(13926, 0, 0, 1, 0, bolts, ms += 66);
         render(0);
         x = fx_umbrella() - 5u;                         /* the walker's coat: solid ink */
         y = pic[75][x] == SC_INK;
@@ -163,7 +165,7 @@ int main(int argc, char **argv)
         sc.flash = 0;
     }
     /* the picture */
-    sc_feed(13926, 0, 0, 1, 10, ms += 66);
+    sc_feed(13926, 0, 0, 1, 10, bolts, ms += 66);
     render(0);
     f = fopen(out, "wb");
     if (f) {

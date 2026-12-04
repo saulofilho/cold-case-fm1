@@ -309,13 +309,13 @@ static struct {
     uint8_t rain;               /* 0..16 */
     uint8_t kick_last;          /* (the kick a frame ago: a new kick is one that rose) */
     uint8_t flash;              /* lightning: frames left with the inks flipped */
-    uint32_t last_ms, cap_until, next_flash;
+    uint32_t last_ms, cap_until, bolts;      /* bolts: the city's lightning flashes as last seen */
 } sc = {0, 0, 0, 0, 4, 0, 0, 0, 0, 0};
 #define SC_CAP_MS 7000u          /* the narration caption: the first seven seconds of a scene */
-#define SC_STORM 13u             /* rain at or above this: now and then, lightning */
 /* one drawn frame's music: the beat, the kick's level, a drum hit on this frame, the red-ink track sounding, the
- * rain (0..16) and the clock (ms). A scene that was not drawn for a second counts as opened again: its caption shows */
-static void sc_feed(int32_t beat_q8, uint32_t kick, int drum_hit, int red_on, uint32_t rain, uint32_t now_ms)
+ * rain (0..16), the lightning flashes so far (the city's, fx.c city.c: the thunder follows them; a new one flashes) and
+ * the clock (ms). A scene that was not drawn for a second counts as opened again: its caption shows */
+static void sc_feed(int32_t beat_q8, uint32_t kick, int drum_hit, int red_on, uint32_t rain, uint32_t bolts, uint32_t now_ms)
 {
     if (now_ms - sc.last_ms > 1000u || !sc.cap_until)
         sc.cap_until = now_ms + SC_CAP_MS;
@@ -323,11 +323,9 @@ static void sc_feed(int32_t beat_q8, uint32_t kick, int drum_hit, int red_on, ui
     sc.rain = (uint8_t)(rain > 16u ? 16u : rain);
     if (sc.flash)
         sc.flash--;
-    else if (sc.rain >= SC_STORM && (int32_t)(now_ms - sc.next_flash) >= 0) {
-        if (sc.next_flash)
-            sc.flash = 3;                               /* (the first storm only arms the clock) */
-        sc.next_flash = now_ms + 8000u + sc_rand() % 12000u;
-    }
+    else if (bolts != sc.bolts)
+        sc.flash = 3;                                   /* (three frames: flash, dark, flash) */
+    sc.bolts = bolts;
     sc.kick_last = sc.kick;
     sc.beat_q8 = beat_q8;
     sc.kick = (uint8_t)(kick > 255u ? 255u : kick);

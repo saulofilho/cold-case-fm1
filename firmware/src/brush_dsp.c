@@ -199,7 +199,7 @@ static int br_alive(const brv_t *s)              /* (over at -60 dB: the six dru
 }
 
 /* n (<= CTL) samples into out[] (the drums' scale, +-32767 at full); 0 when it has rung out */
-static int br_render(brv_t *s, int32_t *out, uint32_t n)
+static int __attribute__((noinline)) br_render(brv_t *s, int32_t *out, uint32_t n)   /* (its own function: drums_mix stays in its budget) */
 {
     const br_snd_t *d = s->d;
     uint32_t i;

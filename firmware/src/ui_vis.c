@@ -681,7 +681,7 @@ static void vis_draw(void)
             if (!pass)                                  /* the music, once a frame: beat, kick, drum hit, red ink */
                 sc_feed((int32_t)vis_beat_q8(), vs.kick, vs.flash[3] == 8u, vs.flash[song.sel & 3u] != 0u,
                         /* the rain: GLO > TEXTURE's level when its source is RAIN (sound and picture together), a drizzle else */
-                        song.g[G_TXSRC] == 3 ? (uint32_t)song.g[G_TXLVL] * 16u / 127u : 4u, fm1_ms);
+                        song.g[G_TXSRC] == 3 ? (uint32_t)song.g[G_TXLVL] * 16u / 127u : 4u, city.bolts, fm1_ms);
             sc_frame(pass, !pass);
             break;
         case 1: vis_reel(); break;

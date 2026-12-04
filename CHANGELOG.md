@@ -13,6 +13,15 @@
   darker, with less click. The web editor's KIT list has it after JAZZ.
 - `tests/brush_test.c`: every lane bounded and over in time, never twice the same, velocity in the tone, the swish and
   the stir swell, a low short kick and a long ride; writes a four-bar brush groove to listen to.
+- THE CITY in the RAIN bed (`firmware/src/city.c`, GLO > TEXTURE, source RAIN): in a storm (LEVEL 104 and up)
+  lightning every 8 to 20 seconds, and its thunder arrives 0.3 to 2.8 seconds later, the farther the darker, softer and
+  longer (a near one cracks first); in heavy rain (72 and up) a far rumble now and then. A police siren somewhere across
+  town every minute or two, wailing, coming and going from one side to the other; a church bell far off every two or
+  three minutes, one to four tolls. Every event draws its own distance, length, pitch and side.
+- The screen's lightning now comes from the city: the alley flashes when the bolt strikes and the thunder follows.
+- `tests/city_test.c`: lightning only in a storm, thunder after each flash and low, near vs far, the siren's wail and
+  pass, the bell's tolls, the schedule; writes a storm with a siren and a bell. The test runner names a failing group.
+- BRUSHES' render stays out of the drum mix's loop (the drum mix's measured cost back within its budget).
 
 ## Unreleased (Phase 2: the screen)
 

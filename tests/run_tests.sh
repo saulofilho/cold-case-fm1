@@ -24,7 +24,7 @@ OUT=build/host
 mkdir -p "$OUT"
 CC="${CC:-cc} -O1 -Wall -Wno-unused-function"
 fail=0
-run() { echo "== $1"; shift; "$@" || fail=1; }
+run() { echo "== $1"; _n="$1"; shift; "$@" || { fail=1; echo "!! FAILED: $_n"; }; }
 
 [ -f build/felucca.fwsc ] || { echo "run ./build.sh first"; exit 1; }
 sh tools/plx_host.sh >/dev/null                      # Plaits' models (firmware/mi, C++) for every test that links the engines
@@ -82,6 +82,8 @@ $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/noir_test" tests/noir_test.c -lm
 run "COLD CASE band (NOIR): KEYS, BASS, HORN bounded, never robotic, velocity in the tone, scoop, cost" "$OUT/noir_test" "$OUT"
 $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/brush_test" tests/brush_test.c -lm
 run "COLD CASE drums (BRUSHES): every lane bounded and over, never robotic, velocity in the tone, the swell, cost" "$OUT/brush_test" "$OUT"
+$CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/city_test" tests/city_test.c -lm
+run "COLD CASE city (RAIN bed): lightning then thunder, the siren, the bell, the schedule, cost" "$OUT/city_test" "$OUT"
 $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/punch_test" tests/punch_test.c $PLX -lm
 run "punch-in FX: 27 effects (11 on the black keys), bounded, dry after release, FX-held keys" "$OUT/punch_test" "$OUT/punch-fx.wav"
 $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/fx251_test" tests/fx251_test.c $PLX -lm
