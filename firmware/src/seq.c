@@ -2785,6 +2785,12 @@ static void events_block(uint32_t n)
             mclk_event((pkt >> 8) & 0xFFu, ((pkt >> 4) & 15u) ? 2u : 1u, d1 | d2 << 7);
             continue;
         }
+        if (st == 0xD0u || st == 0xA0u) {             /* (COLD CASE 6c) aftertouch: how hard the keys are held, into */
+            cc_press_at = (uint8_t)((st == 0xD0u ? d1 : d2) << 1);   /* the scene (lean.c); the sound ignores it */
+            continue;
+        }
+        if (st == 0x90u && d2 > cc_press_hit >> 1)
+            cc_press_hit = (uint8_t)(d2 << 1);        /* (and a note's force: lean.c takes it) */
         if (song.g[G_ROUTE] >= 2 && ch == (uint32_t)song.g[G_ROUTE] - 2u) {   /* IN = CH n: that channel plays the selected
                                                        * track (notes and CCs); 2026-10-20: the other channels as with IN =
                                                        * NOTES (their tracks, the drums' channel), the default CH 1 */

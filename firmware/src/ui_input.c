@@ -979,6 +979,7 @@ static void ui_input(void)
     page_fix();                                         /* (a page the track does not have: its neighbour, 2.6) */
     midi_entry();                                       /* (the STEP page's MIDI notes: read every frame, 2.6) */
     stakeout_poll();                                    /* (COLD CASE: the city on its own when nobody touches it) */
+    lean_tick();                                        /* (COLD CASE 6c: holding the keys, deeper into the scene) */
     if (home == BT_HOLD) {                              /* HOME held: open the menu, or leave it */
         if (ui.menu) {
             menu_close();

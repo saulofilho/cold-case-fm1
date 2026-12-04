@@ -82,6 +82,8 @@ $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/font_test" tests/font_test.c
 run "the screen font at 1 bit a pixel: every glyph, the same pixels as 2.5" "$OUT/font_test"
 $CC -O2 -w -Ibuild/gen -o "$OUT/scene_test" tests/scene_test.c
 run "COLD CASE scenes: the ALLEY, its three inks, the red object, the band blit, the rain" "$OUT/scene_test" "$OUT/scene-alley.ppm"
+$CC -O2 -w -Ibuild/gen -o "$OUT/lean_test" tests/lean_test.c
+run "COLD CASE 6c: leaning into the keys (time held, chords, aftertouch, force) and the smoke it raises" "$OUT/lean_test" "$OUT/scene-lean.ppm"
 $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/noir_test" tests/noir_test.c -lm
 run "COLD CASE band (NOIR): KEYS, BASS, HORN bounded, never robotic, velocity in the tone, scoop, cost" "$OUT/noir_test" "$OUT"
 $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/brush_test" tests/brush_test.c -lm

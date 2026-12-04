@@ -133,6 +133,10 @@ ALLEY the kick ripples the puddle; in the CAR the wipers keep time; in the CLUB 
 notes and the sax tilts with the horn's pitch; in the INTERROGATION the lamp swings with the swing; in the CEMETERY
 the bell tolls on the bar. With RAIN on, the CAR brings a siren and the CEMETERY the bell into the sound too.
 
+**Leaning into the keys.** Hold notes on a scene and the night closes in: fog climbs from the floor, the rain
+thickens, the city bed comes up and the tape filter opens. More keys, faster; let go and it sinks back. A MIDI
+keyboard's aftertouch and hard notes drive it too.
+
 **The chord plans.** On the GEN page, PROG picks the harmony every GEN track reads: NOIR (Cm(maj9) Cm9 Fm9
 G7(♭9♭13)), CLICHE (Cm with the bass falling C B B♭ A), NEAPOL (Cm9 D♭maj7(♯11) G7 Cm(maj9)), PASSING (Cm9 C♯dim7
 Dm7(♭5) G7), besides the platform's plans. DRIFT is how
@@ -206,7 +210,7 @@ The FM-1's 240×240 screen shows art drawn at **120×120** and doubled, so every
 | 3 | The band's voices (NOIR, BRUSHES) and the city | done |
 | 4 | The chord plans and the generators (brush groove, bass line, comping, trumpet phrases) | done |
 | 5 | The other five scenes, case mode, RED INK, RAIN | done |
-| 6 | STAKEOUT and the effect pads (done); key pressure into the scene; a ten-minute run on the FM-1 | in progress |
+| 6 | STAKEOUT, the effect pads, leaning into the keys (done); a ten-minute run on the FM-1 | in progress |
 | – | **THE CHASE**: a game in the CAR scene, the road bends on the music ([mood board](https://saulofilho.github.io/cold-case-fm1/the-chase/)) | |
 | 7 | Factory cases and sounds, the guide, 1.0 | |
 

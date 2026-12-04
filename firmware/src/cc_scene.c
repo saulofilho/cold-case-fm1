@@ -307,6 +307,7 @@ static struct {
     int32_t beat_q8;            /* beats since the start, 1/256 (the transport's, or a free count when stopped) */
     uint8_t red, kick, snare;   /* the red-ink track sounding; the kick, a drum hit that is not a kick (0..255, fading) */
     uint8_t rain;               /* 0..16 */
+    uint8_t fog;                /* 0..255: the smoke of leaning into the keys (6c: ui_vis.c sets it from cc_lean) */
     uint8_t kick_last;          /* (the kick a frame ago: a new kick is one that rose) */
     uint8_t flash;              /* lightning: frames left with the inks flipped */
     uint32_t last_ms, cap_until, bolts;      /* bolts: the city's lightning flashes as last seen */
@@ -1048,6 +1049,24 @@ static void scene_alley(int step)
     }
 }
 
+/* (6c) the smoke of leaning into the keys: paper dithered up from the floor, as high and as thick as the lean (fog
+ * 0..255: up to half the picture, thin at its top, at most a quarter of its pixels: the scene still reads), drifting in slow waves.
+ * Only the rows of this band are walked. */
+static void sc_fog(void)
+{
+    int32_t top = 120 - (int32_t)sc.fog * 60 / 255, y0 = (int32_t)sc_band * 60, y, x;
+    uint32_t drift = sc.last_ms / 24u;
+    if (!sc.fog)
+        return;
+    for (y = top > y0 ? top : y0; y < y0 + 60; y++) {
+        int32_t lvl = (y - top) * (1 + (int32_t)sc.fog / 64) / 14, wob = sc_sin(drift + (uint32_t)y * 37u) >> 12;
+        if (lvl > 4)
+            lvl = 4;
+        for (x = 0; x < SC_W; x++)
+            sc_dp(x + wob, y, lvl - ((sc_sin((uint32_t)x * 9u + drift * 2u + (uint32_t)y * 5u) >> 13) & 3), SC_PAPER);
+    }
+}
+
 /* the scene on the screen, every other frame (ui_vis.c vis_draw: two bands) */
 static const char *const SC_CAP[6] = {"SHE CAME IN WITH THE RAIN.", "THE ALLEY KNEW MY NAME.", "3 AM. NOBODY CAME OUT.",
                                       "THE SAX TOLD THE TRUTH.", "THE LAMP TALKED. HE DIDN'T.", "CASE CLOSED. NOT THE RAIN."};
@@ -1071,6 +1090,7 @@ static void sc_frame(uint32_t band, int step)
         const char *nm = SC_NAME[n];
         uint32_t i = 10;
         DRAW[n](step);
+        sc_fog();
         t[6] = (char)('1' + n);
         if (sc_stake) {                                 /* "STAKEOUT \xB7 CAR" */
             static const char SO[] = "STAKEOUT \xB7 ";

@@ -177,6 +177,13 @@ RAIN switches the texture bed to the city (GLO's texture source RAIN) and sets i
 The city also brings, every few minutes, **a siren** that passes from one side to the other and **the chapel bell**.
 Two scenes call them in themselves when RAIN is on: the CAR opens with a siren, the CEMETERY tolls on each bar.
 
+**Leaning into the keys.** The FM-1's keys have no pressure, so COLD CASE reads how you hold them. Hold notes on a
+scene and the night closes in: fog climbs from the floor of the picture, the rain on the screen gets thicker, the
+city bed comes up under the band and the worn-tape filter opens. The more keys you hold, the faster it comes; let go
+and it sinks back in about a second. A hard note (velocity over 96 from a MIDI keyboard) pushes it up for a moment,
+and a MIDI keyboard's aftertouch (channel or poly pressure) drives it directly. The top half of the picture stays
+clear, so the caption and the scene are always readable.
+
 ## 8. RED INK
 
 On a scene, **KNOB 2 is RED INK**: which track lights the red object.

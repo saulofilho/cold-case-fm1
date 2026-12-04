@@ -712,7 +712,8 @@ static void vis_draw(void)
                 uint32_t red = red_ink % 5u ? RED_TRK[red_ink % 5u] : song.sel & 3u;
                 sc_feed((int32_t)vis_beat_q8(), vs.kick, vs.flash[3] == 8u, vs.flash[red] != 0u,
                         /* the rain: GLO > TEXTURE's level when its source is RAIN (sound and picture together), a drizzle else */
-                        song.g[G_TXSRC] == 3 ? (uint32_t)song.g[G_TXLVL] * 16u / 127u : 4u, city.bolts, fm1_ms);
+                        (song.g[G_TXSRC] == 3 ? (uint32_t)song.g[G_TXLVL] * 16u / 127u : 4u) + cc_lean * 16u / 256u, city.bolts, fm1_ms);
+                sc.fog = cc_lean;                       /* (6c) leaning into the keys: the smoke rises */
             }
             if (!pass && sc_ev) {                       /* the city sounds the scene asked for (heard in the rain bed) */
                 if (song.g[G_TXSRC] == 3 && song.g[G_TXLVL] > 0) {

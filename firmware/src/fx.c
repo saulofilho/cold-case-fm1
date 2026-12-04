@@ -1036,7 +1036,7 @@ static void dust_process(int32_t *l, int32_t *r, uint32_t n)
     }
     hold = 1 + d * 3 / 127;
     shift = d / 18;
-    a = 32767 - d * 165;                                /* one-pole coefficient, Q15 */
+    a = 32767 - ((d * 165 * (256 - (int32_t)cc_lean)) >> 8);   /* one-pole coefficient, Q15 (leaning: it opens, 6c) */
     drive = 4096 + d * 24;                              /* Q12: 1x .. 1.75x */
     hiss = d * 2;
     pc = (uint32_t)d * 7u;                              /* crackle: chance per sample, x 2^-22 */
@@ -1106,6 +1106,14 @@ static void drum_insert(int32_t *l, int32_t *r, int32_t *v, int32_t *d, uint32_t
  * Its level: x * LEVEL^2 / 16384 into the mix (the sources at about 8000 rms: LEVEL 64 about -30 dBFS rms out, 127
  * about -18). Off (and faded out): nothing runs, the mix bit for bit as without */
 enum { TX_OFF, TX_VINYL, TX_TAPE, TX_RAIN, TX_WIND, TX_RADIO, TX_ROOM, TX_USR1, TX_N = TX_USR1 + 4 };
+/* the texture's level: GLO > TEXTURE LEVEL; with RAIN, leaning into the keys (6c, lean.c) brings more of it, up to all */
+static int32_t tx_lvl(void)
+{
+    int32_t l = clamp(song.g[G_TXLVL], 0, 127);
+    if (song.g[G_TXSRC] == TX_RAIN)
+        l += ((int32_t)cc_lean * (127 - l)) >> 8;
+    return l;
+}
 static struct {
     int32_t rnd;                                        /* noise state (never 0) */
     int32_t g;                                          /* gain now (Q15 of the LEVEL target), ramped a block */
@@ -1238,7 +1246,7 @@ static void texture_gen(uint32_t src, int32_t *l, int32_t *r, uint32_t n)
                 (k ? r : l)[i] = (tx.a[k] >> 1) + (((w - tx.c[k]) * tx.b[k]) >> 14);
                 tx.b[k] -= tx.b[k] >> 5;
             }
-        city_gen(l, r, n, clamp(song.g[G_TXLVL], 0, 127));   /* (COLD CASE) the city in the rain */
+        city_gen(l, r, n, tx_lvl());                    /* (COLD CASE) the city in the rain (and leaning: more) */
         break;
     case TX_WIND: {                                     /* t0, t1: the cutoffs wandering (Q8 index), t2: their targets */
         if (!(noise32(&tx.rnd) & 31u))
@@ -1295,7 +1303,7 @@ static void texture_mix(int32_t *l, int32_t *r, uint32_t n)
     uint32_t src = (uint32_t)clamp(song.g[G_TXSRC], 0, TX_N - 1), i, bar;
     /* the sources to about 8000 rms (VINYL ~5000: its crackle peaks), Q8; the user slots as they are (/ 2) */
     static const int16_t TX_SCALE[TX_USR1 + 1] = {0, 800, 301, 693, 1918, 149, 343, 256};
-    int32_t lvl = clamp(song.g[G_TXLVL], 0, 127), on, g0, g1, mv, depth, u, lfo, k0, k1, sc;
+    int32_t lvl = tx_lvl(), on, g0, g1, mv, depth, u, lfo, k0, k1, sc;
     tsvf_t fc;
     if (song.playing && !tx.play)
         tx.ph = 0;                                      /* MOVE from the transport's start */
