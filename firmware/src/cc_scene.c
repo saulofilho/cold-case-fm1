@@ -318,6 +318,7 @@ static struct {
 enum { SC_OFFICE, SC_ALLEY, SC_CAR, SC_CLUB, SC_INTERROGATION, SC_CEMETERY };
 static const char *const SC_NAME[SC_N] = {"OFFICE", "ALLEY", "CAR", "CLUB", "INTERROGATION", "CEMETERY"};
 static uint8_t sc_pick, sc_scene = SC_ALLEY;
+static uint8_t sc_stake;         /* STAKEOUT on (stakeout.c): the scene caption says so */
 static uint8_t sc_ev;            /* the city sounds the scenes ask for (ui_vis.c hands them to city.c): */
 #define SC_EV_BELL 1u            /*   the cemetery: a toll on every bar */
 #define SC_EV_SIREN 2u           /*   the car: a siren behind, when the scene opens */
@@ -1071,6 +1072,11 @@ static void sc_frame(uint32_t band, int step)
         uint32_t i = 10;
         DRAW[n](step);
         t[6] = (char)('1' + n);
+        if (sc_stake) {                                 /* "STAKEOUT \xB7 CAR" */
+            static const char SO[] = "STAKEOUT \xB7 ";
+            for (i = 0; SO[i]; i++)
+                t[i] = SO[i];
+        }
         while (*nm && i < sizeof t - 1u)
             t[i++] = *nm++;
         t[i] = 0;

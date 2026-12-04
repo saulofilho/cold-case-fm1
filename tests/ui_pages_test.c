@@ -91,6 +91,7 @@ static void settings_save(void) {}
 #include "../firmware/src/ui_vis.c"
 #include "../firmware/src/ui_layers.c"
 #include "../firmware/src/ui_menu.c"
+#include "../firmware/src/stakeout.c"
 #include "../firmware/src/ui_input.c"
 #include "../firmware/src/splash.c"
 static const char *outdir;

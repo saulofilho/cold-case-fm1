@@ -92,6 +92,7 @@
 #include "ui_vis.c"           /* the full-screen visualiser (HOME on HOME, 2.4) */
 #include "ui_layers.c"       /* hold a function button: what the keys and knobs do (TE style) */
 #include "ui_menu.c"
+#include "stakeout.c"          /* COLD CASE: STAKEOUT, the city on its own (Phase 6a) */
 #include "ui_input.c"
 #if CC_ANN
 #include "ui_speak.c"            /* what the screen shows, for the screen reader */

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (Phase 6: the night on its own)
+
+- 6a. STAKEOUT: when the band plays under GEN and nobody touches the FM-1 for eight bars, the city carries on by
+  itself. The scene comes up (its caption says STAKEOUT), DRIFT goes up to at least 48 so the parts keep walking, and
+  every sixteen bars the night turns to the next noir plan (NOIR, CLICHE, NEAPOL, PASSING), the parts written again
+  on it. A loop never plays just as the last one did: if chance left it the same, one GEN part is varied. A button, a
+  key, a knob or STOP ends it and puts DRIFT and PROG back as they were. Tracks without GEN are never changed.
+- `tests/stakeout_test.c`: nothing before eight bars; the scene, the caption, DRIFT; ten minutes on its own with no
+  loop played twice and the night turning through the noir plans; a touch and STOP put things back; no GEN, no
+  STAKEOUT.
+
 ## Unreleased (Phase 5: the case)
 
 - 5a. The visualiser's CASE runs the case: the six scenes in order, eight bars each, changing on the bar, each opening
