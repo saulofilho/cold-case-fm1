@@ -1,0 +1,178 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Copyright (C) 2026 saulofilho (COLD CASE)
+     COLD CASE LIVE: the scene of a real FM-1, drawn big on the computer as the FM-1 plays (for a stream, a projector, a
+     second screen). The firmware itself runs here (coldcase.wasm, the web emulator's build), silent, with nothing of its
+     own to play: the FM-1's notes come over its USB cable (Web MIDI; GLO > MIDI OUT = SEQ on the FM-1 sends the
+     sequencer's notes, each track on its channel), its voices sound in this copy and the scene answers them as on the
+     FM-1. The tempo and RAIN are read from the FM-1 every second over SysEx (the editor's GET, web/EDITOR_PROTOCOL.md).
+     The copy's transport starts when notes come and stops two bars after they stop. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COLD CASE LIVE</title>
+<link rel="icon" href="../img/favicon.png">
+<style>
+@font-face { font-family: "DotGothic16"; src: url("fonts/DotGothic16-subset.woff") format("woff"); font-display: swap; }
+:root { --ink: #0b0b0c; --paper: #ece6d6; --blood: #d3121c; --grey: #8d887d; --line: #3b3832; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ink); color: var(--paper); }
+body { font: 14px/1.5 ui-monospace, "Courier New", monospace; display: flex; flex-direction: column; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 16px; border-bottom: 2px solid var(--line); }
+h1 { font: 20px "DotGothic16", monospace; letter-spacing: .12em; margin: 0; }
+h1 i { color: var(--blood); font-style: normal; }
+label { color: var(--grey); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; display: flex; gap: 6px; align-items: center; }
+select, button { font: inherit; color: var(--paper); background: #151515; border: 2px solid var(--line); padding: 4px 10px; border-radius: 2px; cursor: pointer; }
+button.main { background: var(--blood); border-color: var(--blood); }
+button:disabled { opacity: .5; cursor: default; }
+#stat { color: var(--grey); font-size: 13px; flex: 1 1 260px; }
+#stat.ok { color: var(--paper); }
+#stat.err { color: #ff6b6b; }
+main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; min-height: 0; }
+canvas { image-rendering: pixelated; height: 100%; width: auto; max-width: 100%; aspect-ratio: 1; object-fit: contain; border: 2px solid var(--line); background: #000; }
+body.full header, body.full footer { display: none; }
+body.full main { padding: 0; }
+body.full canvas { border: 0; }
+footer { padding: 8px 16px 14px; color: var(--grey); font-size: 12px; border-top: 2px solid var(--line); }
+footer a { color: var(--paper); }
+footer ol { margin: 4px 0 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>COLD CASE <i>LIVE</i></h1>
+  <button class="main" id="go">Connect the FM-1</button>
+  <label>Scene <select id="scene">
+    <option value="0">CASE (all six)</option><option value="1">1 OFFICE</option><option value="2">2 ALLEY</option>
+    <option value="3">3 CAR</option><option value="4">4 CLUB</option><option value="5">5 INTERROGATION</option>
+    <option value="6">6 CEMETERY</option></select></label>
+  <label>Red ink <select id="ink">
+    <option value="0">SEL</option><option value="1">DRUMS</option><option value="2">BASS</option>
+    <option value="3">PIANO</option><option value="4">HORN</option></select></label>
+  <label><input type="checkbox" id="hear"> hear this copy</label>
+  <button id="full" title="Full screen (Esc: back)">Full screen</button>
+  <span id="stat" aria-live="polite">Chrome or Edge, the FM-1 on USB.</span>
+</header>
+<main><canvas id="scr" width="240" height="240" aria-label="The FM-1's scene, drawn from its notes"></canvas></main>
+<footer>
+  <ol>
+    <li>Connect the FM-1 by USB and press <b>Connect the FM-1</b> (the browser asks to allow MIDI with SysEx).</li>
+    <li>On the FM-1, set <b>GLO &gt; MIDI &gt; OUT</b> to <b>SEQ</b>: the sequencer's notes go out too, not only the keys.</li>
+    <li>Press PLAY on the FM-1. The scene here follows its notes, its tempo and its RAIN.</li>
+  </ol>
+  The firmware itself draws this (<a href="./">the web emulator</a>'s build), silent unless you ask.
+  <a href="../">COLD CASE</a> · <a href="https://github.com/saulofilho/cold-case-fm1">source (GPL-3.0)</a>
+</footer>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const stat = (t, cls = "") => { $("stat").textContent = t; $("stat").className = cls; };
+let node = null, gain = null, tag = 0, playing = false, lastNote = 0, bpm = 76;
+const waits = new Map(), G = {};
+const send = (m) => node && node.port.postMessage(m);
+const call = (fn, ...args) => new Promise((res) => { const t = ++tag; waits.set(t, res); send({ type: "call", fn, args, tag: t }); });
+
+// ---- the screen
+const ctx = $("scr").getContext("2d"), img = ctx.createImageData(240, 240);
+function drawScreen(fb) {
+  const d = img.data;
+  for (let i = 0; i < 240 * 240; i++) {
+    const v = fb[i], p = ((v >> 8) | (v << 8)) & 0xFFFF;
+    d[i * 4] = ((p >> 11) & 31) * 255 / 31; d[i * 4 + 1] = ((p >> 5) & 63) * 255 / 63; d[i * 4 + 2] = (p & 31) * 255 / 31; d[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+// ---- the firmware, silent
+async function start() {
+  const ac = new AudioContext({ sampleRate: 44100 });
+  const [wasm] = await Promise.all([
+    fetch("coldcase.wasm", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("coldcase.wasm " + r.status); return r.arrayBuffer(); }),
+    ac.audioWorklet.addModule("worklet.js")]);
+  node = new AudioWorkletNode(ac, "felucca", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+  gain = ac.createGain();
+  gain.gain.value = 0;
+  node.connect(gain).connect(ac.destination);
+  await new Promise((res, rej) => {
+    node.port.onmessage = (e) => {
+      const m = e.data;
+      if (m.type === "ready") res();
+      else if (m.type === "error") rej(new Error(m.message));
+      else if (m.type === "frame" && m.fb) drawScreen(m.fb);
+      else if (m.type === "ret" && waits.has(m.tag)) { waits.get(m.tag)(m.value); waits.delete(m.tag); }
+    };
+    node.port.postMessage({ type: "load", wasm, sectors: {}, master: 700 }, [wasm]);
+  });
+  await ac.resume();
+  send({ type: "visible", on: true });
+  await call("web_live");
+  for (const [k, i] of [["bpm", 0], ["txsrc", 1], ["txlvl", 2], ["swing", 3]]) G[k] = await call("web_gid", i);
+  call("web_vis_style", +$("scene").value);
+  call("web_red_ink", +$("ink").value);
+}
+
+// ---- the FM-1 over Web MIDI: its notes in, its tempo and RAIN asked for over SysEx (F0 7D 43 43 02 scope id F7)
+let out = null;
+const HDR = [0xF0, 0x7D, 0x43, 0x43];
+function ask(id) { if (out && id !== undefined) out.send([...HDR, 2, 1, id, 0xF7]); }
+function onMidi(e) {
+  const d = e.data, st = d[0] & 0xF0;
+  if (d[0] === 0xF0) {                                            // a reply: F0 7D 43 43 02 scope id lo hi F7
+    if (d.length >= 10 && d[1] === 0x7D && d[2] === 0x43 && d[3] === 0x43 && d[4] === 2 && d[5] === 1) {
+      const id = d[6], v = (d[7] | d[8] << 7) - 8192;
+      if (id === G.bpm && v > 0 && v !== bpm) { bpm = v; call("web_set_g", id, v); }
+      else if (id === G.txsrc || id === G.txlvl || id === G.swing) call("web_set_g", id, v);
+    }
+    return;
+  }
+  if (st >= 0x80 && st < 0xF0) {
+    send({ type: "midi", data: [d[0], d[1], d[2] || 0] });
+    if (st === 0x90 && d[2]) {
+      lastNote = performance.now();
+      if (!playing) { playing = true; call("web_play", 1); }
+    }
+  }
+}
+async function connect() {
+  if (!navigator.requestMIDIAccess) return stat("This browser has no Web MIDI: use Chrome or Edge.", "err");
+  $("go").disabled = true;
+  try {
+    if (!node) { stat("Starting…"); await start(); }
+    const acc = await navigator.requestMIDIAccess({ sysex: true });
+    const pick = () => {
+      const isFm1 = (p) => /COLD CASE|Felucca|FM-1/i.test(p.name || "");
+      const ins = [...acc.inputs.values()].filter(isFm1);
+      out = [...acc.outputs.values()].find(isFm1) || null;
+      for (const i of acc.inputs.values()) i.onmidimessage = null;
+      for (const i of ins) i.onmidimessage = onMidi;
+      if (ins.length) stat("Listening to " + ins.map((i) => i.name).join(", ") + (out ? "" : " (no output: tempo and RAIN not read)"), "ok");
+      else stat("No FM-1 found: plug it in (it is found when it appears).", "err");
+    };
+    acc.onstatechange = pick;
+    pick();
+    $("go").textContent = "Connected";
+  } catch (err) {
+    $("go").disabled = false;
+    stat("Could not connect: " + (err && err.message || err) + ". Allow MIDI (with SysEx) for this page.", "err");
+  }
+}
+setInterval(() => {                                               // the FM-1's tempo and RAIN; stop two bars after the notes
+  if (!node) return;
+  ask(G.bpm); ask(G.txsrc); ask(G.txlvl); ask(G.swing);
+  if (playing && performance.now() - lastNote > 8 * 60000 / Math.max(bpm, 20)) { playing = false; call("web_play", 0); }
+}, 1000);
+
+$("go").addEventListener("click", connect);
+$("scene").addEventListener("change", (e) => call("web_vis_style", +e.target.value));
+$("ink").addEventListener("change", (e) => call("web_red_ink", +e.target.value));
+$("hear").addEventListener("change", (e) => { if (gain) gain.gain.value = e.target.checked ? 1 : 0; });
+$("full").addEventListener("click", () => {
+  document.body.classList.add("full");
+  (document.documentElement.requestFullscreen?.() || Promise.resolve()).catch(() => {});
+});
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("full"); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.body.classList.remove("full"); });
+</script>
+</body>
+</html>

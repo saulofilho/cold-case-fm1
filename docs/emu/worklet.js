@@ -87,6 +87,10 @@ if (typeof registerProcessor === "function") {
       else if (m.type === "midi") ex.web_midi(m.data[0] | 0, m.data[1] | 0, m.data[2] | 0);
       else if (m.type === "visible") this.period = m.on ? 1 / 30 : 1 / 4;
       else if (m.type === "demo") ex.web_demo();
+      else if (m.type === "call" && typeof ex[m.fn] === "function") {   // (live.html: COLD CASE LIVE's entry points)
+        const v = ex[m.fn](...(m.args || []));
+        if (m.tag) this.port.postMessage({ type: "ret", tag: m.tag, value: v });
+      }
       else if (m.type === "proj_get") {               // the project as the FM-1 saves it (the page keeps it)
         const p = ex.web_proj_get(), n = ex.web_proj_size();
         this.port.postMessage({ type: "proj", bytes: new Uint8Array(ex.memory.buffer, p, n).slice(), why: m.why });

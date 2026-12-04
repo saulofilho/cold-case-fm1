@@ -166,6 +166,45 @@ EXPORT void web_demo(void)
     ui.force = 1;
 }
 
+/* COLD CASE LIVE (live.html): the scenes drawn for a real FM-1, from its notes. This copy plays nothing of its own (its
+ * patterns empty, GEN off): the FM-1's notes come in (web_midi, IN = NOTES: each channel its track, as the FM-1 sends
+ * them with GLO > MIDI OUT = SEQ), its voices sound (the page keeps them silent) and the scene answers them as on the
+ * FM-1. The page reads the FM-1's tempo and RAIN over SysEx (the editor's GET) and sets them here; it starts this
+ * copy's transport when notes come and stops it when they stop. */
+EXPORT void web_live(void)
+{
+    uint32_t j;
+    for (j = 0; j < NTRK; j++) {
+        steps_clear(&trk[j]);
+        trk[j].seq_active = 0;
+    }
+    gen_on = 0;
+    song.g[G_GNON] = 0;
+    song.g[G_ROUTE] = 0;                              /* (IN = NOTES) */
+    song.g[G_SYNC] = 0;
+    go_home();
+    vis_open();
+    ui.force = 1;
+}
+EXPORT void web_play(uint32_t on) { transport_req = on ? 3u : 2u; }   /* (3: as a MIDI START, never a count-in) */
+EXPORT uint32_t web_gid(uint32_t which)               /* 0 BPM, 1 TEXTURE SOURCE, 2 TEXTURE LEVEL, 3 SWING */
+{
+    static const uint16_t G[4] = {G_BPM, G_TXSRC, G_TXLVL, G_SWING};
+    return which < 4u ? G[which] : 0xFFFFu;
+}
+EXPORT void web_set_g(uint32_t id, int32_t v)
+{
+    if (id < G_COUNT)
+        song.g[id] = (int16_t)v;
+}
+EXPORT void web_red_ink(uint32_t v) { red_ink = (uint8_t)(v % 5u); }
+EXPORT void web_vis_style(uint32_t st)
+{
+    vis_style = (uint8_t)(st % VIS_N);
+    vis_name_t = 30;
+    ui.force = 1;
+}
+
 /* input, by the printed labels: buttons bit b = B_FX .. B_OCTUP (panel.c), keys bit k = key k (F3 .. G5),
  * encoders by role (EN_SELECT .. EN_K4), MASTER 0..1023 */
 EXPORT void web_buttons(uint32_t labels)
