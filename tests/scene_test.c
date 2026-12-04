@@ -4,7 +4,7 @@
  *   scene_test [OUT.ppm]     (default build/host/scene-alley.ppm: 120 x 120, the three inks)
  * The scene is drawn straight into the canvas, one band of 60 picture rows at a time (as ui_vis.c does); the test
  * draws both bands and reads the picture back from them.
- * Phase 5: the OFFICE, the CAR, the CLUB (scene-office.ppm, -car, -club) and CASE, the scenes in turn on the bar.
+ * Phase 5: the six scenes (scene-office.ppm, -car, -club, -interrogation, -cemetery) and CASE, the scenes in turn on the bar.
  * Checks: only the three inks, every picture pixel a 2 x 2 block, the inks in sane amounts, the red ink only where
  * the umbrella is, the caption's paper box, the rain moving between frames, the shared mask buffer's size. */
 #include <stdint.h>
@@ -339,6 +339,85 @@ static void car_and_club(const char *alley_out)
     check((int32_t)a > -10 && (int32_t)a < 10 && (int32_t)b > 40 && cl_tilt < -40 && x0 > 10u, "club: the sax tilts with the horn's pitch");
 }
 
+/* ---- Phase 5c: the INTERROGATION and the CEMETERY ---- */
+static void interrogation_and_cemetery(const char *alley_out)
+{
+    uint32_t i, x0, y0, x1, y1, a, b, x, y;
+    static uint8_t keep[SC_H][SC_W];
+    /* the INTERROGATION */
+    sc_set(1u + SC_INTERROGATION, 0);
+    for (i = 0; i < 12u; i++) {
+        sc_feed(64, 0, 0, 1, 10, bolts, ms += 66);
+        render(1);
+    }
+    red_box(&x0, &y0, &x1, &y1);
+    check(count(0, 0, SC_W, SC_H, 3) == 0 && blocks_bad == 0 && sc_scene == SC_INTERROGATION,
+          "interrogation: only the three inks, 2 x 2 blocks");
+    check(x0 >= 50u && x1 <= 67u && y0 >= 52u && y1 <= 65u && count(0, 0, SC_W, SC_H, SC_BLOOD) > 40u,
+          "interrogation: the red is the case file, nowhere else");
+    write_next(alley_out, "interrogation");
+    sc_feed(64, 0, 0, 0, 10, bolts, ms += 66);
+    render(1);
+    check(count(0, 0, SC_W, SC_H, SC_BLOOD) == 0, "interrogation: no red while the red-ink track is silent");
+    {   /* the lamp swings across and back every two beats; the light decides what shows */
+        uint32_t lft[2], rgt[2], k;
+        static const int32_t AT[2] = {128, 384};
+        for (k = 0; k < 2u; k++) {
+            sc_feed(AT[k], 0, 0, 0, 10, bolts, ms += 66);
+            render(1);
+            lft[k] = count(0, 20, 40, 112, SC_PAPER);
+            rgt[k] = count(80, 20, 120, 112, SC_PAPER);
+        }
+        check(lft[1] > lft[0] * 2u && rgt[0] > rgt[1] * 2u, "interrogation: the lamp swings, the light goes from side to side");
+        sc_feed(0, 0, 0, 0, 10, bolts, ms += 66);
+        render(1);
+        memcpy(keep, pic, sizeof pic);
+        sc_feed(512, 0, 0, 0, 10, bolts, ms += 66);
+        render(1);
+        check(!memcmp(keep, pic, sizeof pic), "interrogation: two beats later, the same picture (nothing at random)");
+        sc_feed(128, 0, 0, 0, 10, bolts, ms += 66);        /* (the lamp over on the right: the far left, 64 px off) */
+        render(1);
+        check(count(0, 12, 16, 106, SC_PAPER) == 0 && count(16, 12, 60, 106, SC_PAPER) > 100u,
+              "interrogation: away from the light, the room is black");
+    }
+    /* the CEMETERY */
+    sc_set(1u + SC_CEMETERY, 0);
+    for (i = 0; i < 12u; i++) {
+        sc_feed(100, 0, 0, 1, 10, bolts, ms += 66);
+        render(1);
+    }
+    red_box(&x0, &y0, &x1, &y1);
+    check(count(0, 0, SC_W, SC_H, 3) == 0 && blocks_bad == 0 && sc_scene == SC_CEMETERY, "cemetery: only the three inks, 2 x 2 blocks");
+    check(x0 >= 46u && x1 <= 50u && y0 >= 102u && y1 <= 105u && count(0, 0, SC_W, SC_H, SC_BLOOD) >= 8u,
+          "cemetery: the red is the rose on the grave, nowhere else");
+    write_next(alley_out, "cemetery");
+    sc_feed(100, 0, 0, 0, 10, bolts, ms += 66);
+    render(1);
+    check(count(0, 0, SC_W, SC_H, SC_BLOOD) == 0, "cemetery: no red while the red-ink track is silent");
+    for (i = 0; i < 20u; i++)                           /* (the bell at rest) */
+        sc_feed(1000, 0, 0, 0, 10, bolts, ms += 66), render(1);
+    a = (uint32_t)ce_bell;
+    sc_feed(1030, 0, 0, 0, 10, bolts, ms += 66);        /* the bar line */
+    render(1);
+    check(a == 0 && ce_bell > 0, "cemetery: the chapel's bell swings on the bar");
+    for (i = 0; i < 20u; i++)
+        sc_feed(1100, 0, 0, 0, 10, bolts, ms += 66), render(1);
+    sc_set(1u + SC_CEMETERY, 2);                        /* a chord: the head bows */
+    sc_feed(1100, 0, 0, 0, 10, bolts, ms += 66);
+    render(1);
+    sc_set(1u + SC_CEMETERY, 0);
+    a = (uint32_t)ce_bow;
+    render(0);                                          /* (the same frame, bowed and not: the rain held still) */
+    memcpy(keep, pic, sizeof pic);
+    ce_bow = 0;
+    render(0);
+    ce_bow = (int32_t)a;
+    for (b = 0, y = 70; y < 84; y++)
+        for (x = 56; x < 68; x++)
+            b += keep[y][x] != pic[y][x];
+    check(ce_bow > 0 && b > 6u, "cemetery: the mourner's head bows on a chord");
+}
+
 int main(int argc, char **argv)
 {
     const char *out = argc > 1 ? argv[1] : "build/host/scene-alley.ppm";
@@ -468,6 +547,7 @@ int main(int argc, char **argv)
     check(f != NULL, "the picture written");
     office_and_case(out);
     car_and_club(out);
+    interrogation_and_cemetery(out);
     printf("scene: inks %u / %u / %u (ink / paper / blood) -> %s\n", n[0], n[1], n[2], out);
     if (fails)
         printf("SCENE TEST FAILED\n");

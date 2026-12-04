@@ -721,6 +721,204 @@ static void scene_club(int step)
     }
 }
 
+/* 5 INTERROGATION: from above. A tilted tile floor, the table, the case file on it, the suspect across it, the
+ * detective's hat this side, the lamp hanging over them. The lamp swings with the swing, across and back every two
+ * beats, and its light decides what shows: away from it the room is black. The case file is the red ink */
+static int32_t in_lx = 60, in_ly = 60;                          /* the light's centre on the floor */
+static int32_t in_light(int32_t x, int32_t y)                  /* 0..16: 16 under the lamp, 0 past 64 px */
+{
+    int32_t dx = x - in_lx, dy = y - in_ly, l = 16 - (dx * dx + dy * dy) / 256;
+    return l < 0 ? 0 : l;
+}
+static void in_dp(int32_t x, int32_t y, int32_t lvl)           /* a pixel of paper at lvl, lit by the lamp */
+{
+    sc_dp(x, y, lvl * in_light(x, y) / 16, SC_PAPER);
+}
+static void in_ring(int32_t cx, int32_t cy, int32_t r, int32_t lvl)   /* an outline, lit where it is */
+{
+    int32_t x, y, r2 = r * r;
+    for (y = -r; y <= r; y++)
+        for (x = -r; x <= r; x++) {
+            int32_t d = x * x + y * y;
+            if (d <= r2 + r / 2 && d > r2 - r - r / 2)
+                in_dp(cx + x, cy + y, lvl);
+        }
+}
+static void scene_interrogation(int step)
+{
+    int32_t x, y, sw = sc_sin((uint32_t)(sc.beat_q8 * 2));    /* (1024 a turn every 512: two beats) */
+    (void)step;
+    in_lx = 60 + ((sw * 24) >> 15);
+    in_ly = 58 + ((sc_cos((uint32_t)(sc.beat_q8 * 2)) * 4) >> 15);
+    sc_cls(SC_INK);
+    for (y = 12; y < SC_H; y++)                                 /* the floor: tiles set at a slant */
+        for (x = 0; x < SC_W; x++) {
+            int32_t u = x * 3 + y, v = y * 3 - x + 240;
+            if (u % 22 == 0 || v % 22 == 0)
+                in_dp(x, y, 8);
+            else if (((u / 22 + v / 22) & 1) == 0)
+                in_dp(x, y, 2);
+        }
+    for (y = 40; y < 80; y++)                                   /* the table: its top, its edge */
+        for (x = 30; x < 90; x++) {
+            int edge = y == 40 || y == 79 || x == 30 || x == 89;
+            sc_px(x, y, SC_INK);
+            in_dp(x, y, edge ? 16 : ((x + y) % 7 == 0 ? 6 : 2));
+        }
+    sc_rect(32, 80, 56, 2, SC_INK);                             /* (its shadow, toward us) */
+    /* the case file: red while the red-ink track plays (lit or not), paper in the light else */
+    for (y = 52; y < 66; y++)
+        for (x = 50; x < 68; x++) {
+            int edge = y == 52 || y == 65 || x == 50 || x == 67;
+            if (sc.red)
+                sc_px(x, y, (edge || (y > 55 && y < 62 && (x & 1))) ? SC_BLOOD : SC_INK);
+            else
+                in_dp(x, y, edge ? 16 : (y == 56 || y == 59 || y == 62) && x > 52 && x < 65 ? 12 : 4);
+        }
+    /* the suspect across the table: the top of a head, the shoulders, two hands on the table */
+    for (y = 14; y < 40; y++)
+        for (x = 36; x < 84; x++) {
+            int32_t dx = x - 60, dy = y - 34, sh = dx * dx * 4 + dy * dy * 36 < 22 * 22 * 4;
+            int32_t hd = (x - 60) * (x - 60) + (y - 26) * (y - 26) <= 50;
+            if (sh || hd)
+                sc_px(x, y, SC_INK);
+        }
+    in_ring(60, 26, 7, 16);
+    for (x = 39; x < 82; x++)
+        in_dp(x, 34 - (int32_t)sc_isqrt((uint32_t)(484 - (x - 60) * (x - 60) > 0 ? 484 - (x - 60) * (x - 60) : 0)) / 3, 14);
+    in_ring(48, 44, 3, 16);
+    in_ring(72, 44, 3, 16);
+    /* the detective's hat this side: its brim, its crown, the dent */
+    for (y = 80; y < 104; y++)
+        for (x = 48; x < 72; x++)
+            if ((x - 60) * (x - 60) + (y - 92) * (y - 92) <= 121)
+                sc_px(x, y, SC_INK);
+    in_ring(60, 92, 11, 16);
+    in_ring(60, 92, 6, 12);
+    for (y = 89; y < 96; y++)
+        in_dp(60, y, 8);
+    /* the lamp, hanging over it all: its shade from above, the bulb */
+    for (y = -5; y <= 5; y++)
+        for (x = -5; x <= 5; x++)
+            if (x * x + y * y <= 27)
+                sc_px(in_lx + x, in_ly - 18 + y, x * x + y * y > 12 ? SC_PAPER : SC_INK);
+    sc_px(in_lx, in_ly - 18, SC_PAPER);
+    sc_line(in_lx, in_ly - 23, 60, 0, 6, SC_PAPER);             /* the cord, up to the ceiling */
+}
+
+/* 6 CEMETERY: the chapel on its hill, the fence, the graves, the pines, clouds drawn as outlines, fog, someone under
+ * an umbrella at a grave. The chapel's bell swings on every bar; the mourner's head bows on each chord; the fog rolls
+ * with the beat. The rose on the grave is the red ink */
+static int32_t ce_bell, ce_bow, ce_bar = -1;
+static int32_t ce_rain_vis(int32_t x, int32_t y)
+{
+    (void)x;
+    return y < 30 ? 6 : 12;
+}
+static void scene_cemetery(int step)
+{
+    int32_t x, y, i, bar = sc.beat_q8 >> 10;
+    static const int8_t LIT_L[4] = {-1, 0, -1, -1};
+    sc_cls(SC_INK);
+    if (step) {
+        if (bar != ce_bar) {                                    /* a new bar: the bell swings */
+            if (ce_bar >= 0)
+                ce_bell = 12;
+            ce_bar = bar;
+        } else if (ce_bell) {
+            ce_bell--;
+        }
+        ce_bow = (sc_notes & 2u) ? 8 : ce_bow > 0 ? ce_bow - 1 : 0;
+    }
+    /* the clouds: outlines, carried along with the bars */
+    for (i = 0; i < 3; i++) {
+        int32_t cx = (int32_t)((i * 53 + (sc.beat_q8 >> 7)) % 160) - 20, cy = 10 + i * 6;
+        sc_arc(cx, cy, 10, 4, 512, 1024, 8, SC_PAPER);
+        sc_arc(cx + 9, cy - 1, 7, 4, 512, 1024, 8, SC_PAPER);
+        sc_line(cx - 10, cy, cx + 16, cy, 6, SC_PAPER);
+    }
+    /* the hill, the chapel and its tower, the bell in it */
+    sc_arc(80, 92, 70, 30, 512, 1024, 10, SC_PAPER);
+    {
+        int32_t roof[6] = {76, 54, 94, 40, 112, 54};
+        sc_mclr();
+        sc_mpoly(roof, 3);
+        sc_mrect(78, 54, 32, 30);
+        sc_mrect(89, 26, 10, 16);
+        sc_sil(LIT_L, 2, 16);
+        sc_line(94, 18, 94, 25, 16, SC_PAPER);                  /* the cross */
+        sc_line(91, 21, 97, 21, 16, SC_PAPER);
+        sc_rect(91, 29, 6, 6, SC_INK);                          /* the belfry's opening */
+        sc_box(91, 29, 6, 6, SC_PAPER);
+        x = ce_bell ? ((ce_bell & 2) ? -1 : 1) : 0;
+        sc_arc(94 + x, 33, 2, 2, 512, 1024, 16, SC_PAPER);       /* the bell */
+        sc_line(92 + x, 33, 96 + x, 33, 16, SC_PAPER);
+        sc_rect(91, 64, 6, 20, SC_INK);                         /* the door, a lit window */
+        sc_box(91, 64, 6, 20, SC_PAPER);
+        for (y = 58; y < 62; y++)
+            sc_dp(102, y, 12, SC_PAPER);
+    }
+    /* the pines on the left */
+    for (i = 0; i < 2; i++) {
+        int32_t px = 10 + i * 16, top = 30 + i * 10, k;
+        sc_mclr();
+        for (k = 0; k < 3; k++) {
+            int32_t t[6] = {px - 7 - k * 2, top + 12 + k * 10, px, top + k * 10, px + 7 + k * 2, top + 12 + k * 10};
+            sc_mpoly(t, 3);
+        }
+        sc_mrect(px - 1, top + 32, 3, 8);
+        sc_sil(LIT_L, 2, 14);
+    }
+    /* the fog: bands rolling with the beat */
+    for (y = 78; y < 98; y++)
+        for (x = 0; x < SC_W; x++)
+            sc_dp(x, y, 3 + (sc_sin((uint32_t)(x * 9 + y * 20 + (sc.beat_q8 >> 2))) >> 13), SC_PAPER);
+    /* the fence */
+    sc_line(0, 88, 119, 88, 12, SC_PAPER);
+    for (x = 2; x < SC_W; x += 5) {
+        sc_line(x, 86, x, 98, 10, SC_PAPER);
+        sc_px(x, 85, SC_PAPER);
+    }
+    /* the graves: headstones and a cross */
+    {
+        static const int8_t GX[4] = {16, 40, 92, 108};
+        sc_mclr();
+        for (i = 0; i < 4; i++) {
+            sc_mrect(GX[i] - 5, 100 + (i & 1) * 2, 11, 12);
+            sc_mdisc(GX[i], 100 + (i & 1) * 2, 5);
+        }
+        sc_mrect(74, 96, 2, 16);
+        sc_mrect(70, 100, 10, 2);
+        sc_sil(LIT_L, 2, 16);
+    }
+    sc_rect(0, 112, SC_W, 8, SC_INK);
+    sc_line(0, 112, 119, 112, 8, SC_PAPER);
+    /* the rose laid at the headstone, in front of the mourner */
+    sc_line(46, 111, 48, 105, 16, SC_PAPER);
+    {
+        uint32_t c = sc.red ? SC_BLOOD : SC_PAPER;
+        sc_rect(47, 103, 3, 2, c);
+        sc_px(48, 102, c);
+        if (sc.red) {
+            sc_px(46, 103, c);
+            sc_px(50, 104, c);
+        }
+    }
+    /* the mourner under the umbrella: the head bows on a chord */
+    {
+        int32_t hx = 62 + (ce_bow ? 2 : 0), hy = 77 + (ce_bow ? 3 : 0);
+        int32_t coat[8] = {58, 82, 68, 82, 71, 110, 55, 110};
+        sc_mclr();
+        sc_mdisc(hx, hy, 4);
+        sc_mpoly(coat, 4);
+        sc_sil(LIT_L, 2, 14);
+        sc_line(68, 84, 68, 62, 16, SC_PAPER);                  /* the umbrella */
+        sc_arc(68, 66, 14, 9, 512, 1024, 16, SC_PAPER);
+        sc_line(54, 66, 82, 66, 16, SC_PAPER);
+    }
+    sc_rain(110u * sc.rain / 16u + 20u, ce_rain_vis, 112, step);
+}
+
 /* 2 ALLEY: a lamp, wet brick that shows only near its light, a door far back, someone walking with an umbrella */
 #define AL_LX 34
 #define AL_LY 22
@@ -854,8 +1052,8 @@ static void sc_frame(uint32_t band, int step)
     }
     sc_pal[2] = swap16(RGB(211, 18, 28));
     {
-        static void (*const DRAW[SC_N])(int) = {scene_office, scene_alley, scene_car, scene_club, 0, 0};
-        uint32_t n = DRAW[sc_scene] ? sc_scene : SC_ALLEY;  /* (a scene not drawn yet: the alley) */
+        static void (*const DRAW[SC_N])(int) = {scene_office, scene_alley, scene_car, scene_club, scene_interrogation, scene_cemetery};
+        uint32_t n = sc_scene;
         char t[28] = "SCENE 1 \xB7 ";
         const char *nm = SC_NAME[n];
         uint32_t i = 10;

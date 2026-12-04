@@ -18,9 +18,16 @@
   candles. The piano's keys go down with its notes; a bass note shakes the string; a drum hit sets the ride wobbling;
   the sax tilts with the horn's pitch; the candles jump on the kick; the smoke turns with the beat. The BAR sign is the
   red ink.
+- 5c. SCENE 5, THE INTERROGATION: from above: a tile floor set at a slant, the table, the case file, the suspect
+  across it, the detective's hat this side, the lamp hanging over them. The lamp swings across and back every two
+  beats and its light decides what shows; away from it the room is black. The case file is the red ink.
+- 5c. SCENE 6, THE CEMETERY: the chapel on its hill, pines, clouds drawn as outlines carried along with the bars, fog
+  rolling with the beat, the fence, the graves, a mourner under an umbrella. The chapel's bell swings on every bar; the
+  mourner's head bows on each chord. The rose laid at the headstone is the red ink. With it, all six scenes are drawn.
 - Fixed: SPECTRUM, SPECTROGRAM, LISSAJOUS and VU METERS were fed each other's data since CASE took style 1's place
   (the styles now have names in `ui_vis.c`).
-- `tests/scene_test.c`: the CAR (the mirror's red, the wipers' timing, a sweep clearing the drops) and the CLUB (the
+- `tests/scene_test.c`: the INTERROGATION (the file's red, the light's swing, the same picture two beats later, the
+  dark away from the lamp) and the CEMETERY (the rose, the bell on the bar, the bow on a chord); the CAR (the mirror's red, the wipers' timing, a sweep clearing the drops) and the CLUB (the
   sign, the key, the string, the ride, the sax's tilt); the OFFICE (its inks, its red, the smoke on the beat only, the chord, the headlights' sweep, the
   lamp; `build/host/scene-office.ppm`) and CASE's order and captions.
 
