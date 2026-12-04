@@ -10,8 +10,8 @@
 #define OP_KNOB_H 58
 #define OP_BAR_Y 212
 #define OP_BAR_H 28
-#define OP_PUR RGB(142, 134, 201)        /* line art: what is neither touched nor playing */
-#define OP_PUR_D RGB(58, 50, 112)        /* stands, the floor, empty steps */
+#define OP_PUR RGB(163, 156, 140)        /* line art: what is neither touched nor playing */
+#define OP_PUR_D RGB(59, 56, 50)        /* stands, the floor, empty steps */
 static int32_t batt_shown(void);         /* ui_draw.c */
 static int32_t batt_level(void);
 static int32_t meter_px(int32_t a);
@@ -183,12 +183,12 @@ static void op_trackbar(uint32_t *cache)
 /* the characters as their scenes show them: pictures in flash (op_sprites.h, drawn by tools/gen_sprites.py),
  * 4 bits a pixel; (x0, y0): the top left, flip: mirrored, c: the track's colour */
 #include "op_sprites.h"
-#define OP_SKIN RGB(92, 84, 150)
+#define OP_SKIN RGB(110, 104, 92)
 static uint8_t op_dim;                                  /* the next pictures dim (a muted, a silent track) */
 static void op_sprite_wh(const uint8_t *d, int32_t w, int32_t h, int32_t x0, int32_t y0, int flip, uint16_t c)
 {
     const uint16_t lit[16] = {0, OP_PUR, OP_PUR_D, C_WHITE, c, TE_COL[1], TE_COL[3], TE_COL[0], C_BLACK, OP_SKIN};
-    const uint16_t dim[16] = {0, OP_PUR_D, RGB(30, 26, 58), TE_G3, c, TE_DIM[1], TE_DIM[3], TE_DIM[0], C_BLACK, RGB(40, 36, 76)};
+    const uint16_t dim[16] = {0, OP_PUR_D, RGB(32, 30, 27), TE_G3, c, TE_DIM[1], TE_DIM[3], TE_DIM[0], C_BLACK, RGB(42, 40, 36)};
     const uint16_t *pal = op_dim ? dim : lit;
     int32_t x, y;
     for (y = 0; y < h; y++)
@@ -343,7 +343,7 @@ static void op_drum_scene(uint32_t bank, uint32_t len)
             if (p >= len)
                 continue;
             cv_rect(190 + (int32_t)j * 3, 4 + (int32_t)i * 3, 2, 2,
-                    dstep_has(&TDRUM->dstep[p], i) ? (SEL(i) ? TE_COL[0] : OP_PUR) : SEL(i) ? TE_DIM[0] : RGB(30, 26, 58));
+                    dstep_has(&TDRUM->dstep[p], i) ? (SEL(i) ? TE_COL[0] : OP_PUR) : SEL(i) ? TE_DIM[0] : RGB(32, 30, 27));
         }
     if (song.playing && TDRUM->seq_idx % len / 16u == bank)
         op_box(189 + (int32_t)(TDRUM->seq_idx % len % 16u) * 3, 3, 4, 50, C_WHITE);
@@ -447,8 +447,8 @@ static const voice_t *op_env_voice(const track_t *t)
  * (lvl 0..1000: from about half at rest to most of the picture), standing on (cx, bot) */
 static void op_env_ghost(uint32_t trk_i, int32_t cx, int32_t bot, int32_t lvl)
 {
-    const uint16_t pal[16] = {0, OP_PUR_D, RGB(30, 26, 58), TE_G2, TE_DIM[trk_i % 3u], TE_DIM[1], TE_DIM[3], TE_DIM[0], C_BLACK,
-                              RGB(44, 40, 84)};
+    const uint16_t pal[16] = {0, OP_PUR_D, RGB(32, 30, 27), TE_G2, TE_DIM[trk_i % 3u], TE_DIM[1], TE_DIM[3], TE_DIM[0], C_BLACK,
+                              RGB(46, 44, 40)};
     const uint8_t *d = trk_i % 3u == 0u ? OP_SPR_BUDDHA : trk_i % 3u == 1u ? OP_SPR_GORILLA : OP_SPR_SAUCER;
     int32_t w = trk_i % 3u == 2u ? OP_SPR_SAUCER_W : OP_SPR_W, h = trk_i % 3u == 2u ? OP_SPR_SAUCER_H : OP_SPR_H;
     int32_t k = 120 + lvl * 100 / 1000, ow = w * k >> 8, oh = h * k >> 8, x, y;   /* the size, of 256 */

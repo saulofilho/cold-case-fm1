@@ -263,7 +263,7 @@ static void fm1_main(void)
                 persist_flush_now();                    /* (live sections, song, project: RAM-only so far) */
 #endif
                 lcd_fill(0, 0, 240, 240, C_BLACK);
-                draw_text_box(0, 110, 240, &FONT_S, "UBOOT", RGB(80, 120, 255), 1);
+                draw_text_box(0, 110, 240, &FONT_S, "UBOOT", RGB(236, 230, 214), 1);
                 usb_detach();
                 fm1_delay_ms(30);
                 bootguard.pending = 0;                  /* intentional reset: not a failed boot */

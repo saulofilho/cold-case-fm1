@@ -27,7 +27,7 @@ static void song_screen_draw(void)
     song_sane();
     uint32_t i, start = song_cursor > 3u ? song_cursor - 3u : 0u;
     static uint32_t previous;
-    static const uint16_t SC[4] = {RGB(40, 124, 255), RGB(30, 204, 112), RGB(255, 198, 24), RGB(255, 98, 26)};
+    static const uint16_t SC[4] = {RGB(236, 230, 214), RGB(206, 158, 72), RGB(128, 144, 160), RGB(226, 32, 40)};
     uint32_t sig = song_cursor + 17u * arrangement_enabled + 37u * song.playing +
                    71u * arrangement_clock.index + 127u * arrangement_clock.bar +
                    257u * arrangement.count + 509u * song.g[G_BPM];
@@ -40,13 +40,13 @@ static void song_screen_draw(void)
     /* Draw one small band at a time: never exceed the 124-row canvas. */
     cv_begin(240, 40, C_BLACK);
     cv_text(4, 4, &FONT_L, "SONG", C_WHITE);
-    cv_text(76, 20, &FONT_S, arrangement_enabled ? "song mode" : "loop mode", arrangement_enabled ? SC[3] : RGB(118, 118, 126));
+    cv_text(76, 20, &FONT_S, arrangement_enabled ? "song mode" : "loop mode", arrangement_enabled ? SC[3] : RGB(141, 136, 125));
     fmt_int(b, song.g[G_BPM]);
     cv_text(236 - text_w(&FONT_S, b) - 28, 4, &FONT_S, b, C_WHITE);
-    cv_text(236 - 24, 4, &FONT_S, "bpm", RGB(118, 118, 126));
+    cv_text(236 - 24, 4, &FONT_S, "bpm", RGB(141, 136, 125));
     cv_text(236 - text_w(&FONT_S, song.playing ? "playing" : "stopped"), 20, &FONT_S,
-            song.playing ? "playing" : "stopped", song.playing ? SC[1] : RGB(118, 118, 126));
-    cv_rect(0, 39, 240, 1, RGB(26, 26, 30));
+            song.playing ? "playing" : "stopped", song.playing ? SC[1] : RGB(141, 136, 125));
+    cv_rect(0, 39, 240, 1, RGB(26, 25, 23));
     cv_blit(0, 0);
     for (i = 0; i < 5u; i++) {
         uint32_t pos = start + i;
@@ -57,14 +57,14 @@ static void song_screen_draw(void)
             uint16_t sc = SC[e->scene & 3u];
             int32_t w;
             fmt_int(b, (int32_t)pos + 1);
-            cv_text(4, 5, &FONT_S, b, selected ? C_WHITE : RGB(118, 118, 126));
-            cv_rect(30, 3, 22, 20, used ? sc : RGB(26, 26, 30));   /* the section tile */
+            cv_text(4, 5, &FONT_S, b, selected ? C_WHITE : RGB(141, 136, 125));
+            cv_rect(30, 3, 22, 20, used ? sc : RGB(26, 25, 23));   /* the section tile */
             b[0] = (char)('A' + e->scene); b[1] = 0;
             cv_text(37, 5, &FONT_S, b, used ? C_BLACK : sc);
             {
                 uint32_t eb = arr_entry_bars(&arrangement, pos);   /* (LOOP: the section's own length) */
                 w = (int32_t)eb * 120 / 64 + 4;             /* its length as a bar */
-                cv_rect(60, 9, w, 8, used ? (selected ? sc : RGB(54, 54, 60)) : RGB(26, 26, 30));
+                cv_rect(60, 9, w, 8, used ? (selected ? sc : RGB(59, 56, 50)) : RGB(26, 25, 23));
                 if (!e->bars) {
                     str_cpy(b, "loop ", 8);
                     fmt_int(b + 5, (int32_t)eb);
@@ -74,12 +74,12 @@ static void song_screen_draw(void)
                     str_cpy(b + str_len(b), e->bars == 1 ? " bar" : " bars", 8);
                 }
             }
-            cv_text(60 + w + 6, 5, &FONT_S, used ? b : "empty", selected ? C_WHITE : RGB(118, 118, 126));
+            cv_text(60 + w + 6, 5, &FONT_S, used ? b : "empty", selected ? C_WHITE : RGB(141, 136, 125));
             if (arrangement_clock.running && arrangement_clock.index == pos) {
                 cv_rect(60, 19, (int32_t)(arrangement_clock.bar + 1u) * w / (int32_t)arr_entry_bars(&arrangement, pos), 2, C_WHITE);
                 cv_rect(226, 9, 9, 9, SC[1]);
             }
-            if (selected) cv_rect(0, 1, 240, 1, RGB(54, 54, 60)), cv_rect(0, 24, 240, 1, RGB(54, 54, 60));
+            if (selected) cv_rect(0, 1, 240, 1, RGB(59, 56, 50)), cv_rect(0, 24, 240, 1, RGB(59, 56, 50));
         }
         cv_blit(0, 42 + 26u * i);
     }
@@ -91,11 +91,11 @@ static void song_screen_draw(void)
         static const char *const L[4] = {"entry", "section", "bars", "length"};
         for (i = 0; i < 4u; i++) {
             cv_rect((int32_t)i * 60 + 4, 6, 52, 3, SC[i]);
-            cv_text((int32_t)i * 60 + 30 - text_w(&FONT_S, L[i]) / 2, 12, &FONT_S, L[i], RGB(118, 118, 126));
+            cv_text((int32_t)i * 60 + 30 - text_w(&FONT_S, L[i]) / 2, 12, &FONT_S, L[i], RGB(141, 136, 125));
         }
     }
-    cv_text(4, 30, &FONT_S, "rec: store  oct+ x2: load", RGB(196, 196, 204));
-    cv_text(4, 45, &FONT_S, "edit x2: erase  save: songs", RGB(196, 196, 204));
+    cv_text(4, 30, &FONT_S, "rec: store  oct+ x2: load", RGB(201, 194, 177));
+    cv_text(4, 45, &FONT_S, "edit x2: erase  save: songs", RGB(201, 194, 177));
     cv_blit(0, 172);
 }
 
@@ -103,7 +103,7 @@ static void song_screen_draw(void)
  * 3 LOAD, 4 SAVE (GO: twice). A song is the four parts, the order and the loop (project.c song_go) */
 static void song_bank_draw(void)
 {
-    static const uint16_t SC[4] = {RGB(40, 124, 255), RGB(30, 204, 112), RGB(255, 198, 24), RGB(255, 98, 26)};
+    static const uint16_t SC[4] = {RGB(236, 230, 214), RGB(206, 158, 72), RGB(128, 144, 160), RGB(226, 32, 40)};
     static uint32_t previous;
     uint32_t i, sig = 0x5B4Eu + ui.sslot * 7u + 131u * song.playing;
     char b[16];
@@ -113,8 +113,8 @@ static void song_bank_draw(void)
     previous = ui.msg_t ? ~sig : sig;
     cv_begin(240, 40, C_BLACK);
     cv_text(4, 4, &FONT_L, "SONGS", C_WHITE);
-    cv_text(236 - text_w(&FONT_S, "save: back"), 20, &FONT_S, "save: back", RGB(118, 118, 126));
-    cv_rect(0, 39, 240, 1, RGB(26, 26, 30));
+    cv_text(236 - text_w(&FONT_S, "save: back"), 20, &FONT_S, "save: back", RGB(141, 136, 125));
+    cv_rect(0, 39, 240, 1, RGB(26, 25, 23));
     cv_blit(0, 0);
     for (i = 0; i < NSONG; i++) {
         uint32_t inf = song_info_of(i), k;
@@ -123,15 +123,15 @@ static void song_bank_draw(void)
         str_cpy(b, "SONG ", sizeof b);
         b[5] = (char)('1' + i);
         b[6] = 0;
-        cv_text(14, 14, &FONT_S, b, sel ? C_WHITE : RGB(118, 118, 126));
+        cv_text(14, 14, &FONT_S, b, sel ? C_WHITE : RGB(141, 136, 125));
         if (sel)
-            cv_rect(4, 20, 4, 4, C_WHITE), cv_rect(0, 4, 240, 1, RGB(54, 54, 60)), cv_rect(0, 39, 240, 1, RGB(54, 54, 60));
+            cv_rect(4, 20, 4, 4, C_WHITE), cv_rect(0, 4, 240, 1, RGB(59, 56, 50)), cv_rect(0, 39, 240, 1, RGB(59, 56, 50));
         if (!inf) {
-            cv_text(90, 14, &FONT_S, "empty", RGB(118, 118, 126));
+            cv_text(90, 14, &FONT_S, "empty", RGB(141, 136, 125));
         } else {
             for (k = 0; k < 4u; k++) {                  /* its parts, as the SONG screen draws them */
                 int used = (inf >> k) & 1u;
-                cv_rect(90 + (int32_t)k * 30, 11, 22, 20, used ? SC[k] : RGB(26, 26, 30));
+                cv_rect(90 + (int32_t)k * 30, 11, 22, 20, used ? SC[k] : RGB(26, 25, 23));
                 b[0] = (char)('A' + k);
                 b[1] = 0;
                 cv_text(97 + (int32_t)k * 30, 13, &FONT_S, b, used ? C_BLACK : SC[k]);
@@ -147,11 +147,11 @@ static void song_bank_draw(void)
         static const char *const L[4] = {"song", "erase", "load", "save"};
         for (i = 0; i < 4u; i++) {
             cv_rect((int32_t)i * 60 + 4, 6, 52, 3, SC[i]);
-            cv_text((int32_t)i * 60 + 30 - text_w(&FONT_S, L[i]) / 2, 12, &FONT_S, L[i], RGB(118, 118, 126));
+            cv_text((int32_t)i * 60 + 30 - text_w(&FONT_S, L[i]) / 2, 12, &FONT_S, L[i], RGB(141, 136, 125));
         }
     }
-    cv_text(4, 34, &FONT_S, "erase load save: twice", RGB(196, 196, 204));
-    cv_text(4, 50, &FONT_S, "song: parts order loop", RGB(118, 118, 126));
+    cv_text(4, 34, &FONT_S, "erase load save: twice", RGB(201, 194, 177));
+    cv_text(4, 50, &FONT_S, "song: parts order loop", RGB(141, 136, 125));
     cv_blit(0, 172);
 }
 static void song_bank_input(uint32_t pressed, uint32_t home)

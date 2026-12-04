@@ -138,7 +138,7 @@ static void vis_seg(int32_t x, int32_t y, int32_t w, int32_t h, int32_t t, int c
     static const uint8_t SEG[10] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};   /* gfedcba */
     uint32_t m = ch >= 0 && ch <= 9 ? SEG[ch] : 0u;
     int32_t hh = h / 2;
-    uint16_t off = RGB(18, 18, 21);
+    uint16_t off = RGB(20, 19, 17);
     cv_rect(x + t, y, w - 2 * t, t, m & 0x01 ? c : off);
     cv_rect(x + w - t, y + t, t, hh - t, m & 0x02 ? c : off);
     cv_rect(x + w - t, y + hh, t, hh - t, m & 0x04 ? c : off);
@@ -373,7 +373,7 @@ static void vis_spectrum(void)
 }
 static uint16_t vis_heat(uint32_t v)               /* 0..255: black, blue, green, yellow, white */
 {
-    static const uint16_t ST[5] = {RGB(0, 0, 0), RGB(40, 124, 255), RGB(30, 204, 112), RGB(255, 198, 24), RGB(255, 255, 255)};
+    static const uint16_t ST[5] = {RGB(0, 0, 0), RGB(128, 144, 160), RGB(206, 158, 72), RGB(226, 32, 40), RGB(236, 230, 214)};
     static const uint8_t AT[5] = {0, 77, 140, 204, 255};
     uint32_t k;
     v = (v + ((v * v) >> 8)) >> 1;                  /* (quiet parts a little darker: about v^1.4) */
@@ -402,7 +402,7 @@ static void vis_spectrogram(void)
 static void vis_lissajous(void)
 {
     uint32_t f, i;
-    static const uint16_t COLS[3] = {RGB(10, 66, 38), RGB(20, 136, 76), RGB(30, 204, 112)};
+    static const uint16_t COLS[3] = {RGB(59, 56, 50), RGB(141, 136, 125), RGB(236, 230, 214)};
     cv_rect(120, 30, 1, 180, C_LINE);
     cv_rect(30, 120, 180, 1, C_LINE);
     for (f = 0; f < 3u; f++) {                      /* the oldest first, dimmest */
@@ -423,7 +423,7 @@ static void vis_meters(void)
         char lab[2] = {(char)(i < 4u ? '1' + i : 'M'), 0};
         for (k = 0; k < 24u; k++) {
             int32_t y = 206 - (int32_t)k * 8;
-            uint16_t col = (int32_t)k < on ? (k < 18u ? c : k < 22u ? TE_COL[2] : RGB(255, 44, 52)) : TE_G1;
+            uint16_t col = (int32_t)k < on ? (k < 18u ? c : k < 22u ? TE_COL[2] : RGB(211, 18, 28)) : TE_G1;
             if ((int32_t)k == pk && pk > 0)
                 col = C_WHITE;
             cv_rect(x0, y - 5, 35, 6, col);
@@ -460,11 +460,11 @@ static void vis_lcd(void)
     cv_rect(88, 164, 5, 6, TE_COL[3]);
     vis_seg(100, 124, 26, 46, 5, (int)(beat % 4u + 1u), TE_COL[3]);
     for (k = 0; k < 4u; k++)
-        vis_ellipse(154 + (int32_t)k * 22, 144, 8, 8, song.playing && beat % 4u == k ? TE_COL[3] : RGB(40, 40, 46));
+        vis_ellipse(154 + (int32_t)k * 22, 144, 8, 8, song.playing && beat % 4u == k ? TE_COL[3] : RGB(42, 40, 36));
     for (i = 0; i < 4u; i++)
         for (k = 0; k < 14u; k++)
             cv_rect(18 + (int32_t)k * 15, 186 + (int32_t)i * 12, 13, 9,
-                    (int32_t)k < vs.lvl[i] * 14 / 1000 + (vs.lvl[i] > 0) ? TE_COL[i] : RGB(30, 30, 34));
+                    (int32_t)k < vs.lvl[i] * 14 / 1000 + (vs.lvl[i] > 0) ? TE_COL[i] : RGB(32, 30, 27));
 }
 static void vis_bounce(void)
 {
@@ -472,7 +472,7 @@ static void vis_bounce(void)
     for (i = 0; i < 4u; i++) {
         int32_t x = 36 + (int32_t)i * 56, h = vs.bh[i], y = 196 - h * 45 / 2560, sh = 16 - h / 512;
         int32_t sq = h < 512 && vs.bv[i] < 0 ? 4 : 0;   /* squashed as it lands */
-        vis_ellipse(x, 205, sh < 4 ? 4 : sh, 3, RGB(30, 30, 34));
+        vis_ellipse(x, 205, sh < 4 ? 4 : sh, 3, RGB(32, 30, 27));
         vis_ellipse(x, y, 16 + sq, 16 - sq, TE_COL[i]);
         {
             char lab[2] = {(char)('1' + i), 0};
@@ -489,7 +489,7 @@ static void vis_orbit(void)
     for (i = 0; i < 4u; i++) {
         uint32_t a = (bq * 4u / PER[i]) - 256u;     /* a turn = 1024: per beats, from the top */
         int32_t pr = 4 + vs.lvl[i] * 8 / 1000;
-        vis_circle(120, 120, RAD[i], RGB(36, 36, 42));
+        vis_circle(120, 120, RAD[i], RGB(42, 40, 36));
         for (k = 1; k < 7u; k++) {                  /* its trail */
             uint32_t ak = a - k * 13u;
             vis_ellipse(120 + ((icos(ak) * RAD[i]) >> 15), 120 + ((isin(ak) * RAD[i]) >> 15), 2, 2,
@@ -613,7 +613,7 @@ static void vu_meter(int32_t x0, const char *ch, int32_t amp, int lamp)
 static void vis_reel(void)
 {
     track_t *ts = TSEL;
-    uint32_t s, x, y, i, playing = song.playing, slen = trk_len(ts), spos = ts->seq_idx % slen, ready = arrangement_ready();
+    uint32_t s, i, playing = song.playing, slen = trk_len(ts), spos = ts->seq_idx % slen, ready = arrangement_ready();
     uint32_t bar = playing ? spos / 16u + 1u : 1u, a = playing ? (ui.frame * 12u) & 1023u : 0u;
     int32_t done = playing ? (int32_t)(spos * 1000u / slen) : 0, pack[2];
     uint16_t lit = playing ? C_WHITE : TE_G3;

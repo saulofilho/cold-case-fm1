@@ -19,14 +19,14 @@ static void op_box(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c);
 static int on_drum_page(void) { return !ui.home && cur_page()->scope == SC_DRUM; }
 
 /* ---------------------------------------------------------------- style --- */
-#define TE_G1 RGB(26, 26, 30)            /* tiles */
-#define TE_G2 RGB(54, 54, 60)            /* empty steps, dial tracks */
-#define TE_G3 RGB(118, 118, 126)         /* labels */
-#define TE_G4 RGB(196, 196, 204)         /* secondary text */
-#define TE_RED RGB(255, 44, 52)          /* recording, erasing */
-static const uint16_t TE_COL[4] = {RGB(40, 124, 255), RGB(30, 204, 112), RGB(236, 236, 240), RGB(255, 98, 26)};
-static const uint16_t TE_MID[4] = {RGB(26, 82, 170), RGB(20, 136, 76), RGB(150, 150, 156), RGB(170, 66, 18)};
-static const uint16_t TE_DIM[4] = {RGB(14, 40, 86), RGB(10, 66, 38), RGB(72, 72, 78), RGB(86, 32, 8)};
+#define TE_G1 RGB(26, 25, 23)            /* tiles */
+#define TE_G2 RGB(59, 56, 50)            /* empty steps, dial tracks */
+#define TE_G3 RGB(141, 136, 125)         /* labels */
+#define TE_G4 RGB(201, 194, 177)         /* secondary text */
+#define TE_RED RGB(211, 18, 28)          /* recording, erasing */
+static const uint16_t TE_COL[4] = {RGB(236, 230, 214), RGB(206, 158, 72), RGB(128, 144, 160), RGB(226, 32, 40)};
+static const uint16_t TE_MID[4] = {RGB(150, 145, 133), RGB(132, 100, 44), RGB(82, 92, 104), RGB(146, 20, 26)};
+static const uint16_t TE_DIM[4] = {RGB(72, 69, 62), RGB(66, 50, 22), RGB(40, 46, 54), RGB(74, 12, 14)};
 #define TE_DRUM TE_COL[3]
 
 static void te_disc(int32_t cx, int32_t cy, int32_t r, uint16_t c)     /* filled circle */
