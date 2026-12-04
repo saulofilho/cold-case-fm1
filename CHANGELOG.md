@@ -9,7 +9,15 @@
 - GEN on track 1 over a noir plan writes an upright's line: the bass note on each chord's one, the fifth or the octave
   on the "and" of two, a half-step approach on the last beat into the next chord, the notes ringing between; DENS
   makes it walk; DRIFT walks a chord's bar again as it comes round. G1 to C3.
-- `tests/noirgen_test.c`.
+- GEN on track 2 over a noir plan comps like a pianist: rootless four-note voicings of each chord (third, fifth,
+  seventh, the tension; the altered dominant's b9 and b13), close, each the inversion that moves least, G3 to D5; on
+  the one or pushed to the "and" of four before it, again on the "and" of three, DENS on the "and" of two too; each hit
+  rings a few steps, a little late (about 22 ms at 76 BPM), softer after the first, rolled (STRUM set to 9 ms when it
+  was 0). DRIFT comps a chord's bar again.
+- GEN on track 3 over a noir plan: the lead's motif and form fitted to the chords (a chord tone on every beat, the
+  chord's own notes between: B over the V, Db over the bII), held like a muted trumpet, a breath at the end of every
+  second bar, the phrase ending on the tonic or the ninth.
+- `tests/noirgen_test.c`: the plans, the bass, the piano's voicings and rhythm, the horn's notes and breaths.
 
 ## Unreleased (Phase 3: the band)
 

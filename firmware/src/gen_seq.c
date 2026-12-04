@@ -333,6 +333,170 @@ static void gen_bass_noir(track_t *t)
         prev = gen_nbass_span(t, a, prev);
 }
 
+/* ---- PIANO, noir: comping over the noir plan (COLD CASE, track 2) ----
+ * Rootless voicings (the bass has the root): third, fifth, seventh and the tension (the altered dominant: third,
+ * seventh, b9, b13; maj7(#11): third, fifth, seventh, #11), four notes in close position between G3 and D5, each
+ * voicing the inversion that moves least from the one before. The rhythm, each chord: on the one, or pushed to the
+ * "and" of four before it (DENS: more often); again on the "and" of three; DENS: on the "and" of two too. Each hit
+ * rings a few steps and stops (a pianist's hands), a little late (5 .. 9 / 64 of a step: ~22 ms at 76 BPM), softer
+ * after the first; the chords rolled (STRUM, set to 9 ms when it was 0). DRIFT: a chord's bar comped again */
+static int nq_has(const nchord_t *c, int32_t n)      /* note n is a tone of chord c (its tensions too) */
+{
+    int32_t p = (((n - gk.root - c->root) % 12) + 12) % 12, k;
+    for (k = 0; k < 5; k++)
+        if (p == NQ_TONE[c->q][k] % 12)
+            return 1;
+    return c->q == NQ_7B9B13 && p == NQ_ALT % 12;
+}
+static void nc_voicing(const nchord_t *c, const int32_t *prev, int32_t *out)   /* four notes, close, nearest prev */
+{
+    static const uint8_t PICK[NQ_COUNT][4] = {
+        {1, 2, 3, 4}, {1, 2, 3, 4}, {1, 2, 3, 4}, {1, 2, 3, 4}, {1, 2, 3, 4},   /* 3 5 7 9 (m7: 11) */
+        {1, 3, 4, 5}, {1, 2, 3, 4}, {0, 1, 2, 3}, {1, 2, 3, 4}};              /* 7(b9b13): 3 7 b9 b13; dim7: all four */
+    int32_t pcs[4], best[4], bestd = 1 << 20, k, rot, lo = 55 + gen_oct(), hi = 74 + gen_oct(), base;
+    for (k = 0; k < 4; k++) {
+        uint32_t j = PICK[c->q][k];
+        pcs[k] = (gk.root + c->root + (j == 5u ? NQ_ALT : NQ_TONE[c->q][j])) % 12;
+    }
+    for (k = 1; k < 4; k++)                          /* (in pitch-class order: each rotation a close voicing) */
+        for (rot = k; rot > 0 && pcs[rot - 1] > pcs[rot]; rot--) {
+            int32_t x = pcs[rot];
+            pcs[rot] = pcs[rot - 1];
+            pcs[rot - 1] = x;
+        }
+    memcpy(best, prev, sizeof best);                 /* (none fits: as before) */
+    for (rot = 0; rot < 4; rot++)                     /* each inversion, each octave that fits */
+        for (base = (lo / 12 - 1) * 12; base <= hi; base += 12) {   /* (octaves: C .. B over base) */
+            int32_t v[4], d = 0, n = base + ((pcs[rot] % 12) + 12) % 12;
+            for (k = 0; k < 4; k++) {
+                int32_t x = base + ((pcs[(rot + k) % 4] % 12) + 12) % 12;
+                while (k && x <= v[k - 1])
+                    x += 12;
+                if (!k)
+                    x = n;
+                v[k] = x;
+            }
+            if (v[0] < lo || v[3] > hi)
+                continue;
+            for (k = 0; k < 4; k++)
+                d += prev[k] > v[k] ? prev[k] - v[k] : v[k] - prev[k];
+            d = d * 4 + (int32_t)(rng() & 3u);          /* (a tie: either) */
+            if (d < bestd) {
+                bestd = d;
+                memcpy(best, v, sizeof best);
+            }
+        }
+    memcpy(out, best, sizeof best);
+}
+static void nc_hit(track_t *t, uint32_t i, const int32_t *v, uint32_t lvl, uint32_t ring, uint32_t e)
+{
+    uint32_t k, j;
+    step_t *s = &t->step[i];
+    memset(s, 0, sizeof *s);
+    s->time = ST_NOTE;
+    s->n = 4;
+    for (k = 0; k < 4u; k++) {
+        s->note[k] = (uint8_t)clamp(v[k], 0, 127);
+        s->lvl |= (uint8_t)((lvl & 3u) << (2u * k));
+    }
+    t->micro[i] = (int8_t)(5 + (int32_t)(rng() % 5u));   /* (late: a player, not the grid) */
+    for (j = i + 1u; j < e && j <= i + ring; j++)
+        if (t->step[j].time != ST_NOTE) {
+            t->step[j] = *s;
+            t->step[j].time = ST_TIE;
+        }
+}
+static int32_t nc_prev[4] = {60, 63, 67, 70};          /* the last voicing written */
+static void gen_comp_span(track_t *t, uint32_t a)
+{
+    const nchord_t *c = &gk.nc[gk_span(a)];
+    uint32_t e = nb_span_end(a), len = e - a, i, dens = (uint32_t)clamp(song.g[G_GNDENS], 0, 127);
+    int32_t v[4];
+    if (len >= 8u && e < GK_LEN && t->step[e].time == ST_TIE)
+        e -= 2u;                                     /* (the next chord pushed into this bar's end: left as it is) */
+    for (i = a; i < e; i++) {
+        memset(&t->step[i], 0, sizeof t->step[i]);
+        t->step[i].time = ST_REST;
+        t->step[i].note[0] = (uint8_t)clamp(nc_prev[0], 0, 127);
+        t->micro[i] = 0;
+    }
+    nc_voicing(c, nc_prev, v);
+    memcpy(nc_prev, v, sizeof v);
+    if (a >= 2u && len >= 8u && rng() % 127u < 20u + dens / 2u) {
+        nc_hit(t, a - 2u, v, LV_NORM, 5u, e);         /* pushed: the "and" of four before (it rings over the bar line) */
+        t->step[a - 2u].flags |= SF_ACCENT;
+    } else {
+        nc_hit(t, a, v, LV_NORM, len >= 8u ? 3u + rng() % 4u : len - 1u, e);
+    }
+    if (len >= 8u && dens >= 64u && rng() % 2u)
+        nc_hit(t, a + 6u, v, LV_SOFT, 1u + rng() % 2u, e);     /* the "and" of two */
+    if (len >= 12u && rng() % 10u < 7u)
+        nc_hit(t, a + 10u, v, LV_SOFT, 2u + rng() % 3u, e);    /* again on the "and" of three */
+}
+static void gen_comp_noir(track_t *t)
+{
+    uint32_t a;
+    if (!t->p[P_STRUM])
+        t->p[P_STRUM] = 9;                           /* (rolled: ~9 ms a note, low to high) */
+    nc_prev[0] = 60, nc_prev[1] = 63, nc_prev[2] = 67, nc_prev[3] = 70;
+    for (a = 0; a < GK_LEN; a++)                    /* (from rest: no push left from before) */
+        t->step[a].time = ST_REST;
+    for (a = 0; a < GK_LEN; a = nb_span_end(a))
+        gen_comp_span(t, a);
+}
+
+/* ---- HORN, noir: the lead's motif over the noir plan (COLD CASE, track 3) ----
+ * The lead's motif and form (above), each note then fitted to the chord sounding: on the beats a chord tone (its
+ * tensions too), between them the key's scale with the chord's own notes in place of their neighbours (B over the V,
+ * Db over the bII). A muted trumpet holds its notes (ties up to the next) and breathes: the last beat of every second
+ * bar is rest. The phrase ends on the tonic or, now and then, the ninth */
+static int32_t nh_fit(int32_t n, uint32_t step, int beat)
+{
+    const nchord_t *c = &gk.nc[gk_span(step)];
+    int32_t d;
+    if (nq_has(c, n))
+        return n;
+    if (beat) {                                      /* the nearest chord tone */
+        for (d = 1; d < 4; d++) {
+            if (nq_has(c, n - d))
+                return n - d;
+            if (nq_has(c, n + d))
+                return n + d;
+        }
+        return n;
+    }
+    return nq_has(c, n - 1) ? n - 1 : nq_has(c, n + 1) ? n + 1 : n;
+}
+static void gen_horn_bar_fit(track_t *t, uint32_t b)
+{
+    uint32_t a = b * 16u, i, last = (b + 1u) * 16u >= GK_LEN, li = 0;
+    int32_t held = -1, lo = 58 + gen_oct(), hi = lo + 21;
+    for (i = 0; i < 16u && a + i < NSTEP; i++) {
+        step_t *s = &t->step[a + i];
+        if (s->time == ST_NOTE && s->n) {
+            int32_t n = gk_fold(nh_fit(s->note[0], a + i, i % 4u == 0u), lo, hi);
+            s->note[0] = (uint8_t)n;
+            held = n;
+            li = i;
+        } else if (held >= 0) {
+            s->time = ST_TIE;                        /* (held, up to the next) */
+            s->n = 0;
+            s->note[0] = (uint8_t)held;
+        }
+    }
+    if (last && held >= 0 && rng() % 3u == 0u) {     /* the end: the ninth instead of the tonic, now and then */
+        int32_t n = gk_fold(gk.root + 2 + 12 * (held / 12), lo, hi);
+        t->step[a + li].note[0] = (uint8_t)n;
+        for (i = li + 1u; i < 16u; i++)
+            if (t->step[a + i].time == ST_TIE)
+                t->step[a + i].note[0] = (uint8_t)n;
+    }
+    if ((b & 1u) || last)                            /* a breath: the bar's last beat */
+        for (i = 12u; i < 16u; i++)
+            if (t->step[a + i].time == ST_TIE)
+                t->step[a + i].time = ST_REST;
+}
+
 /* ---- LINE ---- */
 static int32_t gen_line_tone(uint32_t c, int32_t prev, int32_t lo, int32_t hi, int32_t not)
 {
@@ -473,6 +637,8 @@ static int32_t gen_lead_bar(track_t *t, uint32_t b, int32_t prev, uint32_t var)
         if (!i && rng() % 127u < (uint32_t)song.g[G_GNACC] * 2u)
             s->flags |= SF_ACCENT;
     }
+    if (gk.nc)
+        gen_horn_bar_fit(t, b);                      /* (COLD CASE: the horn over a noir plan) */
     return first < 0 ? prev : first;
 }
 static uint32_t gen_lead_var(uint32_t b)             /* the form: which bars vary (0 A, 1 2 B, 3 A') */
@@ -509,7 +675,10 @@ static void gen_new(track_t *t)                      /* NEW, ON, a key: the trac
         else
             gen_bass(t);
     } else if (ti == 1u) {
-        gen_line(t);
+        if (gk.nc)
+            gen_comp_noir(t);
+        else
+            gen_line(t);
     } else {
         gen_lead_motif();
         gen_lead(t);
@@ -565,6 +734,14 @@ static void gen_tick(track_t *t, uint32_t idx)
             gen_bass_pick(sl);
             for (k = sl; k < GK_LEN; k += 16u)
                 gen_bass_step(t, k);
+        }
+    } else if (ti == 1u && gk.nc) {                  /* PIANO, noir: a chord's bar comped again */
+        if (idx < GK_LEN && idx == gk_span(idx) * GK_CST && rng() % 16129u < c * c * 4u) {
+            const step_t *h = &t->step[idx ? idx - 1u : GK_LEN - 1u];
+            if (h->n == 4u)
+                for (k = 0; k < 4u; k++)
+                    nc_prev[k] = h->note[k];
+            gen_comp_span(t, idx);
         }
     } else if (ti == 1u) {                           /* LINE: the chord's tone again */
         if (idx % GK_CST == 0u && idx < GK_LEN && rng() % 16129u < c * c * 4u) {

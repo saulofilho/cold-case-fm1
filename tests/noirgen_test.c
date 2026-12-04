@@ -141,6 +141,101 @@ int main(void)
         ck(gk_ui.cst == 4u && ok, "a one-bar loop: a chord a beat, its bass note on it, the approach on its \"and\"");
         t->p[P_SLEN] = 64;
     }
+    /* PIANO (track 2): rootless voicings of the chord sounding, close, voice-led, on the one (or pushed), again on the
+     * "and" of three, late, rolled */
+    {
+        static const char *const NAME[4] = {"NOIR", "CLICHE", "NEAPOL", "PASSING"};
+        uint32_t p;
+        track_t *pt = &trk[1];
+        pt->p[P_STRUM] = 0;
+        song.g[G_GNDENS] = 70;
+        for (p = 0; p < 4u; p++) {
+            uint32_t ok_tone = 1, ok_reg = 1, ok_close = 1, ok_late = 1, ok_start = 1, hits = 0, restr = 0, bars = 0, moves = 0, diff = 0;
+            double move = 0;
+            static step_t first[NSTEP];
+            song.g[G_GKPROG] = (int16_t)(6u + p);
+            for (r = 0; r < 30u; r++) {
+                int32_t last[4] = {-1, -1, -1, -1};
+                gen_new(pt);
+                if (!r)
+                    memcpy(first, pt->step, sizeof first);
+                else
+                    diff += memcmp(first, pt->step, sizeof(step_t) * 64u) != 0;
+                for (k = 0; k < 4u; k++) {
+                    const step_t *o = &pt->step[k * 16u], *pu = k ? &pt->step[k * 16u - 2u] : o;
+                    ok_start &= o->time == ST_NOTE || (k && pu->time == ST_NOTE && o->time == ST_TIE);
+                    restr += pt->step[k * 16u + 10u].time == ST_NOTE;
+                    bars++;
+                }
+                for (i = 0; i < 64u; i++) {
+                    const step_t *st = &pt->step[i];
+                    uint32_t ch = (i + 2u) % 16u == 0u && st->time == ST_NOTE && i + 2u < 64u && pt->step[i + 2u].time == ST_TIE ? (i + 2u) / 16u : i / 16u;
+                    if (st->time != ST_NOTE)
+                        continue;
+                    hits++;
+                    ok_late &= pt->micro[i] >= 5 && pt->micro[i] <= 9;
+                    ok_close &= st->n == 4u && st->note[3] - st->note[0] <= 12 && st->note[0] < st->note[1] && st->note[1] < st->note[2] && st->note[2] < st->note[3];
+                    for (k = 0; k < st->n; k++) {
+                        ok_tone &= nq_has(&gk.nc[ch % 4u], st->note[k]);
+                        ok_reg &= st->note[k] >= 55u && st->note[k] <= 74u;
+                    }
+                    if (last[0] >= 0 && memcmp(st->note, first, 0) == 0) {
+                        int32_t d = 0;
+                        for (k = 0; k < 4u; k++)
+                            d += abs((int32_t)st->note[k] - last[k]);
+                        move += d, moves++;
+                    }
+                    for (k = 0; k < 4u; k++)
+                        last[k] = st->note[k];
+                }
+            }
+            snprintf(nm, sizeof nm, "PIANO %s: every note a tone of its chord (rootless, tensions); G3 .. D5; four close", NAME[p]);
+            ck(ok_tone && ok_reg && ok_close, nm);
+            snprintf(nm, sizeof nm, "PIANO %s: a hit on each chord's one or pushed before it; the \"and\" of three in %u of %u bars", NAME[p], restr, bars);
+            ck(ok_start && restr > bars / 2u && restr < bars, nm);
+            snprintf(nm, sizeof nm, "PIANO %s: voice-led (%.1f semitones a voicing, all four voices), late 5..9/64, never twice the same (%u)",
+                     NAME[p], moves ? move / moves : 0, diff);
+            ck(ok_late && moves && move / moves < 10.0 && diff >= 10u, nm);
+        }
+        ck(pt->p[P_STRUM] == 9, "PIANO: rolled (STRUM 9 ms, as it was 0)");
+    }
+    /* HORN (track 3): the motif fitted to the noir chords, held, breathing, in its register */
+    {
+        static const char *const NAME[4] = {"NOIR", "CLICHE", "NEAPOL", "PASSING"};
+        uint32_t p;
+        track_t *ht = &trk[2];
+        song.g[G_GNDENS] = 60;
+        for (p = 0; p < 4u; p++) {
+            uint32_t ok_beat = 1, ok_reg = 1, ok_mono = 1, ok_breath = 1, notes = 0, ties = 0, out = 0;
+            song.g[G_GKPROG] = (int16_t)(6u + p);
+            for (r = 0; r < 30u; r++) {
+                gen_new(ht);
+                for (i = 0; i < 64u; i++) {
+                    const step_t *st = &ht->step[i];
+                    const nchord_t *c = &gk.nc[i / 16u];
+                    if (st->time == ST_TIE)
+                        ties++;
+                    if (st->time != ST_NOTE)
+                        continue;
+                    notes++;
+                    ok_mono &= st->n == 1u;
+                    ok_reg &= st->note[0] >= 58u && st->note[0] <= 79u;
+                    if (i % 4u == 0u)
+                        ok_beat &= nq_has(c, st->note[0]);
+                    else if (!nq_has(c, st->note[0]) && !((SCALE_MASK[2] >> (st->note[0] % 12u)) & 1u))
+                        out++;                       /* (neither the chord's nor the key's) */
+                }
+                for (k = 1; k < 4u; k += 2u)
+                    for (i = 12u; i < 16u; i++)
+                        ok_breath &= ht->step[k * 16u + i].time != ST_TIE;
+            }
+            snprintf(nm, sizeof nm, "HORN %s: on the beats a chord tone; one note at a time; Bb3 .. G5 (%u notes, %u off the key and the chord)",
+                     NAME[p], notes, out);
+            ck(ok_beat && ok_reg && ok_mono && notes > 30u * 4u && out == 0u, nm);
+            snprintf(nm, sizeof nm, "HORN %s: held (%.1f tied steps a note), a breath at the end of every second bar", NAME[p], (double)ties / notes);
+            ck(ties > notes && ok_breath, nm);
+        }
+    }
     /* the diatonic plans are as they were */
     song.g[G_GKPROG] = 1;
     gk_load();
