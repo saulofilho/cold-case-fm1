@@ -74,7 +74,7 @@
   <div id="help" hidden><p id="help-head"></p><ol id="help-list"></ol></div>
   <pre id="log"></pre>
   <a class="ed" href="../editor/" data-t="editor"></a>
-  <p class="small"><a href="../editor/coldcase-editor.html" download="coldcase-editor-0.6.html" data-t="edOffline"></a></p>
+  <p class="small"><a href="../editor/coldcase-editor.html" download="coldcase-editor-0.6.1.html" data-t="edOffline"></a></p>
   <hr>
   <p class="small" data-t="direct"></p>
   <p class="small" data-t="beta"></p>
@@ -612,7 +612,7 @@ const sayK = (k, arg = "") => { lastKey = k; lastArg = arg; $("status").textCont
 const say = (txt) => { lastKey = null; $("status").textContent = txt; };
 const log = (t) => { $("log").textContent += t + "\n"; };
 let image = null;
-const meta = {"version": "0.6", "product": "FM-1_1955", "pkg": "../../firmware/coldcase-0.6.fwsc", "sha256": "6a8b17e9e1a3d7ed0440e7b65a622c730b8c53bdd5e1482605529b61243f6328"};
+const meta = {"version": "0.6.1", "product": "FM-1_1955", "pkg": "../../firmware/coldcase-0.6.1.fwsc", "sha256": "e1608c1ef70e0d7c2f892ca9e1360d81af5aa306fa3a23b84818b2b48698f695"};
 
 let writing = false;
 const lockAll = (on) => {

@@ -22,7 +22,7 @@ A black-and-white city, at night, in the rain. A noir jazz band plays the case.<
 
 ---
 
-> **Status: 0.6 beta.** The band, the six scenes, the case, RAIN, RED INK, STAKEOUT and the effect pads all run on
+> **Status: 0.6.1 beta.** The band, the six scenes, the case, RAIN, RED INK, STAKEOUT and the effect pads all run on
 > the FM-1. Still to come: key pressure into the scene, THE CHASE, factory cases and the guide (see
 > [the road](#the-road)). It installs from the official firmware and goes back to it.
 
@@ -244,7 +244,7 @@ On a Mac with Docker Desktop, the JieLi toolchain (`tools/get_toolchain.sh`) and
 
 ```
 PATH=$PWD/.venv/bin:$PATH PYTHON=$PWD/.venv/bin/python AC79_SDK=/path/to/fw-AC79_AIoT_SDK ./build.sh
-./build.sh --release 0.6                       # a release build: the version string "0.6 BETA"
+./build.sh --release 0.6.1                     # a release build: the version string "0.6.1 BETA"
 ```
 
 The package is `build/coldcase.fwsc`. The host tests (over 50 groups: every voice and scene rendered and measured,
