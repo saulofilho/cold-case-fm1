@@ -320,6 +320,11 @@ enum { SC_OFFICE, SC_ALLEY, SC_CAR, SC_CLUB, SC_INTERROGATION, SC_CEMETERY };
 static const char *const SC_NAME[SC_N] = {"OFFICE", "ALLEY", "CAR", "CLUB", "INTERROGATION", "CEMETERY"};
 static uint8_t sc_pick, sc_scene = SC_ALLEY;
 static uint8_t sc_stake;         /* STAKEOUT on (stakeout.c): the scene caption says so */
+/* THE CHASE (chase.c sets these; all 0 while it is off): the road's bend at the horizon (px, + right), the suspect's
+ * blinker (-1 left, 1 right, 0 none) and the game on (the tail lights take the red ink, the mirror none) */
+static int32_t ca_bend;
+static int8_t ca_blink;
+static uint8_t ca_chase;
 static uint8_t sc_ev;            /* the city sounds the scenes ask for (ui_vis.c hands them to city.c): */
 #define SC_EV_BELL 1u            /*   the cemetery: a toll on every bar */
 #define SC_EV_SIREN 2u           /*   the car: a siren behind, when the scene opens */
@@ -343,7 +348,8 @@ static void sc_pitches(uint32_t bass, uint32_t piano, uint32_t horn)
  * the clock (ms). A scene that was not drawn for a second counts as opened again: its caption shows */
 static void sc_feed(int32_t beat_q8, uint32_t kick, int drum_hit, int red_on, uint32_t rain, uint32_t bolts, uint32_t now_ms)
 {
-    uint32_t scene = sc_pick ? sc_pick - 1u : (uint32_t)(beat_q8 < 0 ? 0 : beat_q8) / (256u * 4u * SC_BARS) % SC_N;
+    uint32_t scene = ca_chase ? (uint32_t)SC_CAR                /* (THE CHASE keeps the CAR, also in CASE) */
+                   : sc_pick ? sc_pick - 1u : (uint32_t)(beat_q8 < 0 ? 0 : beat_q8) / (256u * 4u * SC_BARS) % SC_N;
     if (now_ms - sc.last_ms > 1000u || !sc.cap_until || scene != sc_scene) {
         sc.cap_until = now_ms + SC_CAP_MS;              /* (a scene that opens: its caption) */
         if (scene == SC_CAR)
@@ -490,6 +496,11 @@ static void scene_office(int step)
 static struct { int8_t x, y; } ca_drop[CA_DROPS];               /* drops on the glass (y 0: none) */
 static int32_t ca_wa = 1012;                                    /* the wipers' angle a frame ago */
 static const int8_t CA_PIV[2] = {30, 80};                       /* their pivots' x, at the glass's foot */
+static int32_t ca_cx(int32_t y)                                 /* the road's centre on row y: it bends far off */
+{
+    int32_t t = CA_GB - y;
+    return 60 + ca_bend * t * t / ((CA_GB - CA_HZ) * (CA_GB - CA_HZ));
+}
 static int ca_beam(int32_t x, int32_t y)                       /* the headlights: a wedge up the road */
 {
     int32_t h = y - CA_HZ, dx = x - 60;
@@ -515,38 +526,54 @@ static void scene_car(int step)
     sc_cls(SC_INK);
     /* outside: the road into the dark, the beams on it, the car ahead in them */
     for (y = CA_HZ + 1; y < CA_GB; y++) {
-        int32_t h = y - CA_HZ, edge = h * 2 + 6;
-        for (x = 60 - edge; x <= 60 + edge; x++)
+        int32_t h = y - CA_HZ, edge = h * 2 + 6, cx = ca_cx(y);  /* (the beams go straight; the road may bend away) */
+        for (x = cx - edge; x <= cx + edge; x++)
             if (ca_beam(x, y))
                 sc_dp(x, y, 1 + h / 9, SC_PAPER);
-        sc_dp(60 - edge, y, 10, SC_PAPER);                      /* the kerbs */
-        sc_dp(60 + edge, y, 10, SC_PAPER);
+        sc_dp(cx - edge, y, ca_chase ? 16 : 10, SC_PAPER);     /* the kerbs (the chase: solid, the bend must read) */
+        sc_dp(cx + edge, y, ca_chase ? 16 : 10, SC_PAPER);
+        if (ca_chase && !((y + (sc.beat_q8 >> 3)) % 7)) {       /* the chase: reflector posts, coming on with the tempo */
+            sc_rect(cx - edge - 2 - h / 8, y - 1 - h / 10, 1 + h / 12, 2 + h / 10, SC_PAPER);
+            sc_rect(cx + edge + 2, y - 1 - h / 10, 1 + h / 12, 2 + h / 10, SC_PAPER);
+        }
         if (((y + (sc.beat_q8 >> 4)) / 4) & 1)                  /* the centre line, coming on with the tempo */
-            sc_dp(60, y, 4 + h / 4, SC_PAPER);
+            sc_dp(cx, y, 4 + h / 4, SC_PAPER);
     }
     for (x = 0; x < SC_W; x += 9)                               /* the city, far off: lit windows */
         for (y = 30; y < CA_HZ; y += 4)
             if (((x * 7 + y * 13) % 11) < 3)
                 sc_px(x + (y & 3), y, SC_PAPER);
     {
-        int32_t body[8] = {40, 58, 80, 58, 82, 72, 38, 72};
-        int32_t roof[8] = {46, 48, 74, 48, 78, 58, 42, 58};
+        int32_t o = ca_cx(60) - 60;                             /* (the suspect keeps to the road) */
+        int32_t body[8] = {40 + o, 58, 80 + o, 58, 82 + o, 72, 38 + o, 72};
+        int32_t roof[8] = {46 + o, 48, 74 + o, 48, 78 + o, 58, 42 + o, 58};
         sc_mclr();
         sc_mpoly(roof, 4);
         sc_mpoly(body, 4);
-        sc_mrect(40, 72, 6, 3);                                 /* the tyres */
-        sc_mrect(74, 72, 6, 3);
+        sc_mrect(40 + o, 72, 6, 3);                             /* the tyres */
+        sc_mrect(74 + o, 72, 6, 3);
         sc_sil(LIT_UP, 1, 16);
         for (y = 50; y < 57; y++)                               /* its rear window, the beams on it */
             for (x = 48 - (57 - y) / 3; x <= 72 + (57 - y) / 3; x++)
-                sc_dp(x, y, 4, SC_PAPER);
+                sc_dp(x + o, y, 4, SC_PAPER);
         for (y = 60; y < 72; y++)                               /* its back in the beams */
             for (x = 40; x < 81; x++)
-                sc_dp(x, y, 3, SC_PAPER);
-        sc_rect(41, 61, 6, 3, SC_PAPER);                        /* its tail lights */
-        sc_rect(74, 61, 6, 3, SC_PAPER);
-        sc_rect(53, 66, 14, 3, SC_INK);                         /* the plate */
-        sc_box(53, 66, 14, 3, SC_PAPER);
+                sc_dp(x + o, y, 3, SC_PAPER);
+        if (ca_chase) {                                         /* the chase: its tail lights are the red ink; the
+                                                                 * blinker flashes paper, a lamp wider, on that side */
+            uint32_t bl = ca_blink < 0 ? 1u : ca_blink > 0 ? 2u : 0u;
+            sc_rect(41 + o, 61, 6, 3, SC_BLOOD);
+            sc_rect(74 + o, 61, 6, 3, SC_BLOOD);
+            if (bl == 1u)
+                sc_rect(38 + o, 60, 9, 5, SC_PAPER);
+            if (bl == 2u)
+                sc_rect(74 + o, 60, 9, 5, SC_PAPER);
+        } else {
+            sc_rect(41 + o, 61, 6, 3, SC_PAPER);                /* its tail lights */
+            sc_rect(74 + o, 61, 6, 3, SC_PAPER);
+        }
+        sc_rect(53 + o, 66, 14, 3, SC_INK);                     /* the plate */
+        sc_box(53 + o, 66, 14, 3, SC_PAPER);
     }
     /* the drops on the glass: more in harder rain; the wipers wipe what they cross */
     if (step) {
@@ -597,7 +624,7 @@ static void scene_car(int step)
     sc_rect(44, CA_GY + 1, 32, 9, SC_INK);
     sc_box(44, CA_GY + 1, 32, 9, SC_PAPER);
     sc_line(60, 0, 60, CA_GY, 16, SC_PAPER);
-    if (sc.red) {
+    if (sc.red && !ca_chase) {                                  /* (the chase: the red is the suspect's) */
         int32_t sx = (sc.beat_q8 & 128) ? 52 : 66;
         sc_rect(sx - 3, CA_GY + 3, 7, 5, SC_BLOOD);
         sc_px(sx - 4, CA_GY + 5, SC_BLOOD);
@@ -1092,7 +1119,12 @@ static void sc_frame(uint32_t band, int step)
         DRAW[n](step);
         sc_fog();
         t[6] = (char)('1' + n);
-        if (sc_stake) {                                 /* "STAKEOUT \xB7 CAR" */
+        if (ca_chase) {                                 /* "THE CHASE" */
+            static const char TC[] = "THE CHASE";
+            for (i = 0; TC[i]; i++)
+                t[i] = TC[i];
+            nm = "";
+        } else if (sc_stake) {                                 /* "STAKEOUT \xB7 CAR" */
             static const char SO[] = "STAKEOUT \xB7 ";
             for (i = 0; SO[i]; i++)
                 t[i] = SO[i];

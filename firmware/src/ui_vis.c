@@ -11,6 +11,7 @@
  * (voice.c vis_hit) and the transport clock. Everything is drawn in the main loop, every other frame, in two
  * bands of 120 rows (the canvas holds 124): no cost to the audio. */
 #include "cc_scene.c"                               /* COLD CASE: the scene engine and the scenes (styles 0 .. 6) */
+#include "chase.c"                                  /* COLD CASE: THE CHASE, a tail in the CAR scene */
 /* the styles: CASE (the six scenes in turn, a scene every SC_BARS bars), each scene on its own, then the meters */
 enum { VIS_CASE = 0, VIS_TAPE = 1 + SC_N, VIS_SPECTRUM, VIS_SPECTROGRAM, VIS_LISSAJOUS, VIS_METERS, VIS_RING, VIS_LCD,
        VIS_BOUNCE, VIS_ORBIT, VIS_WIRES, VIS_SCOPE, VIS_N };
@@ -46,6 +47,7 @@ static int vis_shown(void) { return vis_on && !ui.home && !ui.menu && cur_page()
 static void vis_open(void)
 {
     vis_on = 1;
+    chase_off();                                        /* (a scene opened afresh: no chase) */
     vis_name_t = 30;
     ui.force = 1;
 }
@@ -707,6 +709,7 @@ static void vis_draw(void)
                 for (k = 0; k < 3u; k++)                /* (the band's notes that started: bass, piano, horn) */
                     notes |= (uint32_t)(vs.flash[k] == 8u) << k;
                 sc_set(vis_style, notes);
+                chase_frame((int32_t)vis_beat_q8());    /* (THE CHASE: the road's bend, the blinker; off: nothing) */
                 sc_pitches(vis_note[0], vis_note[1], vis_note[2]);
                 static const uint8_t RED_TRK[5] = {0, 3, 0, 1, 2};   /* RED INK: SEL, DRUMS, BASS, PIANO, HORN */
                 uint32_t red = red_ink % 5u ? RED_TRK[red_ink % 5u] : song.sel & 3u;
@@ -764,12 +767,15 @@ static void vis_knob(uint32_t k, int32_t s)
         static const char *const NM[5] = {"SEL", "DRUMS", "BASS", "PIANO", "HORN"};
         red_ink = (uint8_t)((red_ink + (s > 0 ? 1u : 4u)) % 5u);
         ui_say("RED INK ", NM[red_ink]);
+    } else if (k == 3u && sc_scene == SC_CAR) {        /* THE CHASE: KNOB 4 in the CAR is the ignition */
+        ui_say(chase_knob(s) ? "THE CHASE" : "CHASE OFF", "");
     }
 }
 /* SELECT on the visualiser: the next / previous style (round) */
 static void vis_select(int32_t s)
 {
     vis_style = (uint8_t)((vis_style + (s > 0 ? 1u : VIS_N - 1u)) % VIS_N);
+    chase_off();                                        /* (another style: the chase ends) */
     vis_name_t = 30;
     ui.force = 1;
     settings_later = 1;                                 /* (kept with the settings, once stopped) */

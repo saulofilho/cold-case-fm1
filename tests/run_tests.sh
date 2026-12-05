@@ -71,6 +71,8 @@ $CC -O1 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o "$OUT/noirgen_test" test
 run "COLD CASE noir plans (NOIR CLICHE NEAPOL PASSING) and the bass that walks them" "$OUT/noirgen_test"
 $CC -O1 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o "$OUT/stakeout_test" tests/stakeout_test.c $PLX -lm
 run "COLD CASE STAKEOUT: the city on its own, ten minutes never the same" "$OUT/stakeout_test"
+$CC -O1 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o "$OUT/chase_test" tests/chase_test.c $PLX -lm
+run "COLD CASE THE CHASE (step 1): the road turns on the chords, the blinker the beat before" "$OUT/chase_test" "$OUT"
 $CC -O1 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -Itests -o "$OUT/drum_send_test" tests/drum_send_test.c $PLX -lm
 run "drums: each sound's sends and the kit through a project (load, power-on, section)" "$OUT/drum_send_test"
 $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/seq2_test" tests/seq2_test.c $PLX -lm
