@@ -4,7 +4,10 @@
  * playing (NOIR, four chords over four bars), the CAR scene shown.
  * Checks: nothing until KNOB 4; then the chase, the CAR kept, its caption; every chord change turns the road, the
  * way the blinker showed in the beat before; both ways over a loop; the road straight again between turns; the bend
- * within its range; KNOB 4 left ends it, another style too. Writes DIR/chase-straight.ppm, chase-bend.ppm. */
+ * within its range; KNOB 4 left ends it, another style too.
+ * Step 2: whole chases with a driver: on the turn wins, never steering or the wrong way loses, 150 ms late is OK at
+ * 60 and at 120 BPM (the window is in ms), 320 ms late loses; the steering keys play nothing.
+ * Writes DIR/chase-straight.ppm, chase-bend.ppm, chase-got-him.ppm, chase-lost-him.ppm. */
 #define UI_PAGES_HARNESS_ONLY 1
 #include "ui_pages_test.c"
 
@@ -41,6 +44,7 @@ int main(int argc, char **argv)
         int saved_bend = 0, saved_straight = 0;
         while ((int32_t)vis_beat_q8() - beat0 < (int32_t)(2u * loop_beats * 256u)) {
             int32_t b = (int32_t)vis_beat_q8();
+            ch.dist = 110;                            /* (no driver here: the road only, never lost) */
             frame();
             if (ca_blink)
                 last_blink = ca_blink, last_beat = b;
@@ -71,8 +75,55 @@ int main(int argc, char **argv)
         ck(straight > 20u && max_bend >= 20 && max_bend <= 56, nm);
         ck(saved_bend && saved_straight, "pictures: chase-bend.ppm, chase-straight.ppm");
     }
+    /* step 2: whole chases with a driver who presses F3 / G5 at a set time from each turn (ms; 9999: never;
+     * -9999: the wrong way) */
+    {
+        static const struct { int bpm, at_ms, res; uint32_t want; const char *who; } D[] = {
+            {76, 50, 1, CH_TIGHT, "on the turn (+50 ms)"}, {76, 9999, 2, CH_MISS, "who never steers"},
+            {76, -9999, 2, CH_WRONG, "who steers the wrong way"},
+            {60, 150, 1, CH_OK, "at 60 BPM, 150 ms late"}, {120, 150, 1, CH_OK, "at 120 BPM, 150 ms late"},
+            {120, 320, 2, CH_LATE, "at 120 BPM, 320 ms late"},
+        };
+        uint32_t d;
+        for (d = 0; d < sizeof D / sizeof D[0]; d++) {
+            uint32_t pressed_for = 0, n = 0, bars, sounding = 0;
+            int32_t last_due = -1, beat0;
+            song.g[G_BPM] = (int16_t)D[d].bpm;
+            vis_knob(3, -1); frames(2);
+            vis_knob(3, 1); frames(1);
+            beat0 = (int32_t)vis_beat_q8();
+            while (!ch.res && (int32_t)vis_beat_q8() - beat0 < (int32_t)((CH_BARS + 2u) * 1024u)) {
+                int32_t q = (int32_t)vis_beat_q8(), when = D[d].at_ms * D[d].bpm * 256 / 60000;
+                if (pressed_for && !--pressed_for)
+                    fm1_in.notes &= ~CH_KEYS;
+                if (D[d].at_ms != 9999 && ch.want && ch.due != last_due &&
+                    q >= ch.due + (D[d].at_ms == -9999 ? 0 : when)) {
+                    int way = D[d].at_ms == -9999 ? -ch.want : ch.want;
+                    fm1_in.notes |= way < 0 ? 1u : 1u << 26;
+                    pressed_for = 3, last_due = ch.due, n++;
+                }
+                frame();
+                sounding += (kb_prev & CH_KEYS) != 0u;   /* (the keyboard never saw the steering keys: they play nothing) */
+            }
+            fm1_in.notes &= ~CH_KEYS;
+            bars = (uint32_t)(((int32_t)vis_beat_q8() - beat0) / 1024);
+            snprintf(nm, sizeof nm, "a driver %s: %s after %u bars (TIGHT %u OK %u EARLY %u LATE %u WRONG %u MISSED %u)",
+                     D[d].who, ch.res == 1 ? "GOT HIM" : ch.res == 2 ? "LOST HIM" : "still driving", bars,
+                     ch.stats[0], ch.stats[1], ch.stats[2], ch.stats[3], ch.stats[4], ch.stats[5]);
+            ck(ch.res == D[d].res && ch.stats[D[d].want] * 2u > ch.stats[0] + ch.stats[1] + ch.stats[2] + ch.stats[3] +
+               ch.stats[4] + ch.stats[5] && !sounding, nm);
+            if (d == 0u) {
+                ui.force = 1; frame(); ppm("chase-got-him");
+            }
+            if (d == 1u) {
+                ui.force = 1; frame(); ppm("chase-lost-him");
+            }
+        }
+        song.g[G_BPM] = 76;
+        ck(cc_kbmask == CH_KEYS, "during the chase F3 and G5 steer (the keyboard leaves them alone)");
+    }
     vis_knob(3, -1); frames(2);
-    ck(!ch.on && !ca_chase && !ca_bend && !ca_blink, "KNOB 4 left: the chase ends, the road straight");
+    ck(!ch.on && !ca_chase && !ca_bend && !ca_blink && !cc_kbmask, "KNOB 4 left: the chase ends, the road straight, the keys play again");
     vis_knob(3, 1); frames(2);
     vis_select(1); frames(2);
     ck(!ch.on && !ca_chase, "another style: the chase ends");

@@ -1699,7 +1699,7 @@ static void audition_block(void)
 
 static void keyboard_block(void)
 {
-    uint32_t cur = fm1_in.notes, ch = cur ^ kb_prev, k, r;
+    uint32_t cur = fm1_in.notes & ~cc_kbmask, ch = cur ^ kb_prev, k, r;   /* (THE CHASE: its keys steer) */
     audition_block();
     if (er_mute && layer_now() != LY_ERASE)
         er_mute = 0;                                  /* EDIT let go: its keys erase again (2.6) */

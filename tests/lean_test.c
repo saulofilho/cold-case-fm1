@@ -14,6 +14,7 @@
 static inline uint16_t swap16(uint32_t c) { return (uint16_t)(((c >> 8) & 0xFFu) | ((c & 0xFFu) << 8)); }
 static uint16_t cv_px[240u * 124u];
 static volatile uint8_t cc_lean, cc_press_at, cc_press_hit;
+static volatile uint32_t cc_kbmask;
 static uint32_t fm1_ms;
 static struct { uint32_t notes; } fm1_in;
 #include "../firmware/src/lean.c"

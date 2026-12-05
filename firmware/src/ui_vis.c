@@ -767,6 +767,8 @@ static void vis_knob(uint32_t k, int32_t s)
         static const char *const NM[5] = {"SEL", "DRUMS", "BASS", "PIANO", "HORN"};
         red_ink = (uint8_t)((red_ink + (s > 0 ? 1u : 4u)) % 5u);
         ui_say("RED INK ", NM[red_ink]);
+    } else if (k == 2u && ca_chase) {                   /* THE CHASE: KNOB 3 is the wheel */
+        chase_wheel(s, (int32_t)vis_beat_q8());
     } else if (k == 3u && sc_scene == SC_CAR) {        /* THE CHASE: KNOB 4 in the CAR is the ignition */
         ui_say(chase_knob(s) ? "THE CHASE" : "CHASE OFF", "");
     }

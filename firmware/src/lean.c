@@ -49,6 +49,6 @@ static uint32_t lean_step(uint32_t dt, uint32_t held)
 static void lean_tick(void)
 {
     uint32_t now = fm1_ms;
-    cc_lean = (uint8_t)lean_step(now - lean.ms, fm1_in.notes);
+    cc_lean = (uint8_t)lean_step(now - lean.ms, fm1_in.notes & ~cc_kbmask);
     lean.ms = now;
 }
