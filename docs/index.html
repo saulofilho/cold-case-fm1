@@ -116,12 +116,7 @@ pre.cmd{background:#000;border:2px solid var(--line);padding:10px 12px;overflow:
 .dither{background-image:repeating-conic-gradient(var(--paper) 0 25%,var(--ink) 0 50%);background-size:4px 4px;image-rendering:pixelated}
 .warn{border:2px solid var(--blood);padding:16px 18px 6px;background:var(--card)}
 .warn li{margin-bottom:10px}
-.warn li::marker,.lessons li::marker{color:var(--blood)}
-.lessons li{margin-bottom:8px}
-.refs{columns:4 200px;column-gap:12px;margin-top:16px}
-.refs figure{margin:0 0 12px;break-inside:avoid;border:2px solid var(--line)}
-.refs img{display:block;width:100%;height:auto}
-.refs figcaption{font-size:12px;padding:6px 8px;color:var(--grey)}
+.warn li::marker{color:var(--blood)}
 .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media (max-width:700px){.games{grid-template-columns:1fr}}
 .game{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;border:2px solid var(--line);background:var(--card);
@@ -292,21 +287,6 @@ footer p{margin:12px 0 0;max-width:720px}
     <div style="background:var(--blood);color:var(--paper)">BLOOD #D3121C</div>
     <div class="dither" style="color:var(--blood);font-weight:700;text-shadow:0 0 3px #000">DITHER 50 %</div>
   </div>
-</section>
-
-<section aria-labelledby="h-learn">
-  <h2 class="h" id="h-learn"><span class="sr">What it learned</span><span data-px="WHAT IT LEARNED" data-s="5" data-c="1"></span></h2>
-  <p style="color:var(--grey);font-size:14px;margin-top:0">From noir film stills, a noir comic drawing and 1-bit pixel art, kept privately for study.
-    Nothing is copied: COLD CASE's characters, scenes and lettering are all invented.</p>
-  <ul class="lessons">
-    <li><b>Red is an event, not decoration.</b> 1-bit art with red only where something happens.</li>
-    <li><b>Light draws the body.</b> Black silhouettes, one edge of light from the window, the lamp, the spotlight.</li>
-    <li><b>Rain is the texture of the city.</b> One diagonal, everywhere, brightest inside the light.</li>
-    <li><b>Fog and light are dots.</b> Dithered cones and fog banks instead of grey.</li>
-    <li><b>The fewest lines for a face.</b> Glasses and an edge; white bandages on a dark face read like icons.</li>
-    <li><b>Scenes from odd angles.</b> A tilted tiled floor seen from above; a driver framed by the windshield.</li>
-  </ul>
-  <div class="refs" id="refs"></div>
 </section>
 
 <section id="games" aria-labelledby="h-games">
@@ -821,26 +801,6 @@ addEventListener('keydown',async e=>{if(e.repeat||e.metaKey||e.ctrlKey)return;co
   if(k>='1'&&k<='6'){setScene(+k-1);return;}
   if(PK[k]!==undefined||HK[k]!==undefined){if(!ac)initAudio();await ac.resume();const t=ac.currentTime+.01;
     if(PK[k]!==undefined)rhodes(t,PK[k]+12,.7,1.4);else horn(t,HK[k],.8,.7);}});
-// reference images
-const REFS=[
- ['1.gif','1 bit with red only on the blood: red is an event, not decoration'],
- ['2.webp','Rooms side by side, a cone of light in flat white'],
- ['3.gif','Dithered chapel and a veiled figure: fog made of dots'],
- ['4.gif','Cape in the wind: black silhouette, only light draws the body'],
- ['5.jpg','Rain over everything, red only on the title'],
- ['6.jpg','Diagonal rain as the main texture of the city'],
- ['7.jpg','White bandages on a dark face: white as a mark, almost an icon'],
- ['8.jpg','Window light, backlit body, no detail in the background'],
- ['9.jpg','Buildings with a grid of lit windows, rain'],
- ['10.jpg','The driver behind the wheel, lit rain: the CAR scene'],
- ['11.jpg','Just glasses and an edge: the fewest lines for a face'],
- ['12.jpg','Ink: scratched rain, a blown-out rim of light'],
- ['13.webp','Top-down, tilted tiled floor, a lamp: the INTERROGATION scene'],
- ['14.webp','Cemetery in white line on black, outline-only clouds'],
-];
-const rf=document.getElementById('refs');
-REFS.forEach(([f,c])=>{const fg=document.createElement('figure');const im=new Image();im.src='refs/'+f;im.alt=c;im.loading='lazy';
-  im.onerror=()=>fg.remove();const cp=document.createElement('figcaption');cp.innerHTML='<b>'+f.split('.')[0]+'</b> · '+c;fg.append(im,cp);rf.appendChild(fg);});
 
 
 /* pixel lettering for the page: the screen's own 3x5 font, blown up (data-px text, data-s scale, data-c ink, data-last ink of the last letter) */
