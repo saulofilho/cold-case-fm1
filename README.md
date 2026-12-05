@@ -121,6 +121,11 @@ JUNO on track 1, ELEMENTS on track 2). The Plaits engine was taken out in 0.7: a
 **The first night.** On an empty FM-1, COLD CASE sets the band up for you: 76 BPM, swung, the NOIR chord plan,
 the three players on GEN (their parts written for you), four bars of 16 steps. Press **PLAY**.
 
+**The case files.** Six more nights, one per scene: hold **HOME** for the MENU, it opens on CASE; **KNOB 1** picks,
+**OCT+** twice opens. THE 3 AM CLIENT (the office), NO NAME ON THE DOOR (the alley), A LONG NIGHT ON 5TH (the car),
+THE LAST SET (the club), NOBODY TALKS (the interrogation room), THE RAIN KEEPS IT (the cemetery, in a storm). Each
+has its tempo, key, chord plan, sounds, RAIN and RED INK, and plays the same every time it is opened.
+
 **The scenes.** On HOME (the TRACKS screen), tap **HOME** again to open the scene. **SELECT** steps through the
 styles: CASE (the six scenes in turn, eight bars each, changing on the bar), each scene on its own (OFFICE, ALLEY,
 CAR, CLUB, INTERROGATION, CEMETERY), then the platform's meters (TAPE, SPECTRUM, … OSCILLOSCOPE). HOME, or any page,

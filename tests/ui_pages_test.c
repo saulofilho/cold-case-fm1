@@ -90,6 +90,7 @@ static void settings_save(void) {}
 #include "../firmware/src/ui_draw.c"
 #include "../firmware/src/ui_vis.c"
 #include "../firmware/src/ui_layers.c"
+#include "../firmware/src/cases.c"
 #include "../firmware/src/ui_menu.c"
 #include "../firmware/src/stakeout.c"
 #include "../firmware/src/lean.c"
@@ -765,8 +766,10 @@ int main(int argc, char **argv)
 
     {   /* the menu in sections (2.4): SELECT the section, KNOB 1..3 its rows, PRESETS the cursor, OCT+ opens */
         uint32_t sec;
-        ui.menu = 1; ui.menu_sel = 0; ui.force = 1; frame(); ppm("menu-screen");
-        check(mi_sec(ui.menu_sel) == MS_SCREEN, "menu: opens on SCREEN (COLOR, ZOOM)");
+        ui.menu = 1; ui.menu_sel = 0; ui.force = 1; frame(); ppm("menu-cases");
+        check(mi_sec(ui.menu_sel) == MS_CASES, "menu: opens on CASES (the factory cases)");
+        encs[panel.enc[EN_SELECT]] = 1; frame(); ui.force = 1; frame(); ppm("menu-screen");
+        check(mi_sec(ui.menu_sel) == MS_SCREEN && ui.menu_sel == MI_COLOR, "menu: SELECT right: SCREEN (COLOR, ZOOM)");
         encs[panel.enc[EN_SELECT]] = 1; frame();
         check(mi_sec(ui.menu_sel) == MS_LIGHTS && ui.menu_sel == MI_LIGHTS, "menu: SELECT right: LIGHTS, the cursor on its first row");
         encs[panel.enc[EN_K2]] = 1; frame(); encs[panel.enc[EN_K2]] = 1; frame();

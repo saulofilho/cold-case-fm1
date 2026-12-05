@@ -6,13 +6,13 @@
  * its row), PRESETS moves the cursor; OCT+ steps the cursor's setting round or opens it (CALIBRATION, ABOUT),
  * OCT- closes (from ABOUT: back to the section). */
 /* ------------------------------------------------------------ menu --- */
-enum { MI_COLOR, MI_ZOOM, MI_LIGHTS, MI_KEYS, MI_NOTES, MI_LOWCUT, MI_USB, MI_SERIAL, MI_PANEL, MI_LCLEAR, MI_ABOUT,
+enum { MI_CASE, MI_COLOR, MI_ZOOM, MI_LIGHTS, MI_KEYS, MI_NOTES, MI_LOWCUT, MI_USB, MI_SERIAL, MI_PANEL, MI_LCLEAR, MI_ABOUT,
        MI_COUNT };
-static const char *const MI_NAME[MI_COUNT] = {"COLOR", "ZOOM", "LIGHTS", "KEYS", "NOTES", "SPEAKER LOWCUT", "USB AUDIO",
+static const char *const MI_NAME[MI_COUNT] = {"OPEN A CASE", "COLOR", "ZOOM", "LIGHTS", "KEYS", "NOTES", "SPEAKER LOWCUT", "USB AUDIO",
                                               "USB SERIAL", "HARDWARE CALIBRATION", "MIDI LEARN CLEAR", "ABOUT"};
-enum { MS_SCREEN, MS_LIGHTS, MS_AUDIO, MS_SYSTEM, MS_COUNT };
-static const char *const MS_NAME[MS_COUNT] = {"SCREEN", "LIGHTS", "AUDIO", "SYSTEM"};   /* (AUDIO: and USB) */
-static const uint8_t MS_FIRST[MS_COUNT + 1] = {MI_COLOR, MI_LIGHTS, MI_LOWCUT, MI_PANEL, MI_COUNT};   /* rows of each */
+enum { MS_CASES, MS_SCREEN, MS_LIGHTS, MS_AUDIO, MS_SYSTEM, MS_COUNT };
+static const char *const MS_NAME[MS_COUNT] = {"CASE", "SCREEN", "LIGHTS", "AUDIO", "SYSTEM"};   /* (AUDIO: and USB) */
+static const uint8_t MS_FIRST[MS_COUNT + 1] = {MI_CASE, MI_COLOR, MI_LIGHTS, MI_LOWCUT, MI_PANEL, MI_COUNT};   /* rows of each */
 static const char *const LIGHTS_NAME[LIGHTS_N] = {"OFF", "LOW", "MID", "HIGH"};   /* every button lit, the labels readable */
 static const char *const KEYS_NAME[KEYS_N] = {"OFF", "C KEYS", "WHITE KEYS", "ALL KEYS"};      /* keys lit too, at the LIGHTS level */
 #define MI_Y0 26                                   /* the first row, under the section tabs */
@@ -64,7 +64,8 @@ static void draw_menu(void)
     uint32_t i, pass, sec = mi_sec(ui.menu_sel % MI_COUNT);
     uint32_t sig = ui.menu * 7u + ui.menu_sel * 131u + settings.palette * 1009u + settings.lowcut * 7919u +
                    settings.zoom * 104729u + lights_lvl * 1299709u + lights_keys * 15485863u + ml_count() * 2654435u +
-                   lights_notes * 32452843u + usb_full * 49979687u + usb_serial * 86028121u + usb_stems_set * 15485863u;
+                   lights_notes * 32452843u + usb_full * 49979687u + usb_serial * 86028121u + usb_stems_set * 15485863u +
+                   cc_case_sel * 613u + cc_case_arm * 4099u;
     if (!ui.force && sig == ui.menu_sig)
         return;
     ui.menu_sig = sig;
@@ -108,13 +109,13 @@ static void draw_menu(void)
             cv_text(4, 185, &FONT_S, "DRUMS: LXR-02, ERICA SYNTHS", C_DIM);
             cv_text(4, 198, &FONT_S, "FONT: TERMINUS (OFL)", C_DIM);
         } else {
-            int32_t x = 4;
+            int32_t x = 2;
             for (i = 0; i < MS_COUNT; i++) {        /* the sections as tabs: this one lit */
                 int32_t w = text_w(&FONT_S, MS_NAME[i]);
                 if (i == sec)
-                    cv_rect(x - 2, 3, w + 4, 18, C_LINE);
+                    cv_rect(x - 2, 3, w + 3, 18, C_LINE);
                 cv_text(x, 4, &FONT_S, MS_NAME[i], i == sec ? C_WHITE : C_DIM);
-                x += w + 10;
+                x += w + 5;                         /* (five sections: they fit in 240) */
             }
             for (i = MS_FIRST[sec]; i < MS_FIRST[sec + 1u]; i++) {
                 uint32_t r = i - MS_FIRST[sec];
@@ -126,7 +127,12 @@ static void draw_menu(void)
                 cv_rect(4, y + 2, 4, MI_DY - 8, cur ? C_WHITE : TE_COL[r & 3u]);   /* the knob's colour */
                 xv = cv_text(14, y, &FONT_S, k, TE_COL[r & 3u]);
                 cv_text(xv + 6, y, &FONT_S, MI_NAME[i], cur ? C_WHITE : C_GRAY);
-                if (v[0] && text_w(&FONT_L, v) <= 222) {
+                if (i == MI_CASE) {                     /* (COLD CASE: the case's number large, its name, how to open) */
+                    char nb[4] = {(char)('1' + cc_case_sel), 0, 0, 0};
+                    xv = cv_text(14, y + 16, &FONT_L, nb, cur ? C_WHITE : C_HI);
+                    cv_text(xv + 10, y + 16, &FONT_S, CC_CASES[cc_case_sel].name, cur ? C_WHITE : C_HI);
+                    cv_text(xv + 10, y + 32, &FONT_S, cc_case_arm ? "OCT+ AGAIN: OPEN" : "OCT+ TWICE: OPEN", cc_case_arm ? C_AMB : C_DIM);
+                } else if (v[0] && text_w(&FONT_L, v) <= 222) {
                     xv = cv_text(14, y + 16, &FONT_L, v, cur && vc == C_HI ? C_WHITE : vc);
                 } else if (v[0]) {                      /* (too wide for the large type: WHITE KEYS) */
                     xv = cv_text(14, y + 24, &FONT_S, v, cur && vc == C_HI ? C_WHITE : vc);
@@ -171,6 +177,21 @@ static void menu_close(void)
 static void mi_set(uint32_t i, int32_t s)
 {
     switch (i) {
+    case MI_CASE:                                      /* (COLD CASE) a factory case: KNOB 1 picks, OCT+ twice opens */
+        if (s) {
+            cc_case_sel = (uint8_t)((cc_case_sel + (s > 0 ? 1u : CC_NCASES - 1u)) % CC_NCASES);
+            cc_case_arm = 0;
+        } else if (!cc_case_arm || (int32_t)(fm1_ms - cc_case_until) > 0) {
+            cc_case_arm = 1;
+            cc_case_until = fm1_ms + 3000u;
+        } else {
+            cc_case_arm = 0;
+            cc_case_open(cc_case_sel);
+            menu_close();
+            vis_open();                                /* (its scene, its caption: PLAY and the case begins) */
+            ui_say("CASE ", CC_CASES[cc_case_sel].name);
+        }
+        break;
     case MI_COLOR:                                     /* both ways round; OCT+ the next */
         settings.palette = (settings.palette + (s < 0 ? NPALETTES - 1u : 1u)) % NPALETTES;
         palette_set(settings.palette);

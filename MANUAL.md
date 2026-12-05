@@ -83,6 +83,23 @@ On an FM-1 with nothing written (a fresh install, or an empty project), COLD CAS
 
 Press **PLAY**. Then tap **HOME** on HOME to open the scene (section 6).
 
+**The case files.** Six more nights come with COLD CASE, one for each scene. Hold **HOME** for the MENU: it opens on
+**CASE**. Turn **KNOB 1** to pick one, press **OCT+** twice to open it. The menu closes on the case's scene; press
+**PLAY**.
+
+| # | Case | Scene | Tempo, key, plan | The band | RAIN, RED INK |
+| --- | --- | --- | --- | --- | --- |
+| 1 | THE 3 AM CLIENT | OFFICE | 76, C minor, NOIR | UPRIGHT, NOIR KEYS, MUTED HORN | 44 %, PIANO |
+| 2 | NO NAME ON THE DOOR | ALLEY | 84, D minor, CLICHE | WALKER, BRIGHT TINE, OPEN HORN | 63 %, DRUMS |
+| 3 | A LONG NIGHT ON 5TH | CAR | 72, A minor, PASSING | DARK UPRIGHT, SMOKE KEYS, LATE HORN | 76 %, HORN |
+| 4 | THE LAST SET | CLUB | 92, F minor, NEAPOL | WALKER, BRIGHT TINE, OPEN HORN | 19 %, PIANO |
+| 5 | NOBODY TALKS | INTERROGATION | 66, E minor, NOIR | DARK UPRIGHT, NOIR KEYS, MUTED HORN | 31 %, BASS |
+| 6 | THE RAIN KEEPS IT | CEMETERY | 60, G minor, CLICHE | UPRIGHT, SMOKE KEYS, LATE HORN | 88 % (a storm), HORN |
+
+A case is a starting point: GEN writes its parts the same way each time you open it, then everything is yours to
+change. Opening one replaces the loop that is playing (save it first if you want it: section 16); the saved parts and
+songs and the FM-1's settings (MIDI, sync) stay. Case 3 is the CAR: a good night for THE CHASE (section 12).
+
 ## 4. Getting around
 
 COLD CASE keeps the FM-1's controls as the platform it is built on has them. The essentials:

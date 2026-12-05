@@ -91,6 +91,7 @@
 #include "ui_draw.c"
 #include "ui_vis.c"           /* the full-screen visualiser (HOME on HOME, 2.4) */
 #include "ui_layers.c"       /* hold a function button: what the keys and knobs do (TE style) */
+#include "cases.c"           /* COLD CASE: the factory cases (Phase 7), opened from the menu */
 #include "ui_menu.c"
 #include "stakeout.c"          /* COLD CASE: STAKEOUT, the city on its own (Phase 6a) */
 #include "lean.c"              /* COLD CASE: leaning into the keys, deeper into the scene (6c) */
