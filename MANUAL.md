@@ -1,6 +1,6 @@
 # COLD CASE manual
 
-Lo-fi noir firmware for the M-VAVE FM-1, version 0.6 beta. This manual covers what COLD CASE adds to the FM-1
+Lo-fi noir firmware for the M-VAVE FM-1, version 1.0. This manual covers what COLD CASE adds to the FM-1
 and how to play it; the [README](README.md) has the overview, [BUILDING.md](BUILDING.md) the build.
 
 New to COLD CASE? The [guide](https://saulofilho.github.io/cold-case-fm1/guide/) is the short way in: ten steps.

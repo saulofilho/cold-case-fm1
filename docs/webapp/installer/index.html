@@ -74,7 +74,7 @@
   <div id="help" hidden><p id="help-head"></p><ol id="help-list"></ol></div>
   <pre id="log"></pre>
   <a class="ed" href="../editor/" data-t="editor"></a>
-  <p class="small"><a href="../editor/coldcase-editor.html" download="coldcase-editor-0.6.1.html" data-t="edOffline"></a></p>
+  <p class="small"><a href="../editor/coldcase-editor.html" download="coldcase-editor-1.0.html" data-t="edOffline"></a></p>
   <hr>
   <p class="small" data-t="direct"></p>
   <p class="small" data-t="beta"></p>
@@ -460,7 +460,7 @@ const TEXT = {
     edOffline: "エディタをダウンロード（インターネットなしで使う：ファイルを Chrome / Edge で開く）",
     direct: "USB ケーブルはパソコンに直接つないでください。Probe や Transporter などの機材は不要です。",
     brick: "万一インストールに失敗して起動しなくなった場合は、復旧に Transporter が必要です:",
-    beta: "これはベータ版で、不安定な場合があります。このカスタムファームウェアを使ったことで FM-1 が壊れたり不具合が起きたりしても、作者は一切の責任を負いません。自己責任でお使いください。",
+    beta: "これは非公式のカスタムファームウェアです。このカスタムファームウェアを使ったことで FM-1 が壊れたり不具合が起きたりしても、作者は一切の責任を負いません。自己責任でお使いください。",
     nomidi: "このブラウザでは使えません。Chrome か Edge で開いてください。",
     devIOS: "iPhone と iPad のブラウザではファームウェアを書き込めません（Apple が Web MIDI を許可していないため）。無料のアプリ FM-SWITCH を使えば、パソコンなしで COLD CASE をインストールできます（一覧に COLD CASE があります）:",
     devAndroid: "Android では、Chrome と USB-C のデータ用ケーブル（必要ならアダプター）でインストールできます。Android からのインストールは新しい方法です。途中で止まったら、パソコンから同じページで仕上げてください。", loadfail: "読み込めませんでした: ",
@@ -517,7 +517,7 @@ const TEXT = {
     edOffline: "Download the editor to use it without internet (open the file in Chrome or Edge)",
     direct: "Connect the USB cable directly to the computer. No probe or Transporter is needed.",
     brick: "If an install fails and the FM-1 no longer starts, recovering it needs a Transporter:",
-    beta: "This is a beta and may be unstable. The author accepts no responsibility if your FM-1 is damaged or misbehaves because of this custom firmware. Use it at your own risk.",
+    beta: "This is unofficial custom firmware. The author accepts no responsibility if your FM-1 is damaged or misbehaves because of this custom firmware. Use it at your own risk.",
     nomidi: "This browser cannot do it. Open the page in Chrome or Edge.",
     devIOS: "No browser on iPhone or iPad can install firmware (Apple allows no Web MIDI). Install COLD CASE with the free FM-SWITCH app instead, no computer needed (COLD CASE is in its list):",
     devAndroid: "On Android: Chrome and a USB-C data cable (with an adapter if needed). Installing from Android is new: if it stops, finish it from a computer on this same page.", loadfail: "Could not load: ",
@@ -612,7 +612,7 @@ const sayK = (k, arg = "") => { lastKey = k; lastArg = arg; $("status").textCont
 const say = (txt) => { lastKey = null; $("status").textContent = txt; };
 const log = (t) => { $("log").textContent += t + "\n"; };
 let image = null;
-const meta = {"version": "0.6.1", "product": "FM-1_1955", "pkg": "../../firmware/coldcase-0.6.1.fwsc", "sha256": "e1608c1ef70e0d7c2f892ca9e1360d81af5aa306fa3a23b84818b2b48698f695"};
+const meta = {"version": "1.0", "product": "FM-1_1955", "pkg": "../../firmware/coldcase-1.0.fwsc", "sha256": "0b4b2579b293769a037f07a1e26faa7cd4aeb48fa50987eb57b6aae59f1e73af"};
 
 let writing = false;
 const lockAll = (on) => {

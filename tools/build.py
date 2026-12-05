@@ -437,7 +437,8 @@ def main():
             raise SystemExit(f"--release {a.release}: use X.Y, X.Y.Z or either with -suffix")
         # (COLD CASE keeps its own identity, FM-1_1955, in every build: the version is in VERSION, not the identity;
         #  Felucca's FM-1_9XY scheme would make 3.0 FM-1_930, another firmware's on the Firmware Hub)
-        VERSION = a.release.upper() if "BETA" in a.release.upper() else a.release.upper() + " BETA"
+        v = a.release.upper()                    # (0.x: a beta, said on the screen; 1.0 on: the number alone)
+        VERSION = v if "BETA" in v or int(v.split(".")[0]) >= 1 else v + " BETA"
         name = f"felucca-{a.release}.fwsc"
     fm1pkg_make.SDK = a.sdk
     for rel, sha in SDK_SHA256.items():          # fail early without the SDK

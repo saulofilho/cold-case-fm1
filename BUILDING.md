@@ -46,8 +46,8 @@ PATH=$PWD/.venv/bin:$PATH PYTHON=$PWD/.venv/bin/python AC79_SDK=/path/to/fw-AC79
 ```
 
 The package is `build/coldcase.fwsc` (the same file as `build/felucca.fwsc`), identity `FM-1_1955`.
-`./build.sh --release 0.2` makes a release build: the identity stays `FM-1_1955` and the version string becomes
-`0.2`.
+`./build.sh --release 1.0` makes a release build: the identity stays `FM-1_1955` and the version string becomes
+`1.0` (a 0.x release says `0.x BETA`).
 
 Build options (environment, `0` or `1`; defaults in `firmware/src/felucca.c`):
 

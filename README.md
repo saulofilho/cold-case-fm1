@@ -22,10 +22,9 @@ A black-and-white city, at night, in the rain. A noir jazz band plays the case.<
 
 ---
 
-> **Status: 0.6.1 beta.** The band, the six scenes, the case, RAIN, RED INK, STAKEOUT and the effect pads all run on
-> the FM-1. On main, for the next release: leaning into the keys and THE CHASE. Still to come: factory cases and the
-> guide (see
-> [the road](#the-road)). It installs from the official firmware and goes back to it.
+> **Status: 1.0.** The band, the six scenes and their case files, RAIN, RED INK, STAKEOUT, leaning into the keys, the
+> effect pads and THE CHASE all run on the FM-1 (see [the road](#the-road)). New here? The
+> [guide](https://saulofilho.github.io/cold-case-fm1/guide/). It installs from the official firmware and goes back to it.
 
 ## What it is
 
@@ -227,7 +226,7 @@ The FM-1's 240×240 screen shows art drawn at **120×120** and doubled, so every
 | 5 | The other five scenes, case mode, RED INK, RAIN | done |
 | 6 | STAKEOUT, the effect pads, leaning into the keys, a ten-minute run on the FM-1 | done |
 | – | **THE CHASE**: a game in the CAR scene, the road bends on the music ([manual](MANUAL.md#12-the-chase)) | done |
-| 7 | Factory cases and sounds, the guide, 1.0 | |
+| 7 | The case files, three more sounds, the guide, the scenes moving on the site, 1.0 | done |
 
 Every phase is checked on a real FM-1: the CPU load is logged over USB (`tools/cc_stat.py`) while the band plays
 with a scene on the screen, with no dropout allowed.
@@ -267,7 +266,7 @@ On a Mac with Docker Desktop, the JieLi toolchain (`tools/get_toolchain.sh`) and
 
 ```
 PATH=$PWD/.venv/bin:$PATH PYTHON=$PWD/.venv/bin/python AC79_SDK=/path/to/fw-AC79_AIoT_SDK ./build.sh
-./build.sh --release 0.6.1                     # a release build: the version string "0.6.1 BETA"
+./build.sh --release 1.0                       # a release build: the version string "1.0"
 ```
 
 The package is `build/coldcase.fwsc`. The host tests (over 50 groups: every voice and scene rendered and measured,

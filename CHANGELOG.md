@@ -1,6 +1,17 @@
 # Changelog
 
-## Unreleased (THE CHASE)
+## 1.0 (2026-12-05)
+
+- **The case files**: six factory cases, one per scene, in a new CASE section of the MENU (hold HOME; KNOB 1 picks,
+  OCT+ twice opens): THE 3 AM CLIENT, NO NAME ON THE DOOR, A LONG NIGHT ON 5TH, THE LAST SET, NOBODY TALKS, THE RAIN
+  KEEPS IT. Each sets the band's sounds, tempo, swing, key, noir plan, RAIN, RED INK and scene; GEN writes the parts
+  from a fixed seed, so a case plays the same every time. The saved parts, songs and the FM-1's settings stay.
+  `tests/cases_test.c`; `tests/case_audio.c` renders each case to WAV.
+- Three more NOIR sounds, four per player: LAMP KEYS, THUMB UPRIGHT, CUP MUTE (case 5 plays them).
+- The guide (`docs/guide/`): the first night in ten steps. The site's scenes move: each case playing in its scene,
+  and THE CHASE, captured from the firmware's renderer (`tools/make_scene_gifs.sh`).
+- Release builds from 1.0 say the number alone (no BETA); the installer's notice no longer calls it a beta.
+- Leaning into the keys (6c) and the ten-minute STAKEOUT run on the FM-1 (6d) are in this release too.
 
 - THE CHASE, a game in the CAR scene: KNOB 4 right is the ignition. The road bends on every chord change of the plan
   GEN reads (up right, down left, the bigger the move the harder the bend); the suspect's blinker flashes in the beat
