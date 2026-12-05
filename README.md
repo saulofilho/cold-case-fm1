@@ -86,7 +86,8 @@ its [mood board](https://saulofilho.github.io/cold-case-fm1/the-chase/).
 
 **THE FILES.** After the firmware, a browser game in the same city: cold cases told in six scenes out of order.
 You put the night back together by ear (the band only flows in the right order), find the red evidence and
-accuse. Its [mood board](https://saulofilho.github.io/cold-case-fm1/the-files/) has a playable strip.
+accuse. Its [mood board](https://saulofilho.github.io/cold-case-fm1/the-files/) has a playable strip, and the
+[Phase 0 prototype](https://saulofilho.github.io/cold-case-fm1/the-files/proto/) plays one night in four panels. Plan and tools: `the-files/`.
 
 ## The ideas
 
