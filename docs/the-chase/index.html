@@ -70,7 +70,7 @@ footer{margin:40px 0 30px;color:var(--grey);font-size:13px}
   <div class="side">
     <p class="k">How to play</p>
     <p>Press <b>Drive</b>. Watch the car ahead: a blinker lights on the beat before it turns. Turn the same way
-      <b>on the beat</b> it turns, with <kbd>←</kbd> <kbd>→</kbd> (on the FM-1: the lowest and highest key, or encoder 1).</p>
+      <b>on the beat</b> it turns, with <kbd>←</kbd> <kbd>→</kbd> (on the FM-1: keys F3 and G5, or KNOB 3).</p>
     <p>On time: you close in. Late: you fall back. Wrong way or no turn: you lose ground fast. 32 bars close:
       <b>GOT HIM.</b> Too far back: <b>LOST HIM.</b></p>
     <p class="k">Here</p>
@@ -83,12 +83,12 @@ footer{margin:40px 0 30px;color:var(--grey);font-size:13px}
 <section aria-labelledby="h-rules">
   <h2 class="h" id="h-rules"><span class="sr">The rules</span><span data-px="THE RULES" data-s="5"></span></h2>
   <div class="cards">
-    <div class="card"><h3><span>1</span>The song is the road</h3><p>Tempo is speed. Each chord change is a turn, the direction from where the chord moves (up a step: right, down: left, same: straight).</p></div>
-    <div class="card"><h3><span>2</span>Read it a beat early</h3><p>The blinker flashes paper on the beat before the turn. Fair at 60 and at 120 BPM: the window is a fraction of a beat, not of a second.</p></div>
-    <div class="card"><h3><span>3</span>Kicks are bumps</h3><p>A busy kick shakes the hood and the view; puddles throw up spray. Rain hides the road's far edge.</p></div>
+    <div class="card"><h3><span>1</span>The song is the road</h3><p>Tempo is speed. Each chord change is a turn, the way the chord moves (up: right, down: left; a bigger move, a harder bend).</p></div>
+    <div class="card"><h3><span>2</span>Read it a beat early</h3><p>The blinker flashes paper on the beat before the turn. Fair at 60 and at 120 BPM: each turn is judged in milliseconds, TIGHT within 100, OK within 200.</p></div>
+    <div class="card"><h3><span>3</span>Kicks are bumps</h3><p>The kicks jolt the dash, the wheel and the hands. Rain hides the far road; lightning shows it all for a frame.</p></div>
     <div class="card"><h3><span>4</span>Never touches the band</h3><p>The game reads the sequencer's events and draws in the main loop. The music keeps playing; you can change it while you drive.</p></div>
     <div class="card"><h3><span>5</span>Red stays the suspect</h3><p>Two red lights, nothing else red. The closer you are, the bigger they get.</p></div>
-    <div class="card"><h3><span>6</span>A secret</h3><p>Entered by a held button combination in the CAR scene, hinted on the about screen. Closed cases are kept in a list.</p></div>
+    <div class="card"><h3><span>6</span>A hidden chase</h3><p>KNOB 4 in the CAR scene is the ignition. Every GOT HIM closes a case, and the count is kept with the FM-1's settings.</p></div>
   </div>
 </section>
 
@@ -97,11 +97,11 @@ footer{margin:40px 0 30px;color:var(--grey);font-size:13px}
   <table>
     <thead><tr><th>What</th><th>How</th></tr></thead>
     <tbody>
-      <tr><td>Steer</td><td>Key F3 left, key G5 right, or encoder 1</td></tr>
-      <tr><td>Enter / leave</td><td>A held button combination in the CAR scene (picked so it never collides); HOME leaves</td></tr>
-      <tr><td>Screen</td><td>The CAR scene's drawing + the road and the car, 120×120 doubled, ~30 fps, main loop only</td></tr>
-      <tr><td>Budget</td><td>≤ 12 KB flash, ≤ 512 B RAM; no late halves or cut notes in <code>tools/cc_stat.py</code></td></tr>
-      <tr><td>When</td><td>Phase 6b, after the six scenes (Phase 5)</td></tr>
+      <tr><td>Steer</td><td>Key F3 left, key G5 right (they play nothing during the chase), or KNOB 3</td></tr>
+      <tr><td>Enter / leave</td><td>PLAY, the CAR scene, KNOB 4 right; KNOB 4 left, HOME or another style leaves</td></tr>
+      <tr><td>Screen</td><td>The CAR scene's drawing + the road, the reflector posts and the car, 120×120 doubled, main loop only</td></tr>
+      <tr><td>Budget</td><td>3.8 KB flash, 64 B RAM (budget 12 KB / 512 B); on the FM-1 47 % CPU at worst, no late audio, no cut notes</td></tr>
+      <tr><td>Status</td><td>In the firmware on main (2026-12-05), for the next release. The full guide: <a href="https://github.com/saulofilho/cold-case-fm1/blob/main/MANUAL.md#12-the-chase" style="color:var(--paper)">the manual</a></td></tr>
     </tbody>
   </table>
 </section>

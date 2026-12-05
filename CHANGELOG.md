@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased (THE CHASE)
+
+- THE CHASE, a game in the CAR scene: KNOB 4 right is the ignition. The road bends on every chord change of the plan
+  GEN reads (up right, down left, the bigger the move the harder the bend); the suspect's blinker flashes in the beat
+  before. F3 / G5 (or KNOB 3) steer; each turn is judged in milliseconds (TIGHT, OK, EARLY, LATE, WRONG WAY, MISSED
+  IT) and moves the distance. LOST HIM when too far back, GOT HIM after 32 bars, and a case closed: the count is kept
+  with the settings and shown as `closed` in `tools/cc_stat.py`. The kicks jolt the car, RAIN hides the far road,
+  lightning shows it. +3.8 KB flash, +64 B RAM; on the FM-1 47 % CPU at worst, no late audio.
+- The Plaits engine is no longer built (`CC_PRISM=0`): about 146 KB of flash back; track 3 defaults to NOIR, a
+  project saved with Plaits opens with NOIR.
+- `tests/chase_test.c`: the road over two loops, whole chases with a simulated driver at 60, 76 and 120 BPM, closed
+  cases, the rain picture.
+- Docs: THE CHASE in the MANUAL (section 12), the README, the cheat sheet, the site and its mood board.
+
 ## 0.6 beta (Firmware Hub)
 
 - A new identity: **FM-1_1955** (FM-1_955 belongs to another firmware on the Firmware Hub). The update loader answers

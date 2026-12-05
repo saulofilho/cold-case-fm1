@@ -17,12 +17,13 @@ runs the real firmware in the browser.
 9. [The chord plans and GEN](#9-the-chord-plans-and-gen)
 10. [The brushes and DRUM GEN](#10-the-brushes-and-drum-gen)
 11. [STAKEOUT](#11-stakeout)
-12. [The effect pads](#12-the-effect-pads)
-13. [MIDI](#13-midi)
-14. [In the browser: emulator, editor, live view, installer](#14-in-the-browser)
-15. [Saving](#15-saving)
-16. [Troubleshooting](#16-troubleshooting)
-17. [Specifications](#17-specifications)
+12. [THE CHASE](#12-the-chase)
+13. [The effect pads](#13-the-effect-pads)
+14. [MIDI](#14-midi)
+15. [In the browser: emulator, editor, live view, installer](#15-in-the-browser)
+16. [Saving](#16-saving)
+17. [Troubleshooting](#17-troubleshooting)
+18. [Specifications](#18-specifications)
 
 ---
 
@@ -100,7 +101,7 @@ COLD CASE keeps the FM-1's controls as the platform it is built on has them. The
 
 | Hold | The keys |
 | --- | --- |
-| FX | The effect pads (section 12) |
+| FX | The effect pads (section 13) |
 | EDIT | Touch a key: erase that sound or note |
 | ARP | Note repeat: hold a key; KNOB 1 the speed |
 | SEQ | The white keys are steps 1–16 of the page, the black keys 1–4 the pages |
@@ -274,7 +275,48 @@ The city carries on without you:
 without GEN are never changed. Tested for ten minutes on its own: 48 loops, none repeated, the plan turning eleven
 times.
 
-## 12. The effect pads
+## 12. THE CHASE
+
+A game hidden in the CAR scene: the stakeout turns into a tail. The suspect drives ahead and **the road is your
+music**: it bends on every chord change, as far and the way the harmony moves, so every song is a different chase.
+
+**Start.** Press PLAY, open the scene and pick the CAR (SELECT), then turn **KNOB 4 right**: the caption says
+`THE CHASE`, the suspect's tail lights go red. KNOB 4 left, HOME or another style ends it. In the CASE style the
+chase keeps the CAR on the screen until it ends.
+
+**The road.** The turns come from the chord plan the GEN tracks read (SEQ > HARMONY), laid over track 1's loop the
+way GEN lays them: a chord up turns right, down turns left; a big move (a fifth) is a hard bend, a step a gentle one.
+On a noir plan where the chord stays and the bass walks, the bass's way. The road straightens halfway through the
+chord.
+
+**Steer.** In the beat before each turn the suspect's **blinker** flashes on the eighths and shows the way. Turn on
+the chord change:
+
+| Control | Steers |
+| --- | --- |
+| F3 | Left |
+| G5 | Right |
+| KNOB 3 | The wheel: left or right |
+
+F3 and G5 play nothing while the chase runs; the other keys play as always. Each turn is judged once, from its
+blinker to a beat after it, in milliseconds, so a slow song is as fair as a fast one:
+
+| Verdict | When | The distance |
+| --- | --- | --- |
+| TIGHT. | Within 100 ms of the change | Closes a lot |
+| OK. | Within 200 ms | Closes a little |
+| EARLY. / LATE. | Further off | Opens |
+| WRONG WAY! | The other way | Opens a lot |
+| MISSED IT. | No turn | Opens |
+
+The suspect's car grows as you close in and shrinks as you fall back. Too far back: **LOST HIM.** Still on him after
+**32 bars**: **GOT HIM.**, and a case is closed: the end says `CASE n CLOSED.` The count is kept with the FM-1's
+settings. KNOB 4 right again: another chase.
+
+**The night joins in.** The kicks jolt the car. RAIN hides the far road (the blinker still shows through it), so a
+storm is the hard mode; lightning shows the whole road for a frame. The siren in the mirror is off during the chase.
+
+## 13. The effect pads
 
 Hold **FX** and press a key: the whole mix goes through that effect while the key is held, in time with the tempo;
 let go and the mix comes back. The white keys and the black keys each have their own.
@@ -307,7 +349,7 @@ COLD CASE's own pads:
 They are the city's voices, not effects on the mix: they sound with RAIN off too, and fade out half a second after
 STOP. For the noir moments: **PHONE** for a voice on the line, **STOP** for a tape that dies.
 
-## 13. MIDI
+## 14. MIDI
 
 COLD CASE is a USB-MIDI device (`FM-1 COLD CASE`; macOS may still show the port as "Felucca" from an older install)
 and has TRS MIDI. In GLO > MIDI and GLO > SYSTEM:
@@ -321,7 +363,7 @@ and has TRS MIDI. In GLO > MIDI and GLO > SYSTEM:
 
 A DAW can play the band, follow COLD CASE's notes (OUT = SEQ) or drive its tempo (SYNC).
 
-## 14. In the browser
+## 15. In the browser
 
 All on the [website](https://saulofilho.github.io/cold-case-fm1/):
 
@@ -336,24 +378,25 @@ All on the [website](https://saulofilho.github.io/cold-case-fm1/):
   itself. Pick the scene and the red ink on the page; Full screen for a projector.
 - **[Installer](https://saulofilho.github.io/cold-case-fm1/webapp/installer/):** installs COLD CASE from the browser.
 
-## 15. Saving
+## 16. Saving
 
 Your work is kept by itself when you stop. Songs: on HOME tap SAVE (the SONG screen), then SAVE again: SONG 1–3,
 KNOB 1 the song, KNOB 4 SAVE, KNOB 3 LOAD (two clicks). The project keeps the patterns, the mix, RAIN and RED INK.
-The scene style is kept with the FM-1's settings.
+The scene style and the closed cases (THE CHASE) are kept with the FM-1's settings.
 
-## 16. Troubleshooting
+## 17. Troubleshooting
 
 | | |
 | --- | --- |
 | No scene on the screen | On HOME, tap HOME again. SELECT if a meter shows |
 | RAIN / RED INK knobs do nothing | They work on the scenes, not on the meters (TAPE … OSCILLOSCOPE) |
 | No storm | Lightning comes from about 82 % RAIN |
+| THE CHASE does not start | It is on the CAR scene only (not the meters), with KNOB 4 right; press PLAY for the road to move |
 | STAKEOUT never starts | It needs PLAY, GEN on a synth track, the menu closed and eight bars without a touch |
 | The live view stays still | GLO > MIDI > OUT = SEQ on the FM-1; Chrome or Edge; allow MIDI with SysEx for the page |
 | The installer finds no FM-1 | Chrome or Edge; another app may hold the MIDI port (close the editor, DAWs) |
 
-## 17. Specifications
+## 18. Specifications
 
 | | |
 | --- | --- |

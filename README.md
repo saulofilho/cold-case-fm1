@@ -23,7 +23,8 @@ A black-and-white city, at night, in the rain. A noir jazz band plays the case.<
 ---
 
 > **Status: 0.6.1 beta.** The band, the six scenes, the case, RAIN, RED INK, STAKEOUT and the effect pads all run on
-> the FM-1. Still to come: key pressure into the scene, THE CHASE, factory cases and the guide (see
+> the FM-1. On main, for the next release: leaning into the keys and THE CHASE. Still to come: factory cases and the
+> guide (see
 > [the road](#the-road)). It installs from the official firmware and goes back to it.
 
 ## What it is
@@ -81,7 +82,8 @@ The scenes as the firmware draws them (240×240, the art at 120×120 doubled), s
 
 **THE CHASE.** In the CAR scene the stakeout can turn into a tail: a small game on the FM-1 where the suspect's
 red tail lights turn at every chord change and you steer on the beat with two keys. The road is your pattern: its
-tempo, its chords, its kicks, its rain. Try the sketch on its [mood board](https://saulofilho.github.io/cold-case-fm1/the-chase/).
+tempo, its chords, its kicks, its rain. How to play it: [the manual](MANUAL.md#12-the-chase); the first sketch is on
+its [mood board](https://saulofilho.github.io/cold-case-fm1/the-chase/).
 
 **THE FILES.** After the firmware, a browser game in the same city: cold cases told in six scenes out of order.
 You put the night back together by ear (the band only flows in the right order), find the red evidence and
@@ -148,6 +150,12 @@ caption, DRIFT goes up so the parts keep walking, and every sixteen bars the nig
 loop is never played twice the same. Touch anything (a button, a key, a knob) or press STOP and DRIFT and the plan
 go back to yours. Tracks without GEN are never changed.
 
+**THE CHASE.** Press PLAY, pick the CAR scene and turn KNOB 4 right. The road bends on every chord change (up right,
+down left, the bigger the move the harder the bend); the suspect's blinker flashes in the beat before. Steer with
+**F3** (left) and **G5** (right) or KNOB 3, on the change: TIGHT within 100 ms, OK within 200, then EARLY, LATE,
+WRONG WAY or MISSED IT. Good turns close the distance, bad ones lose it: too far back is LOST HIM, still on him after
+32 bars is GOT HIM, and a case closed (the count is kept). RAIN hides the far road; the kicks jolt the car.
+
 **The effect pads.** Hold **FX** and press a key: the whole mix goes through that effect while the key is held,
 synced to the tempo; let go and the mix comes back.
 
@@ -212,7 +220,7 @@ The FM-1's 240×240 screen shows art drawn at **120×120** and doubled, so every
 | 4 | The chord plans and the generators (brush groove, bass line, comping, trumpet phrases) | done |
 | 5 | The other five scenes, case mode, RED INK, RAIN | done |
 | 6 | STAKEOUT, the effect pads, leaning into the keys, a ten-minute run on the FM-1 | done |
-| – | **THE CHASE**: a game in the CAR scene, the road bends on the music ([mood board](https://saulofilho.github.io/cold-case-fm1/the-chase/)) | |
+| – | **THE CHASE**: a game in the CAR scene, the road bends on the music ([manual](MANUAL.md#12-the-chase)) | done |
 | 7 | Factory cases and sounds, the guide, 1.0 | |
 
 Every phase is checked on a real FM-1: the CPU load is logged over USB (`tools/cc_stat.py`) while the band plays
