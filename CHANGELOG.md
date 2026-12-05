@@ -1,5 +1,12 @@
 # Changelog
 
+## After 1.0: the site (no firmware change)
+
+- THE FILES, the browser game, moves into this repo (`the-files/`: README, `tools/seams.js`) and its Phase 0
+  prototype is playable on the site (`docs/the-files/proto/`): FILE 000, one night in four panels, ordered by ear.
+  The site's games section, the mood board and the README link to it.
+- The site's WHAT IT LEARNED section is gone.
+
 ## 1.0 (2026-12-05)
 
 - **The case files**: six factory cases, one per scene, in a new CASE section of the MENU (hold HOME; KNOB 1 picks,

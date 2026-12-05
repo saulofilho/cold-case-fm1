@@ -84,10 +84,12 @@ red tail lights turn at every chord change and you steer on the beat with two ke
 tempo, its chords, its kicks, its rain. How to play it: [the manual](MANUAL.md#12-the-chase); the first sketch is on
 its [mood board](https://saulofilho.github.io/cold-case-fm1/the-chase/).
 
-**THE FILES.** After the firmware, a browser game in the same city: cold cases told in six scenes out of order.
-You put the night back together by ear (the band only flows in the right order), find the red evidence and
-accuse. Its [mood board](https://saulofilho.github.io/cold-case-fm1/the-files/) has a playable strip, and the
-[Phase 0 prototype](https://saulofilho.github.io/cold-case-fm1/the-files/proto/) plays one night in four panels. Plan and tools: `the-files/`.
+**THE FILES.** A browser game in the same city, under way since 1.0: cold cases told in scenes out of order. You
+put the night back together by ear (the band only flows in the right order), find the red evidence and accuse.
+**[Play the prototype](https://saulofilho.github.io/cold-case-fm1/the-files/proto/)**: one night in four panels;
+drag them into order and listen to the seams (the cracks show them too). The whole game is sketched on its
+[mood board](https://saulofilho.github.io/cold-case-fm1/the-files/); the prototype's notes and the seam check are in
+[`the-files/`](the-files/).
 
 ## The ideas
 
