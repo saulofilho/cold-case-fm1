@@ -11,7 +11,8 @@ typedef struct {
     const char *name;
     uint8_t scene;                                   /* SC_OFFICE .. SC_CEMETERY: the scene style it opens in */
     uint8_t bpm, swing, root, prog;                  /* prog: the noir plan (0 NOIR, 1 CLICHE, 2 NEAPOL, 3 PASSING) */
-    uint8_t snd[3];                                  /* the NOIR presets of bass, piano, horn (eng_noir.c NOIR_PRESETS) */
+    uint8_t snd[3];                                  /* the NOIR presets of bass, piano, horn (eng_noir.c NOIR_PRESETS: bass 3-5, 10;
+                                                      * keys 0-2, 9; horn 6-8, 11) */
     uint8_t rain, red, dens, drift;                  /* RAIN (0..127), RED INK (0 SEL .. 4 HORN), GEN DENS, DRIFT */
     uint32_t seed;
 } cc_case_t;
@@ -23,7 +24,7 @@ static const cc_case_t CC_CASES[CC_NCASES] = {
     {"NO NAME ON THE DOOR", 1, 84, 52, 2, 1, {5, 2, 8}, 80, 1, 56, 40, 0x5EEDu},  /* ALLEY, D minor, CLICHE */
     {"A LONG NIGHT ON 5TH", 2, 72, 44, 9, 3, {4, 1, 7}, 96, 4, 40, 28, 0xCA55u},  /* CAR, A minor, PASSING */
     {"THE LAST SET", 3, 92, 56, 5, 2, {5, 2, 8}, 24, 3, 64, 44, 0xB1A5u},         /* CLUB, F minor, NEAPOL */
-    {"NOBODY TALKS", 4, 66, 40, 4, 0, {4, 0, 6}, 40, 2, 34, 24, 0x7A1Bu},         /* INTERROGATION, E minor, NOIR */
+    {"NOBODY TALKS", 4, 66, 40, 4, 0, {10, 9, 11}, 40, 2, 34, 24, 0x7A1Bu},         /* INTERROGATION, E minor, NOIR */
     {"THE RAIN KEEPS IT", 5, 60, 44, 7, 1, {3, 1, 7}, 112, 4, 30, 20, 0xF06Eu},   /* CEMETERY, G minor, CLICHE */
 };
 static uint8_t cc_case_sel, cc_case_arm;             /* the case KNOB 1 shows; OCT+ pressed once (opens on the next) */

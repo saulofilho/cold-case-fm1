@@ -62,7 +62,8 @@ int main(int argc, char **argv)
     for (i = 0; i < CC_NCASES; i++) {
         const cc_case_t *c = &CC_CASES[i];
         ck(sc_text_w(c->name) + 4 <= SC_W && text_w(&FONT_S, c->name) <= 190, c->name);
-        ck(c->prog < GK_NNOIR && c->snd[0] >= 3 && c->snd[0] <= 5 && c->snd[1] <= 2 && c->snd[2] >= 6 && c->snd[2] <= 8 &&
+        ck(c->prog < GK_NNOIR && ((c->snd[0] >= 3 && c->snd[0] <= 5) || c->snd[0] == 10) && (c->snd[1] <= 2 || c->snd[1] == 9) &&
+           ((c->snd[2] >= 6 && c->snd[2] <= 8) || c->snd[2] == 11) &&
            c->scene == i && c->red <= 4 && c->rain <= 127, "  its sounds a bass, a piano, a horn; its scene; RED INK; RAIN");
     }
 

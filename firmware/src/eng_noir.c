@@ -141,6 +141,10 @@ static const preset_t NOIR_PRESETS[] = {
     {"MUTED HORN", {NR_HORN, 55, 60, 40, 60, 70, 0, 60}, {14, 70, 100, 24}, 0, 1, FX(0, 0, 18, 40)},
     {"LATE HORN", {NR_HORN, 40, 40, 70, 80, 90, 0, 90}, {22, 80, 90, 34}, 0, 1, FX(0, 0, 26, 56)},
     {"OPEN HORN", {NR_HORN, 85, 90, 25, 50, 60, 0, 40}, {10, 60, 110, 20}, 0, 1, FX(6, 0, 14, 30)},
+    /* (Phase 7, after the first nine so saved projects and the cases keep their sounds) */
+    {"LAMP KEYS", {NR_KEYS, 22, 30, 0, 0, 85, 80, 0}, {0, 110, 55, 70}, 0, 0, FX(0, 24, 22, 50)},
+    {"THUMB UPRIGHT", {NR_BASS, 15, 75, 15, 0, 75, 0, 0}, {0, 100, 0, 28}, 0, 1, FX(0, 0, 0, 10)},
+    {"CUP MUTE", {NR_HORN, 30, 50, 55, 30, 80, 0, 30}, {18, 75, 95, 30}, 0, 1, FX(0, 0, 22, 48)},
 };
 
 static const engine_t ENG_NOIR = {

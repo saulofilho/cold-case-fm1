@@ -112,8 +112,8 @@ accuse. Its [mood board](https://saulofilho.github.io/cold-case-fm1/the-files/) 
 | 3 | NOIR · MUTED HORN | a muted trumpet: a band-limited saw through the harmon mute's nasal peak, breath noise, a scoop into each note, vibrato only on long notes |
 | CITY | the RAIN bed | rain, vinyl crackle, worn tape, a far rumble, thunder after lightning, a siren that passes, the chapel bell |
 
-The NOIR engine has nine presets, three per player: NOIR KEYS, SMOKE KEYS, BRIGHT TINE; UPRIGHT, DARK UPRIGHT,
-WALKER; MUTED HORN, LATE HORN, OPEN HORN. It runs on any synth track, next to the platform's other engines (ACID and
+The NOIR engine has twelve presets, four per player: NOIR KEYS, SMOKE KEYS, BRIGHT TINE, LAMP KEYS; UPRIGHT,
+DARK UPRIGHT, WALKER, THUMB UPRIGHT; MUTED HORN, LATE HORN, OPEN HORN, CUP MUTE. It runs on any synth track, next to the platform's other engines (ACID and
 JUNO on track 1, ELEMENTS on track 2). The Plaits engine was taken out in 0.7: about 146 KB for THE CHASE and 1.0.
 
 ## Playing it
@@ -197,6 +197,7 @@ mixer, the send effects, MIDI in and out. Every control is in the [manual](MANUA
 | [Editor](https://saulofilho.github.io/cold-case-fm1/webapp/editor/) | Chrome or Edge over USB-MIDI: sounds, steps, the mix, user presets, samples and backups |
 | [Live view](https://saulofilho.github.io/cold-case-fm1/emu/live.html) | The FM-1's scene drawn big as it plays (a stream, a projector): the firmware runs silently in the page from the FM-1's notes (GLO > MIDI > OUT = SEQ), tempo and RAIN |
 | [Installer](https://saulofilho.github.io/cold-case-fm1/webapp/installer/) | Installs COLD CASE from the browser |
+| [The guide](https://saulofilho.github.io/cold-case-fm1/guide/) | Your first night in ten steps, from installing to THE CHASE |
 | [Cheat sheet](https://saulofilho.github.io/cold-case-fm1/emu/cheatsheet.html) | One page of controls |
 
 ## The screen

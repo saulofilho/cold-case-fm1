@@ -3,6 +3,7 @@
 Lo-fi noir firmware for the M-VAVE FM-1, version 0.6 beta. This manual covers what COLD CASE adds to the FM-1
 and how to play it; the [README](README.md) has the overview, [BUILDING.md](BUILDING.md) the build.
 
+New to COLD CASE? The [guide](https://saulofilho.github.io/cold-case-fm1/guide/) is the short way in: ten steps.
 Try everything here without an FM-1 in the [web emulator](https://saulofilho.github.io/cold-case-fm1/emu/): it
 runs the real firmware in the browser.
 
@@ -93,7 +94,7 @@ Press **PLAY**. Then tap **HOME** on HOME to open the scene (section 6).
 | 2 | NO NAME ON THE DOOR | ALLEY | 84, D minor, CLICHE | WALKER, BRIGHT TINE, OPEN HORN | 63 %, DRUMS |
 | 3 | A LONG NIGHT ON 5TH | CAR | 72, A minor, PASSING | DARK UPRIGHT, SMOKE KEYS, LATE HORN | 76 %, HORN |
 | 4 | THE LAST SET | CLUB | 92, F minor, NEAPOL | WALKER, BRIGHT TINE, OPEN HORN | 19 %, PIANO |
-| 5 | NOBODY TALKS | INTERROGATION | 66, E minor, NOIR | DARK UPRIGHT, NOIR KEYS, MUTED HORN | 31 %, BASS |
+| 5 | NOBODY TALKS | INTERROGATION | 66, E minor, NOIR | THUMB UPRIGHT, LAMP KEYS, CUP MUTE | 31 %, BASS |
 | 6 | THE RAIN KEEPS IT | CEMETERY | 60, G minor, CLICHE | UPRIGHT, SMOKE KEYS, LATE HORN | 88 % (a storm), HORN |
 
 A case is a starting point: GEN writes its parts the same way each time you open it, then everything is yours to
@@ -138,13 +139,14 @@ DRUM GEN), ENV, LFO, ARP, FX, EDIT (the sound's own pages), GLO (the global sett
 | 3 | NOIR · MUTED HORN | A muted trumpet: a band-limited saw through the harmon mute's nasal peak, breath noise, a scoop up into each note, vibrato only on long notes |
 | DRUMS | BRUSHES | A jazz drummer with brushes in a small club at 3 a.m. (section 10) |
 
-**The NOIR engine** plays all three players. Its MODEL picks the player (KEYS, BASS, HORN); its nine presets:
+**The NOIR engine** plays all three players. Its MODEL picks the player (KEYS, BASS, HORN); its twelve presets:
 
 | Piano | Bass | Horn |
 | --- | --- | --- |
 | NOIR KEYS | UPRIGHT | MUTED HORN |
 | SMOKE KEYS | DARK UPRIGHT | LATE HORN |
 | BRIGHT TINE | WALKER | OPEN HORN |
+| LAMP KEYS: dark, a slow tremolo | THUMB UPRIGHT: round, plucked with the thumb | CUP MUTE: darker, breathier, a softer scoop |
 
 NOIR runs on any synth track. PRESETS also lists the platform's other engines where a track has them: ACID and JUNO
 on track 1, ELEMENTS on track 2. Track 3 plays NOIR only: the Plaits engine was taken out in 0.7 to make room for

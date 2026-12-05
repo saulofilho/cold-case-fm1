@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<title>COLD CASE — the guide: your first night</title>
+<meta name="description" content="COLD CASE for the M-VAVE FM-1 in ten steps: install it, play the first night, open the scenes, the case files, make the band yours, save, STAKEOUT, THE CHASE, and go back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0b0c;--paper:#ece6d6;--blood:#d3121c;--grey:#8d887d;--line:#3b3832;--card:#111112}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--paper)}
+body{font:16px/1.6 "Courier Prime",ui-monospace,Menlo,monospace;overflow-x:hidden}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+a{color:var(--paper)}
+.dots{border:0;border-top:4px dotted #4a463e;margin:0}
+header{padding:44px 0 26px}
+.kick{font-size:12px;letter-spacing:.28em;color:var(--grey);text-transform:uppercase;margin-bottom:14px}
+h1{font:700 40px/1.1 "Courier Prime",monospace;letter-spacing:.06em;text-transform:uppercase;margin:0}
+h1 .red,.red{color:var(--blood)}
+.lede{max-width:680px;font-size:18px;margin:16px 0 0}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:24px;padding:30px 0;
+  border-bottom:1px solid #222}
+ol.steps>li.wide{grid-template-columns:1fr}
+@media (max-width:720px){ol.steps>li{grid-template-columns:1fr}}
+ol.steps h2{font:700 18px "Courier Prime",monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px}
+ol.steps h2::before{content:counter(s,decimal-leading-zero) " ";color:var(--blood)}
+ol.steps p{margin:0 0 10px}
+ol.steps ul{margin:0 0 10px;padding-left:20px}
+figure{margin:0;border:2px solid var(--line);background:#000;padding:8px;align-self:start}
+figure img{display:block;width:100%;image-rendering:pixelated}
+figcaption{font:700 12px "Courier Prime",monospace;letter-spacing:.14em;color:var(--grey);margin-top:6px;text-transform:uppercase}
+b.k{border:1px solid #666;border-bottom-width:3px;border-radius:3px;padding:0 6px;font-weight:700;white-space:nowrap}
+.note{color:var(--grey);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
+th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #2a2a2a;vertical-align:top}
+th{font-size:12px;letter-spacing:.18em;color:var(--grey);font-weight:400;text-transform:uppercase}
+nav.more{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0}
+nav.more a{border:2px solid var(--line);padding:8px 14px;text-decoration:none;letter-spacing:.1em;text-transform:uppercase;font-weight:700;font-size:14px}
+nav.more a:hover{border-color:var(--paper)}
+footer{margin:30px 0;color:var(--grey);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kick">COLD CASE · lo-fi noir for the M-VAVE FM-1 · the guide</div>
+  <h1>Your first night<span class="red">.</span></h1>
+  <p class="lede">Ten steps, from installing COLD CASE to closing your first case. Everything here also works in the
+    <a href="../emu/">web emulator</a>, without an FM-1. The <a href="https://github.com/saulofilho/cold-case-fm1/blob/main/MANUAL.md">manual</a>
+    has the rest.</p>
+</header>
+<hr class="dots">
+
+<ol class="steps">
+  <li>
+    <div>
+      <h2>Install it</h2>
+      <p>Installing replaces the FM-1's firmware and can erase what the current one keeps: save what you need first.</p>
+      <p>In Chrome or Edge, open the <a href="../webapp/installer/">installer</a>, connect the FM-1 by USB and press
+        INSTALL. Don't unplug the cable while it writes. The FM-1 restarts as COLD CASE: the rain falls on the logo.</p>
+      <p class="note">You can always go back: see step 10.</p>
+    </div>
+    <figure><img src="../img/splash.png" alt="The COLD CASE boot screen: the letters in the rain" width="240" height="188" loading="lazy"><figcaption>The boot screen</figcaption></figure>
+  </li>
+  <li>
+    <div>
+      <h2>Press PLAY</h2>
+      <p>On a fresh FM-1 the band is already set up: brushes, an upright bass, an electric piano and a muted trumpet,
+        at 76 BPM, swung, in C minor. Press <b class="k">PLAY</b>.</p>
+      <p>The four tracks are DRUMS and the three players. <b class="k">ALGORITHM</b> picks a track, <b class="k">PRESETS</b>
+        its sound. The keys play the selected track.</p>
+    </div>
+    <figure><img src="../img/screens/page-tracks.png" alt="The TRACKS screen" width="240" height="240" loading="lazy"><figcaption>The tracks</figcaption></figure>
+  </li>
+  <li>
+    <div>
+      <h2>Open the scene</h2>
+      <p>On the TRACKS screen, tap <b class="k">HOME</b> again: the city comes up, moved by the music. Nothing moves on
+        its own; every motion is a note.</p>
+      <p><b class="k">SELECT</b> steps through the styles: CASE (the six scenes in turn, eight bars each), each scene
+        on its own, then the meters. <b class="k">HOME</b> leaves.</p>
+    </div>
+    <figure><img src="../img/anim/case-1.gif" alt="The office scene, playing" width="240" height="240" loading="lazy"><figcaption>1 · Office</figcaption></figure>
+  </li>
+  <li>
+    <div>
+      <h2>Make it rain</h2>
+      <p>On a scene, <b class="k">KNOB 1</b> is <b>RAIN</b>: one knob for the picture and the sound. More rain on the
+        screen is more crackle, more worn tape, a darker sound. From about 80&nbsp;% a storm: lightning flips the
+        screen and thunder follows.</p>
+      <p><b class="k">KNOB 2</b> is <b class="red">RED INK</b>: which track lights the scene's one red thing (the ember,
+        the umbrella, the siren, the BAR sign, the file, the rose).</p>
+    </div>
+    <figure><img src="../img/anim/case-6.gif" alt="The cemetery in a storm" width="240" height="240" loading="lazy"><figcaption>6 · Cemetery, a storm</figcaption></figure>
+  </li>
+  <li>
+    <div>
+      <h2>Open a case</h2>
+      <p>Hold <b class="k">HOME</b> for the MENU: it opens on <b>CASE</b>. <b class="k">KNOB 1</b> picks one of six
+        nights, <b class="k">OCT+</b> twice opens it in its scene. Press PLAY.</p>
+      <table>
+        <tr><th>#</th><th>Case</th><th>Scene</th></tr>
+        <tr><td>1</td><td>THE 3 AM CLIENT</td><td>Office</td></tr>
+        <tr><td>2</td><td>NO NAME ON THE DOOR</td><td>Alley</td></tr>
+        <tr><td>3</td><td>A LONG NIGHT ON 5TH</td><td>Car</td></tr>
+        <tr><td>4</td><td>THE LAST SET</td><td>Club</td></tr>
+        <tr><td>5</td><td>NOBODY TALKS</td><td>Interrogation</td></tr>
+        <tr><td>6</td><td>THE RAIN KEEPS IT</td><td>Cemetery</td></tr>
+      </table>
+      <p class="note">A case replaces the loop that is playing; your saved parts and songs stay.</p>
+    </div>
+    <figure><img src="../img/anim/case-4.gif" alt="The club scene, playing THE LAST SET" width="240" height="240" loading="lazy"><figcaption>4 · Club · The Last Set</figcaption></figure>
+  </li>
+  <li>
+    <div>
+      <h2>Make the band yours</h2>
+      <p>The three players are on <b>GEN</b>: they write their parts from one chord plan, so they stay together
+        whatever you change. Tap <b class="k">SEQ</b> and turn SELECT to the GEN pages:</p>
+      <ul>
+        <li><b>GEN</b>: DRIFT (how much a part varies as it comes round), DENS (how busy).</li>
+        <li><b>HARMONY</b>: KEY, and <b>PROG</b>, the chord plan: NOIR, CLICHE (the bass falling), NEAPOL, PASSING.</li>
+      </ul>
+      <p>Or play over it: the keys play the selected track. Hold a note and lean on it: the scene goes deeper.</p>
+    </div>
+    <figure><img src="../img/screens/page-gen.png" alt="The GEN page" width="240" height="240" loading="lazy"><figcaption>The GEN page</figcaption></figure>
+  </li>
+  <li>
+    <div>
+      <h2>Save it</h2>
+      <p>Your work is kept by itself when you stop. To keep a song: on HOME tap <b class="k">SAVE</b> (the SONG
+        screen), then SAVE again for the songs: <b class="k">KNOB 1</b> picks SONG 1–3, <b class="k">KNOB 4</b> saves,
+        <b class="k">KNOB 3</b> loads (two clicks each).</p>
+    </div>
+  </li>
+  <li>
+    <div>
+      <h2>Leave it alone</h2>
+      <p>Play with GEN on and touch nothing for eight bars: <b>STAKEOUT</b>. The scene comes up, the parts keep
+        walking, every sixteen bars the night turns to the next chord plan, and no loop plays twice the same. Any
+        touch gives it back.</p>
+      <p>Hold <b class="k">FX</b> and press a key for an effect while the key is down: the black keys G♯4 and D♯5 are
+        the SIREN and the THUNDER.</p>
+    </div>
+    <figure><img src="../img/anim/case-5.gif" alt="The interrogation room, playing NOBODY TALKS" width="240" height="240" loading="lazy"><figcaption>5 · Interrogation</figcaption></figure>
+  </li>
+  <li>
+    <div>
+      <h2>Follow him</h2>
+      <p>In the CAR scene, turn <b class="k">KNOB 4</b> right: <b>THE CHASE</b>. The road bends on every chord change;
+        the suspect's blinker shows the way in the beat before. Steer on the change with <b class="k">F3</b> (left)
+        and <b class="k">G5</b> (right). Still on him after 32 bars: <b>GOT HIM</b>, and a case closed.</p>
+      <p class="note">Case 3, A LONG NIGHT ON 5TH, is the car. RAIN hides the far road: a storm is the hard mode.</p>
+    </div>
+    <figure><img src="../img/anim/chase.gif" alt="THE CHASE: the road bends, the red tail lights ahead" width="240" height="240" loading="lazy"><figcaption>The chase</figcaption></figure>
+  </li>
+  <li class="wide">
+    <div>
+      <h2>Go back</h2>
+      <p>To leave COLD CASE, install the official firmware, or any other, the same way as step 1: COLD CASE carries
+        its own update loader. Stuck? Hold <b class="k">OCT−</b> while switching on for USB rescue; the
+        <a href="https://github.com/saulofilho/cold-case-fm1/blob/main/MANUAL.md#2-install-and-go-back">manual</a>
+        has the details.</p>
+    </div>
+  </li>
+</ol>
+
+<nav class="more" aria-label="More">
+  <a href="../">COLD CASE</a>
+  <a href="../emu/">Emulator</a>
+  <a href="../emu/cheatsheet.html">Cheat sheet</a>
+  <a href="https://github.com/saulofilho/cold-case-fm1/blob/main/MANUAL.md">Manual</a>
+  <a href="../webapp/installer/">Installer</a>
+</nav>
+<footer><hr class="dots"><p>COLD CASE · free firmware, GPL-3.0 · <a href="https://github.com/saulofilho/cold-case-fm1">source</a></p></footer>
+</div>
+</body>
+</html>
