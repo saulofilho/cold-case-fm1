@@ -327,7 +327,7 @@ static int8_t ca_blink;
 static uint8_t ca_chase;
 static uint8_t ca_dist = 110;                                   /* how far ahead the suspect is (0 close .. 255 gone) */
 static int8_t ca_wheel;                                         /* the wheel turned: -1 left, 1 right */
-static const char *ca_say, *ca_end;                             /* the last turn's verdict; GOT HIM / LOST HIM */
+static const char *ca_say, *ca_end, *ca_case;                   /* the last turn's verdict; GOT HIM / LOST HIM; CASE n CLOSED */
 static uint8_t sc_ev;            /* the city sounds the scenes ask for (ui_vis.c hands them to city.c): */
 #define SC_EV_BELL 1u            /*   the cemetery: a toll on every bar */
 #define SC_EV_SIREN 2u           /*   the car: a siren behind, when the scene opens */
@@ -528,7 +528,10 @@ static void scene_car(int step)
     static const int8_t LIT_UP[2] = {0, -1};
     sc_cls(SC_INK);
     /* outside: the road into the dark, the beams on it, the car ahead in them */
-    for (y = CA_HZ + 1; y < CA_GB; y++) {
+    /* (the chase: the rain hides the far road, lightning shows all of it; the kicks jolt the car: j) */
+    int32_t vis_top = ca_chase && !sc.flash ? CA_HZ + 1 + sc.rain * 26 / 16 : CA_HZ + 1;
+    int32_t j = ca_chase && sc.kick > 150u ? ((int32_t)sc.kick - 150) / 36 : 0;
+    for (y = vis_top; y < CA_GB; y++) {
         int32_t h = y - CA_HZ, edge = h * 2 + 6, cx = ca_cx(y);  /* (the beams go straight; the road may bend away) */
         for (x = cx - edge; x <= cx + edge; x++)
             if (ca_beam(x, y))
@@ -630,7 +633,7 @@ static void scene_car(int step)
         sc_dp(SC_W - 1 - w, y, 9, SC_PAPER);
     }
     sc_rect(0, CA_GB, SC_W, SC_H - CA_GB, SC_INK);
-    sc_arc(60, CA_GB + 30, 80, 30, 640, 896, 10, SC_PAPER);    /* the dash's top, lit by the beams */
+    sc_arc(60, CA_GB + 30 - j, 80, 30, 640, 896, 10, SC_PAPER);   /* the dash's top, lit by the beams */
     /* the rear-view mirror: the siren behind, from side to side on the half beat */
     sc_rect(44, CA_GY + 1, 32, 9, SC_INK);
     sc_box(44, CA_GY + 1, 32, 9, SC_PAPER);
@@ -645,15 +648,15 @@ static void scene_car(int step)
             sc_dp(x, CA_GY + 6, 3, SC_PAPER);
     }
     /* the wheel and the hands on it */
-    sc_arc(40, 106, 28, 18, 512, 1024, 16, SC_PAPER);
-    sc_arc(40, 106, 26, 16, 512, 1024, 6, SC_PAPER);
-    sc_line(40, 106, 40, 119, 8, SC_PAPER);
-    sc_line(14, 106 - 6 * ca_wheel, 66, 106 + 6 * ca_wheel, 8, SC_PAPER);   /* (the chase: the wheel turns) */
+    sc_arc(40, 106 - j, 28, 18, 512, 1024, 16, SC_PAPER);
+    sc_arc(40, 106 - j, 26, 16, 512, 1024, 6, SC_PAPER);
+    sc_line(40, 106 - j, 40, 119, 8, SC_PAPER);
+    sc_line(14, 106 - j - 6 * ca_wheel, 66, 106 - j + 6 * ca_wheel, 8, SC_PAPER);   /* (the chase: the wheel turns) */
     {
         static const int8_t LIT_HAND[4] = {0, -1, 1, -1};
         sc_mclr();
-        sc_mdisc(17, 96 - 4 * ca_wheel, 5);
-        sc_mdisc(63, 96 + 4 * ca_wheel, 5);
+        sc_mdisc(17, 96 - j - 4 * ca_wheel, 5);
+        sc_mdisc(63, 96 - j + 4 * ca_wheel, 5);
         sc_mrect(8, 100, 10, 20);                               /* the sleeves */
         sc_mrect(62, 100, 10, 20);
         sc_sil(LIT_HAND, 2, 16);
@@ -1149,6 +1152,8 @@ static void sc_frame(uint32_t band, int step)
     if (ca_chase && (ca_say || ca_end)) {               /* THE CHASE: the verdict below, the end in the middle */
         if (ca_end)
             sc_caption(ca_end, (SC_W - sc_text_w(ca_end) - 4) / 2, 30);
+        if (ca_case)
+            sc_caption(ca_case, (SC_W - sc_text_w(ca_case) - 4) / 2, 40);
         if (ca_say)
             sc_caption(ca_say, (SC_W - sc_text_w(ca_say) - 4) / 2, 108);
     } else if (!ca_chase && (int32_t)(sc.cap_until - sc.last_ms) > 0) {   /* the narration, the scene's first seconds only */

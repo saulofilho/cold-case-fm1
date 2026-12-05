@@ -1003,6 +1003,7 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
         ed_bk_u32((uint32_t)song.g[G_GKPROG]);
         ed_bk_u32(gen_on);
         ed_bk_u32(cc_lean);
+        ed_bk_u32(cc_closed);                               /* (THE CHASE) the cases closed */
         break;
     case ED_PROF:                                          /* (3.1.3) mix_block's parts (fx.c PF_*): the blocks, then each part's
                                                             * us summed and its worst block's, since the last read (then 0),

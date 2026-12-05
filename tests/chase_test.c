@@ -7,7 +7,8 @@
  * within its range; KNOB 4 left ends it, another style too.
  * Step 2: whole chases with a driver: on the turn wins, never steering or the wrong way loses, 150 ms late is OK at
  * 60 and at 120 BPM (the window is in ms), 320 ms late loses; the steering keys play nothing.
- * Writes DIR/chase-straight.ppm, chase-bend.ppm, chase-got-him.ppm, chase-lost-him.ppm. */
+ * Step 3: each GOT HIM closes a case (CASE n CLOSED.), a LOST HIM none; the rain hides the far road.
+ * Writes DIR/chase-straight.ppm, chase-bend.ppm, chase-got-him.ppm, chase-lost-him.ppm, chase-rain.ppm. */
 #define UI_PAGES_HARNESS_ONLY 1
 #include "ui_pages_test.c"
 
@@ -114,13 +115,23 @@ int main(int argc, char **argv)
                ch.stats[4] + ch.stats[5] && !sounding, nm);
             if (d == 0u) {
                 ui.force = 1; frame(); ppm("chase-got-him");
+                ck(cc_closed == 1u && !strcmp(ca_case ? ca_case : "", "CASE 1 CLOSED."),
+                   "GOT HIM closes a case: CASE 1 CLOSED. (the count kept with the settings)");
             }
             if (d == 1u) {
                 ui.force = 1; frame(); ppm("chase-lost-him");
             }
         }
         song.g[G_BPM] = 76;
+        ck(cc_closed == 3u, "only the chases won closed a case (3 of 6)");
         ck(cc_kbmask == CH_KEYS, "during the chase F3 and G5 steer (the keyboard leaves them alone)");
+        {   /* RAIN hides the far road (the suspect's lights still show); lightning shows it all */
+            int16_t src = song.g[G_TXSRC], lvl = song.g[G_TXLVL];
+            vis_knob(3, 1); frames(30);
+            song.g[G_TXSRC] = 3, song.g[G_TXLVL] = 127;
+            frames(4); ui.force = 1; frame(); ppm("chase-rain");
+            song.g[G_TXSRC] = src, song.g[G_TXLVL] = lvl;
+        }
     }
     vis_knob(3, -1); frames(2);
     ck(!ch.on && !ca_chase && !ca_bend && !ca_blink && !cc_kbmask, "KNOB 4 left: the chase ends, the road straight, the keys play again");

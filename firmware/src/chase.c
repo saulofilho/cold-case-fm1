@@ -11,6 +11,8 @@
  * that 60 and 120 BPM are as fair: TIGHT within 100 ms, OK within 200, EARLY or LATE past that, WRONG WAY, or MISSED
  * IT if no turn came. Good turns close the distance, bad ones lose it; too far back is LOST HIM, still there after 32
  * bars GOT HIM. KNOB 4 right again: another chase.
+ * Step 3: the kicks jolt the car, the RAIN hides the far road (the blinker still shows), lightning shows all of it;
+ * each GOT HIM closes a case: the count is kept with the settings (cc_closed) and the end says CASE n CLOSED.
  * Drawn by cc_scene.c scene_car from ca_bend, ca_blink, ca_chase, ca_dist, ca_wheel, ca_say, ca_end; ui_vis.c calls
  * chase_frame once a drawn frame, in the main loop (never the audio's) */
 #define CH_BARS 32u
@@ -64,6 +66,15 @@ static int32_t ch_bend_of(int32_t move)              /* a move -> the bend: a st
     return move < 0 ? -b : b;
 }
 
+static char ch_case[20];                             /* "CASE 12 CLOSED." */
+static void ch_case_txt(void)
+{
+    char n[8];
+    str_cpy(ch_case, "CASE ", sizeof ch_case);
+    fmt_int(n, (int32_t)cc_closed);
+    str_cpy(ch_case + str_len(ch_case), n, sizeof ch_case - str_len(ch_case));
+    str_cpy(ch_case + str_len(ch_case), " CLOSED.", sizeof ch_case - str_len(ch_case));
+}
 /* a verdict: the distance, the word on the screen */
 static void ch_verdict(uint32_t v)
 {
@@ -95,7 +106,7 @@ static void chase_frame(int32_t beat_q8)
     int32_t to_q, turn;
     if (!ch.on) {
         ca_chase = 0, ca_bend = 0, ca_blink = 0, ca_wheel = 0;
-        ca_say = ca_end = 0;
+        ca_say = ca_end = ca_case = 0;
         cc_kbmask = 0;
         ch.chord = 0xFF;
         return;
@@ -140,8 +151,13 @@ static void chase_frame(int32_t beat_q8)
         ch_verdict(CH_MISS);
     if (!ch.res && ch.dist >= 255)
         ch.res = 2;                                  /* LOST HIM */
-    else if (!ch.res && (int32_t)q - ch.q0 >= (int32_t)(CH_BARS * 4u * 256u))
-        ch.res = 1;                                  /* GOT HIM */
+    else if (!ch.res && (int32_t)q - ch.q0 >= (int32_t)(CH_BARS * 4u * 256u)) {
+        ch.res = 1;                                  /* GOT HIM: a case closed, kept with the settings */
+        if (cc_closed < 9999u)
+            cc_closed++;
+        ch_case_txt();
+        settings_later = 1;
+    }
     if (ch.res == 1 && ch.dist > 24)
         ch.dist -= 4;                                /* (he pulls over) */
     if (ch.say_t)
@@ -152,6 +168,7 @@ static void chase_frame(int32_t beat_q8)
     ca_wheel = ch.wheel;
     ca_say = ch.say_t && !ch.res ? CH_SAY[ch.say] : 0;
     ca_end = ch.res == 1 ? "GOT HIM." : ch.res == 2 ? "LOST HIM." : 0;
+    ca_case = ch.res == 1 ? ch_case : 0;
     if (i != ch.chord) {                             /* a chord change: the road turns */
         uint32_t pv = i ? i - 1u : n - 1u;
         if (ch.chord != 0xFF)

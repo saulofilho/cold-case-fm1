@@ -12,7 +12,7 @@ FIELDS = ["ms", "halves", "late", "max_us", "last_us", "cpu_q8", "shed", "kills"
           "core1", "c1_faults", "c1_timeouts", "c1_mask", "pk1", "pk2", "pk3", "pkd",
           "stems", "underruns", "overruns", "missed", "stalls", "nested", "t5_us", "worst_blk", "midi_rx", "t5_irqs", "t5_all", "flips0", "flips1", "flip_last1", "flip_reads1", "aw_rejected",
           "rs_lo", "pk_lo", "adj_up", "adj_down", "repaid", "owe", "lost", "gap",
-          "so_on", "so_turns", "so_forced", "prog", "gen_on", "lean"]
+          "so_on", "so_turns", "so_forced", "prog", "gen_on", "lean", "closed"]
 
 
 def port(names):
@@ -70,7 +70,7 @@ def stake(s):
     if "lean" not in s:
         return ""
     return (f" stakeout={'ON' if s['so_on'] else 'off'} turns={s['so_turns']} varied={s['so_forced']}"
-            f" prog={s['prog']} gen={s['gen_on']:#x} lean={s['lean']}")
+            f" prog={s['prog']} gen={s['gen_on']:#x} lean={s['lean']}" + (f" closed={s['closed']}" if "closed" in s else ""))
 
 
 def main():

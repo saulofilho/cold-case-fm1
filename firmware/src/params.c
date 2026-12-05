@@ -290,7 +290,8 @@ static uint8_t red_ink;
 /* (COLD CASE 6c) leaning into the keys: lean.c sets it every frame, 0..255; the rain (fx.c, the scene) and DUST's
  * low-pass (fx.c: it opens) read it. MIDI in (seq.c): an external keyboard's last aftertouch and a note-on's force. */
 static volatile uint8_t cc_lean, cc_press_at, cc_press_hit;
-static volatile uint32_t cc_kbmask;      /* (THE CHASE) keys the UI keeps: they steer, they play nothing (seq.c keyboard_block) */
+static volatile uint32_t cc_kbmask;
+static uint16_t cc_closed;               /* (THE CHASE) the cases closed: GOT HIM, kept in the settings (project.c midi part) */      /* (THE CHASE) keys the UI keeps: they steer, they play nothing (seq.c keyboard_block) */
 
 
 static const param_desc_t DRUM_KIT_DESC = PE("KIT", DRUM_KIT_NAMES, 0);

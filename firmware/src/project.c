@@ -938,7 +938,8 @@ static void midi_part_fill(uint8_t *b)
     b[2u * ML_N] = midi_set[0], b[2u * ML_N + 1u] = midi_set[1], b[2u * ML_N + 2u] = midi_set[2];
     b[2u * ML_N + 3u] = (uint8_t)(midi_set[3] | midi_set[4] << 7);
     b[2u * ML_N + 4u] = midi_set[5];
-    b[2u * ML_N + 5u] = b[2u * ML_N + 6u] = b[2u * ML_N + 7u] = 0;
+    b[2u * ML_N + 5u] = (uint8_t)cc_closed, b[2u * ML_N + 6u] = (uint8_t)(cc_closed >> 8);   /* (THE CHASE: the cases closed) */
+    b[2u * ML_N + 7u] = 0;
 }
 static int midi_part_default(const uint8_t *b)
 {
@@ -948,7 +949,8 @@ static int midi_part_default(const uint8_t *b)
         if (b[k])
             return 0;
     return b[2u * ML_N] == def[0] && b[2u * ML_N + 1u] == def[1] && b[2u * ML_N + 2u] == def[2] &&
-           b[2u * ML_N + 3u] == (uint8_t)(def[3] | def[4] << 7) && b[2u * ML_N + 4u] == def[5];
+           b[2u * ML_N + 3u] == (uint8_t)(def[3] | def[4] << 7) && b[2u * ML_N + 4u] == def[5] &&
+           !b[2u * ML_N + 5u] && !b[2u * ML_N + 6u];   /* (no case closed yet) */
 }
 /* (3.1.5) ACID GEN, each synth track's (acid_gen.c ag_trk), after the MIDI part: 8 bytes a track, DENS ACC SLIDE SCALE
  * OCT ROOT, SEED low, high. Written only while one is not at its defaults (then the MIDI part is written too, as it is):
@@ -1007,6 +1009,7 @@ static void midi_part_read(const uint8_t *b, uint32_t n)
     if (n >= MIDI_PART) {
         midi_set[5] = (uint8_t)(b[2u * ML_N + 4u] >= 1u && b[2u * ML_N + 4u] <= 12u ? b[2u * ML_N + 4u] : 2u);
         song.g[G_BEND] = midi_set[5];
+        cc_closed = (uint16_t)(b[2u * ML_N + 5u] | b[2u * ML_N + 6u] << 8);   /* (THE CHASE; 0 before COLD CASE 0.7) */
     }
     fm1_irq_on();
 }
