@@ -25,7 +25,7 @@ if(DRAFT){let d=null;try{d=JSON.parse(localStorage.getItem('thefiles.editor.draf
 else{const sc=document.createElement('script');sc.src='../cases/case'+caseId+'.js';
   sc.onload=()=>CASES&&CASES[caseId]?boot(CASES[caseId]):fail();sc.onerror=fail;document.body.appendChild(sc);}
 /* the files in the records room (add a case's number here when its file is in ../cases/) */
-const FILES_LIST=[['001','TICKET 41'],['002','ROOM 404']];
+const FILES_LIST=[['001','TICKET 41'],['002','ROOM 404'],['003','BLOWN'],['004','DEAD LETTER']];
 function filesNav(){const n=$('#files');if(!n)return;n.innerHTML=FILES_LIST.map(([id,t])=>id===caseId?'<b>'+id+' · '+t+'</b>':'<a href="?case='+id+'">'+id+' · '+t+'</a>').join(' ')+(DRAFT?' <b>the editor\'s draft</b>':'');}
 function fail(){$('#say').textContent='No file '+caseId+' in the records room.';}
 var CASES=self.CASES||{};
