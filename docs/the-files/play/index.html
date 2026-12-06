@@ -115,6 +115,9 @@ a.folder:focus-visible{outline:3px dashed var(--manila);outline-offset:3px}
 /* captions: what the band does, written (on by default; a setting kept in this browser) */
 .cc{min-height:1.5em;margin:4px 0 2px;text-align:center;font-size:14px;color:var(--paper);letter-spacing:.02em}
 .lookv .cc{margin:8px 0 0}
+/* the pad moves focus: show it, in manila, wherever it is */
+.pad :focus{outline:3px dashed var(--manila)!important;outline-offset:2px}
+.pad .slot:focus{outline:0!important}.pad .slot:focus canvas{outline:3px dashed var(--manila);outline-offset:-3px}
 footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted #4a463e;padding-top:14px}
 @media (max-width:560px){.ear{font-size:10px;padding:1px 4px}.ear .w{display:none}}
 </style>
@@ -181,6 +184,8 @@ footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted
     <li>The case is saved in this browser after every move: leave and come back to it. <b>Shuffle</b> starts it over.</li>
     <li><b>LOOK</b> opens a panel full size, its two bars looping. One thing in it is <b>red</b>, but only while its voice plays: click it then (or press <b>Take it</b>) and it goes into the notebook.</li>
     <li>When the night holds, <b>ACCUSE</b>: pick who did it and the one clue that proves it. The right pair closes the case; anything else leaves it cold, and you can try again.</li>
+      <li><b>Keys:</b> ← → move between panels, Enter picks and swaps, <b>P</b> plays the night, <b>S</b> plays the seam after the panel in focus, <b>L</b> looks at it, <b>T</b> takes in LOOK, Esc closes or stops.</li>
+    <li><b>Gamepad:</b> the D-pad or stick moves, <b>A</b> picks, opens or takes, <b>B</b> backs out, <b>X</b> looks, <b>Y</b> plays the night, <b>LB</b> plays the seam.</li>
   </ul>
 </div>
 </main>
@@ -193,5 +198,6 @@ footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted
 <script src="../engine/band.js"></script>
 <script src="../engine/files.js"></script>
 <script src="../engine/room.js"></script>
+<script src="../engine/input.js"></script>
 </body>
 </html>
