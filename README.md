@@ -108,12 +108,13 @@ captions: [`the-files/film/`](the-files/film/SHOTS.md).
 *Evolving Virtual Creatures*): the band, the scene engine with no frame buffer, RAIN as one control for sound and
 picture, STAKEOUT, THE CHASE, THE FILES' seam rule and the measurements on the FM-1.
 **[Read it](https://saulofilho.github.io/cold-case-fm1/paper/)** or get the [PDF](docs/paper/cold-case-paper.pdf).
-The figures are drawn from the device log, the firmware source and the seam check by `tools/paper_figures.py`, and
-the PDF is printed from the page by `tools/paper-pdf.mjs`:
+The figures are drawn from the device log, the firmware source and the seam check by `tools/paper_figures.py`.
+The page is built from `docs/paper/paper.src.html` with [paper-kit](https://github.com/saulofilho/paper-kit)
+(cloned beside this repo, or `KIT=/path/to/paper-kit`), which numbers the sections and figures, formats the
+references, prints the PDF and checks that every decimal has a source and no column is left half empty:
 
 ```
-python3 tools/paper_figures.py
-node tools/paper-pdf.mjs file://$PWD/docs/paper/index.html docs/paper/cold-case-paper.pdf build/chrome-prof-paper
+make -C docs/paper
 ```
 
 ## The ideas

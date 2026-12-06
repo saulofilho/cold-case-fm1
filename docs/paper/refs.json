@@ -1,0 +1,10 @@
+[
+ {"id": "bayer1973", "type": "paper-conference", "title": "An Optimum Method for Two-Level Rendition of Continuous-Tone Pictures", "author": [{"family": "Bayer", "given": "B. E."}], "container-title": "IEEE International Conference on Communications", "page": "26-11 – 26-15", "issued": {"date-parts": [[1973]]}},
+ {"id": "chamberlin1985", "type": "book", "title": "Musical Applications of Microprocessors", "author": [{"family": "Chamberlin", "given": "H."}], "edition": "2nd", "publisher": "Hayden", "issued": {"date-parts": [[1985]]}},
+ {"id": "chowning1973", "type": "article-journal", "title": "The Synthesis of Complex Audio Spectra by Means of Frequency Modulation", "author": [{"family": "Chowning", "given": "J. M."}], "container-title": "Journal of the Audio Engineering Society", "volume": "21", "issue": "7", "page": "526-534", "issued": {"date-parts": [[1973]]}},
+ {"id": "gillet2018", "type": "software", "title": "Plaits, macro-oscillator", "author": [{"family": "Gillet", "given": "E."}], "publisher": "Mutable Instruments", "URL": "https://github.com/pichenettes/eurorack", "issued": {"date-parts": [[2018]]}},
+ {"id": "kuroshita2026", "type": "software", "title": "Felucca: a free firmware platform for the M-VAVE FM-1", "author": [{"family": "Kuroshita", "given": "L."}], "publisher": "Hügelton Instruments", "issued": {"date-parts": [[2026]]}},
+ {"id": "levine1989", "type": "book", "title": "The Jazz Piano Book", "author": [{"family": "Levine", "given": "M."}], "publisher": "Sher Music", "issued": {"date-parts": [[1989]]}},
+ {"id": "sims1994", "type": "paper-conference", "title": "Evolving Virtual Creatures", "author": [{"family": "Sims", "given": "K."}], "container-title": "Proceedings of SIGGRAPH '94", "publisher": "ACM", "page": "15-22", "DOI": "10.1145/192161.192167", "issued": {"date-parts": [[1994]]}},
+ {"id": "zavalishin2012", "type": "book", "title": "The Art of VA Filter Design", "author": [{"family": "Zavalishin", "given": "V."}], "publisher": "Native Instruments", "issued": {"date-parts": [[2012]]}}
+]

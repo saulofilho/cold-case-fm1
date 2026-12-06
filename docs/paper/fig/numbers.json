@@ -10,7 +10,9 @@
   "bpm": 76,
   "max_ms": 3.56,
   "minutes": 10.495,
-  "turn_s": 50.526
+  "turn_s": 50.526,
+  "seconds_r": 630,
+  "turn_s_r": 50.5
  },
  "chase_gains": [
   -22,
@@ -81,7 +83,8 @@
  "slot": 581564,
  "headroom_6a": {
   "bytes": 11468,
-  "kb": 11.468
+  "kb": 11.468,
+  "bytes_th": "11\u2009468"
  },
  "seams": {
   "cases": 8,
@@ -89,5 +92,10 @@
   "right": 48,
   "wrong": 240,
   "fail": 0
+ },
+ "audio": {
+  "khz": 44.1,
+  "half_frames": 256,
+  "half_ms": 5.8
  }
 }

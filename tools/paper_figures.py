@@ -162,7 +162,16 @@ def stakeout_derived(st):
     """Values the text quotes in other units: the worst block in ms, the run in minutes, one turn of the night."""
     bpm = int(re.search(r"bpm=(\d+)", open(os.path.join(ROOT, "tests", "device", "stakeout-10min.log")).read()).group(1))
     return {"bpm": bpm, "max_ms": st["max_us"] / 1000, "minutes": round(st["seconds"] / 60, 3),
-            "turn_s": round(16 * 4 * 60 / bpm, 3)}  # the night turns every 16 bars of 4 beats
+            "turn_s": round(16 * 4 * 60 / bpm, 3),  # the night turns every 16 bars of 4 beats
+            "seconds_r": round(st["seconds"]), "turn_s_r": round(16 * 4 * 60 / bpm, 1)}
+
+
+def audio_clock():
+    """The audio rate and the half-buffer deadline, from firmware/src/core.h."""
+    h = open(os.path.join(ROOT, "firmware", "src", "core.h")).read()
+    fs = int(re.search(r"#define FS (\d+)", h).group(1))
+    half = int(re.search(r"#define HALF_FRAMES (\d+)", h).group(1))
+    return {"khz": fs / 1000, "half_frames": half, "half_ms": round(half / fs * 1000, 1)}
 
 
 # ------------------------------------------------------------------ THE CHASE: verdicts
@@ -297,7 +306,9 @@ def main():
     # flash left in the slot after STAKEOUT (6a), before the Plaits cut: the "11 468 bytes" of section 9
     headroom = SLOT - dict(SIZES)["6a"]
     nums = {"stakeout": st, "chase_gains": gains, "sizes": SIZES, "slot": SLOT,
-            "headroom_6a": {"bytes": headroom, "kb": headroom / 1000}, "seams": seams}
+            "headroom_6a": {"bytes": headroom, "kb": headroom / 1000,
+                            "bytes_th": f"{headroom:,}".replace(",", "\u2009")},  # 11 468, thin space
+            "seams": seams, "audio": audio_clock()}
     with open(os.path.join(OUT, "numbers.json"), "w") as f:
         json.dump(nums, f, indent=1)
     print(json.dumps({"stakeout": st, "seams": seams}))

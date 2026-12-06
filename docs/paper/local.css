@@ -1,5 +1,14 @@
-/* COLD CASE paper: layout fixes on top of paper.css (print only), so no column foot is left blank
-   when a figure moves to the next page. Checked with paper-kit's pdf-pages.swift --gaps. */
+/* COLD CASE paper: the project's red and its own figures over paper-kit's acm profile. */
+:root { --accent: #b0141c; }
+.scenes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.scenes > div { text-align: center; font: .62em "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--mute); }
+.scenes img { width: 100%; image-rendering: pixelated; }
+.scenes span { display: block; margin-top: 2px; }
+@media (max-width: 640px) { .scenes { grid-template-columns: repeat(3, 1fr); } }
 @media print {
-  #fig3 img { width: 86%; }
+  #fig-plans img, #fig-seams img, #fig-flash img { width: 100%; }
+  /* smaller than the column, so no column foot is left blank (pdf-pages.swift --gaps) */
+  #fig-flow img { width: 86%; }
+  #fig-scenes .scenes { max-width: 100%; }
+  #fig-chase img, #fig-stakeout img { max-width: 80%; }
 }
