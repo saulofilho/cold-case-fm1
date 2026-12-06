@@ -16,9 +16,13 @@ function pxText(el){const t=norm(el.dataset.px),s=+el.dataset.s,last=el.dataset.
     for(let i=0;i<15;i++)if(gl[i]==='1')g.fillRect((k*4+i%3)*s,(i/3|0)*s,s,s);});el.setAttribute('aria-hidden','true');el.appendChild(c);}
 document.querySelectorAll("[data-px]").forEach(pxText);
 
-/* ---------- load the case named in the address (?case=001), then start ---------- */
-const caseId=(/^\d{3}$/.exec(new URLSearchParams(location.search).get('case')||'')||['001'])[0];
-{const sc=document.createElement('script');sc.src='../cases/case'+caseId+'.js';
+/* ---------- load the case named in the address (?case=001), then start ----------
+   ?draft=1 plays the case editor's draft instead (kept in this browser by ../editor/). */
+const DRAFT=new URLSearchParams(location.search).get('draft')==='1';
+const caseId=DRAFT?'draft':(/^\d{3}$/.exec(new URLSearchParams(location.search).get('case')||'')||['001'])[0];
+if(DRAFT){let d=null;try{d=JSON.parse(localStorage.getItem('thefiles.editor.draft')||'null');}catch(e){}
+  setTimeout(()=>d&&d.panels&&d.panels.length>1?boot(d):fail(),0);}
+else{const sc=document.createElement('script');sc.src='../cases/case'+caseId+'.js';
   sc.onload=()=>CASES&&CASES[caseId]?boot(CASES[caseId]):fail();sc.onerror=fail;document.body.appendChild(sc);}
 function fail(){$('#say').textContent='No file '+caseId+' in the records room.';}
 var CASES=self.CASES||{};
@@ -208,6 +212,9 @@ function frame(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
 
 /* ---------- boot: the case's data → the page ---------- */
 function boot(C){
+  /* a draft from the editor may not have its evidence yet */
+  C.suspects=C.suspects||[];C.verdict=Object.assign({closed:'',motive:'',wrong:'',weak:''},C.verdict);C.intro=C.intro||'Find the order.';
+  C.panels.forEach(p=>{p.clue=p.clue||{name:'the red thing',note:'',points:''};p.scene.weather=p.scene.weather||{};});
   CASE=C;NP=C.panels.length;SPB=60/C.bpm;SWING=C.swing||.62;KEY='thefiles.case.'+caseId;
   /* what each panel promises: the next panel's first root (or the end's), and its trumpet's landing note */
   C.panels.forEach((p,i)=>{p.next=i+1<NP?i+1:'END';p.nextR=i+1<NP?C.panels[i+1].part.bars[0].r:C.end.r;p.land=p.part.mel.find(n=>n[0]>=8);});
@@ -233,6 +240,7 @@ function boot(C){
   $('#lookv').addEventListener('click',e=>{if(e.target.id==='lookv')closeLook();});
   addEventListener('keydown',e=>{if(e.key==='Escape'){if(look>=0)closeLook();else if(playing)stop();}});
   order=[...Array(NP).keys()];
-  if(restore()){say.textContent=closed?'This case is closed. Shuffle to work it again.':'Back on the case: the strip and the notebook as you left them.';if(closed)caseReport();render();}
+  if(DRAFT&&new URLSearchParams(location.search).get('inorder')==='1'){render();say.textContent='The draft, in the right order: play the night to hear it through.';save();}
+  else if(restore()){say.textContent=closed?'This case is closed. Shuffle to work it again.':'Back on the case: the strip and the notebook as you left them.';if(closed)caseReport();render();}
   else shuffle();
   requestAnimationFrame(frame);}
