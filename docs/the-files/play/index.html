@@ -92,6 +92,26 @@ label.tg input{accent-color:var(--blood)}
 .book .thread{margin-top:12px;border-top:2px dashed #b3a98f;padding-top:8px}.book .thread p{margin:0}
 .report .verdict{margin:10px 0 0;font-weight:700}
 .files{font-size:13px;color:var(--grey);margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px 16px}.files b{color:var(--ink);background:var(--manila);padding:0 6px}
+/* the title card and the records room (play/ with no ?case=) */
+[hidden]{display:none!important}
+body.in-room .file,body.in-room .how,body.in-room #files{display:none}
+.title{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:10px}
+@media (max-width:700px){.title{grid-template-columns:1fr}}
+.title canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:2px solid var(--paper)}
+.title .k{font-weight:700;letter-spacing:.06em;font-size:18px;margin-top:0}
+.shelf h2{font-size:14px;letter-spacing:.24em;margin:10px 0 14px}
+.folders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 16px}
+@media (max-width:760px){.folders{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.folder{display:block;position:relative;background:var(--card);border:2px solid var(--line);padding:14px 12px 12px;margin-top:12px;color:var(--paper);text-decoration:none;min-height:150px}
+.folder .tab{position:absolute;left:-2px;top:-24px;background:var(--manila);color:var(--ink);font:700 12px "Courier Prime",monospace;letter-spacing:.14em;padding:3px 10px}
+.folder .stamp{font-size:11px;padding:2px 6px;border-width:2px;margin:0 0 6px 6px}
+.folder .t{display:block;font-size:16px;letter-spacing:.04em;margin:4px 0 8px;clear:left}
+.folder .m{display:block;font-size:13px;color:var(--grey)}
+.folder .q{color:var(--blood);font-weight:700}
+a.folder:hover{border-color:var(--paper)}
+a.folder:focus-visible{outline:3px dashed var(--manila);outline-offset:3px}
+.folder.sealed{opacity:.55}
+.files a.back{color:var(--paper)}
 footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted #4a463e;padding-top:14px}
 @media (max-width:560px){.ear{font-size:10px;padding:1px 4px}.ear .w{display:none}}
 </style>
@@ -99,7 +119,7 @@ footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted
 <body>
 <div class="wrap">
 <header>
-  <div class="kick">COLD CASE: THE FILES · phase 4 · the case files</div>
+  <div class="kick">COLD CASE: THE FILES · phase 5 · the records room</div>
   <h1 class="sr">COLD CASE: THE FILES</h1>
   <div data-px="THE FILES." data-s="10" data-last="2"></div>
   <p class="lede">One night, six panels, out of order. Each panel holds <b>two bars</b> of the night's song.
@@ -108,6 +128,15 @@ footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted
 </header>
 
 <main>
+<section class="room" id="room" hidden>
+  <div class="title" id="title">
+    <canvas id="title-c" width="120" height="120" aria-label="The records room at two in the morning, rain on the window"></canvas>
+    <div class="tt"><p class="k">One city. Eight nights that never closed.</p>
+      <p>Each case is a night told in six panels, shuffled. The band only plays straight through when they are in order.</p>
+      <button class="main" id="open-room">Open the records room</button></div>
+  </div>
+  <div class="shelf" id="shelf" hidden><h2>THE RECORDS ROOM</h2><div class="folders" id="folders"></div><p class="say" id="room-count"></p></div>
+</section>
 <nav class="files" id="files" aria-label="The case files"></nav>
 <div class="file">
   <span class="tab" id="tab">THE FILES</span><span class="stamp" id="stamp">COLD</span>
@@ -150,12 +179,13 @@ footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted
 </div>
 </main>
 
-<footer>COLD CASE: THE FILES · phase 4 · 2026-12-05 · the night, its people and its song are invented · scenes and band from the COLD CASE firmware's site · <a href="../">mood board</a> · <a href="../proto/">phase 0 prototype</a> · <a href="../editor/">case editor</a></footer>
+<footer>COLD CASE: THE FILES · phase 5 · 2026-12-05 · the night, its people and its song are invented · scenes and band from the COLD CASE firmware's site · <a href="../">mood board</a> · <a href="../proto/">phase 0 prototype</a> · <a href="../editor/">case editor</a></footer>
 </div>
 <script src="../engine/draw.js"></script>
 <script src="../engine/sets.js"></script>
 <script src="../engine/sets-more.js"></script>
 <script src="../engine/band.js"></script>
 <script src="../engine/files.js"></script>
+<script src="../engine/room.js"></script>
 </body>
 </html>

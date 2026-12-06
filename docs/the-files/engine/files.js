@@ -20,13 +20,15 @@ document.querySelectorAll("[data-px]").forEach(pxText);
    ?draft=1 plays the case editor's draft instead (kept in this browser by ../editor/). */
 const DRAFT=new URLSearchParams(location.search).get('draft')==='1';
 const caseId=DRAFT?'draft':(/^\d{3}$/.exec(new URLSearchParams(location.search).get('case')||'')||['001'])[0];
-if(DRAFT){let d=null;try{d=JSON.parse(localStorage.getItem('thefiles.editor.draft')||'null');}catch(e){}
+const HUB=!DRAFT&&!new URLSearchParams(location.search).get('case');   /* no case named: the records room */
+if(HUB){}   /* room.js opens the room: it loads after this file */
+else if(DRAFT){let d=null;try{d=JSON.parse(localStorage.getItem('thefiles.editor.draft')||'null');}catch(e){}
   setTimeout(()=>d&&d.panels&&d.panels.length>1?boot(d):fail(),0);}
 else{const sc=document.createElement('script');sc.src='../cases/case'+caseId+'.js';
   sc.onload=()=>CASES&&CASES[caseId]?boot(CASES[caseId]):fail();sc.onerror=fail;document.body.appendChild(sc);}
 /* the files in the records room (add a case's number here when its file is in ../cases/) */
 const FILES_LIST=[['001','TICKET 41'],['002','ROOM 404'],['003','BLOWN'],['004','DEAD LETTER'],['005','LOW TIDE'],['006','SECOND SHIFT'],['007','TEN COUNT'],['008','THE QUEEN OF HEARTS']];
-function filesNav(){const n=$('#files');if(!n)return;n.innerHTML=FILES_LIST.map(([id,t])=>id===caseId?'<b>'+id+' · '+t+'</b>':'<a href="?case='+id+'">'+id+' · '+t+'</a>').join(' ')+(DRAFT?' <b>the editor\'s draft</b>':'');}
+function filesNav(){const n=$('#files');if(!n)return;n.innerHTML='<a class="back" href="./">← the records room</a> '+FILES_LIST.map(([id,t])=>id===caseId?'<b>'+id+' · '+t+'</b>':'<a href="?case='+id+'">'+id+' · '+t+'</a>').join(' ')+(DRAFT?' <b>the editor\'s draft</b>':'');}
 function fail(){$('#say').textContent='No file '+caseId+' in the records room.';}
 var CASES=self.CASES||{};
 
