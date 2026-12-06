@@ -47,6 +47,11 @@
 - Ready for the promo video: a film mode in the game (`play/?case=NNN&film=1&shot=NAME&rec=1`) plays six scripted
   shots on one 1920×1080 canvas (the title, a strip breaking, a strip closing, LOOK, the queen of hearts, the end
   card) and records each with the band into a webm. The shot list and the captions are in `the-files/film/`.
+- The promo video, first cut: the game's six shots recorded in film mode; the firmware recorded in the web emulator
+  (the scene opening, RAIN up to the storm, RED INK, the six scenes, THE CHASE); the site captured at full width.
+  `the-files/film/cut.html` cuts them in the browser (each take levelled, recorded in real time) into a film of
+  about 3:40 and a 30-second teaser, with captions timed from the cut; `the-files/film/takes.py` keeps the takes in
+  `build/film/`. The FM-1 in hand is still to be filmed: the emulator stands in for it.
 
 ## 1.0 (2026-12-05)
 

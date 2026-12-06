@@ -1,19 +1,19 @@
 1
-00:00:00,300 --> 00:00:05,800
+00:00:00,300 --> 00:00:05,700
 [COLD CASE, a lo-fi noir firmware for the M-Vave FM-1]
 
 2
-00:00:06,000 --> 00:00:11,800
+00:00:06,201 --> 00:00:12,000
 [a city at night, a small band in the rain]
 
 3
-00:00:12,000 --> 00:00:19,800
+00:00:12,309 --> 00:00:16,309
 [THE FILES: put the night back in order by ear]
 
 4
-00:00:20,000 --> 00:00:23,800
+00:00:20,509 --> 00:00:24,209
 [the red comes and goes with the music]
 
 5
-00:00:24,000 --> 00:00:30,000
+00:00:24,542 --> 00:00:30,242
 [free · the firmware, the site, the game]

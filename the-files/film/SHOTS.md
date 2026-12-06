@@ -63,6 +63,27 @@ A take never touches the saves. Record each one with the browser window in front
 | 0:20–0:24 | The queen of hearts lighting (shot 12) |
 | 0:24–0:30 | The end card (shot 13) |
 
+## Cutting it (the first cut, 2026-12-06)
+
+No editing program needed: the takes are recorded and cut in the browser, and land in `build/film/` (git-ignored).
+
+1. `python3 the-files/film/takes.py` (from the repo root): a small local server on port 8939 that saves the takes
+   into `build/film/` and serves them back.
+2. The game's six shots: film mode with `&rec=1`, Roll, and the take is sent to the server
+   (`thefiles-NNN-SHOT.webm`).
+3. The firmware: the [emulator](../../docs/emu/) recording its screen and sound (● Record), the keys pressed on the
+   beat: `emu-open.mp4` (the scene opens, PLAY, RAIN up to the storm, RED INK moves), `emu-scenes.mp4` (SELECT
+   through the six scenes, two bars each), `emu-chase.mp4` (the CAR, KNOB 4 right: THE CHASE, which gets away).
+4. The site: two full-page captures at 1920 px (`site.png`, `guide.png`, Chrome headless), panned slowly by the cutter.
+5. The cut: [`cut.html`](cut.html), opened at `http://localhost:8939/the-files/film/cut.html`. It plays the takes
+   in the order above onto one 1920×1080 canvas (the emulator's square screen centred), levels each take's sound to
+   the same loudness under a limiter, fades in from black and out to black, and records it in real time:
+   `cold-case-film.webm` (about 3:40) and `cold-case-teaser.webm` (30 s), each with its `.srt` timed from the cut
+   itself. The captions in this folder are those.
+
+In the first cut the emulator stands in for the FM-1 in hand (shots 1–4): film that scene (section 1), and it goes
+in at the start, over the same sound, for the final cut.
+
 ## Checklist
 
 1. The game is released (Phase 6) and nothing on screen will change.

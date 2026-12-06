@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>COLD CASE · the cutter</title>
+<!-- The promo video's cutter (Phase 7). Served by takes.py (python3 the-files/film/takes.py, then
+     http://127.0.0.1:8939/the-files/film/cut.html). It plays the takes in build/film/ in the order of SHOTS.md onto
+     one 1920×1080 canvas, levels each one's sound, and records the cut in real time (MediaRecorder, webm, vp9 +
+     opus). The cut and its captions (.srt, timed from the cut itself) go back to build/film/. Keep this tab in
+     front while it runs: a hidden tab slows the picture. -->
+<style>
+  body{margin:0;background:#0b0b0c;color:#ece6d6;font:13px/1.4 "Courier Prime",ui-monospace,monospace}
+  canvas{display:block;margin:0 auto;width:100vw;max-width:177.78vh;image-rendering:pixelated}
+  #ui{position:fixed;left:10px;bottom:10px;display:flex;gap:8px;align-items:center}
+  button{font:inherit;font-weight:700;padding:6px 12px;background:#ece6d6;color:#0b0b0c;border:0;cursor:pointer}
+</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="ui"><button id="film">Cut the film</button><button id="teaser">Cut the teaser</button><span id="st">takes from build/film/</span></div>
+<script>
+"use strict";
+const TAKES='../../build/film/',W=1920,H=1080;
+const cv=document.getElementById('c'),g=cv.getContext('2d'),st=document.getElementById('st');
+const say=t=>{st.textContent=t;console.log('[cut]',t);};
+
+/* A segment: a take from a to b seconds (b:'end' plays it out), drawn 'full' (the game's 1920×1080) or 'square'
+   (the emulator's screen, 960×960, centred); or a still (img) panned from y0 to y1 over d seconds, a crop w pixels
+   wide, with the sound of another take under it (aud); or black for d seconds. cc: the captions, in seconds from
+   the segment's start (to null: to the segment's end). */
+const OPEN='emu-open.mp4',SCENES='emu-scenes.mp4',CHASE='emu-chase.mp4',F=n=>'thefiles-'+n+'.webm';
+const CUTS={
+  film:[
+    {v:OPEN,a:0,b:40,mode:'square',cc:[[.5,4,'[COLD CASE, a lo-fi noir firmware for the M-Vave FM-1, here in its browser emulator]'],
+      [4.3,15,'[the scene: a city at night, 1 bit and one red, rain falling at 72°]'],
+      [15.3,31.5,'[knob 1 brings the rain up, to a storm · knob 2 picks the voice that lights the red]'],
+      [32,null,'[a small band: upright bass, electric piano, muted trumpet, brushes]']]},
+    {v:SCENES,a:.8,b:38.6,mode:'square',cc:[[.4,null,'[the case: six scenes, the office, the alley, the car, the club, the interrogation, the cemetery]']]},
+    {v:CHASE,a:2,b:17,mode:'square',cc:[[.4,null,'[THE CHASE: the road bends on the chords · this one gets away]']]},
+    {img:'site.png',y0:0,y1:3300,w:1920,d:8,aud:{v:SCENES,a:.8},cc:[[.4,14.7,'[the site: the case files, the evidence, the guide]']]},
+    {img:'guide.png',y0:0,y1:2100,w:1760,d:7,aud:{v:SCENES,a:8.8}},
+    {v:F('005-title'),a:0,b:15,mode:'full',cc:[[.5,null,'[THE FILES: a game in the same city, eight cold cases]']]},
+    {v:F('001-wrong'),a:4,b:29,mode:'full',cc:[[.4,null,'[a night in six panels, out of order · at a wrong seam the bass lands a half step off and the record skips]']]},
+    {v:F('003-right'),a:0,b:'end',mode:'full',cc:[[.5,null,'[in order, the band plays straight through · CLOSED]']]},
+    {v:F('003-look'),a:0,b:15,mode:'full',cc:[[.4,null,'[one thing in each panel is red, but only while its voice plays]']]},
+    {v:F('005-queen'),a:0,b:13,mode:'full',cc:[[.4,null,'[a queen of hearts, red on one beat, in a corner of every night]']]},
+    {v:F('001-end'),a:0,b:'end',mode:'full',cc:[[.4,null,'[free · the firmware, the site, the game]']]},
+    {black:1.5}],
+  teaser:[
+    {v:OPEN,a:16,b:22,mode:'square',cc:[[.3,null,'[COLD CASE, a lo-fi noir firmware for the M-Vave FM-1]']]},
+    {v:SCENES,a:13.4,b:19.7,mode:'square',cc:[[.2,null,'[a city at night, a small band in the rain]']]},
+    {v:F('001-wrong'),a:6,b:10,mode:'full',cc:[[0,4,'[THE FILES: put the night back in order by ear]']]},
+    {v:F('003-right'),a:-4.2,b:'end',mode:'full',cc:[[0,null,'']]},
+    {v:F('005-queen'),a:4,b:8,mode:'full',cc:[[0,null,'[the red comes and goes with the music]']]},
+    {v:F('001-end'),a:0,b:6,mode:'full',cc:[[0,null,'[free · the firmware, the site, the game]']]},
+    {black:.6}]
+};
+
+let ac,bus,dest;
+const TARGET=-15.5;                                       /* dB RMS each take is levelled to (about -14 LUFS for the cut); the limiter catches the peaks */
+const pcm={};
+const blobs={};   /* the takes as blobs: takes.py does not answer range requests, and a video needs them to seek */
+const blob=name=>blobs[name]||(blobs[name]=fetch(TAKES+name,{cache:'no-store'}).then(r=>r.blob()));
+async function decode(name){if(!pcm[name])pcm[name]=blob(name).then(b=>b.arrayBuffer()).then(b=>ac.decodeAudioData(b));return pcm[name];}
+async function level(name,a,b){const buf=await decode(name),sr=buf.sampleRate,i0=Math.max(0,a*sr|0),i1=Math.min(buf.length,(b==='end'?buf.duration:b)*sr|0);
+  let s=0,n=0;for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=i0;i<i1;i+=4){s+=d[i]*d[i];n++;}}
+  const db=10*Math.log10(s/Math.max(1,n)+1e-12);return{db,gain:Math.min(6,Math.max(.25,Math.pow(10,(TARGET-db)/20))),dur:buf.duration};}
+const once=(el,ev)=>new Promise(r=>el.addEventListener(ev,r,{once:true}));
+async function video(name,at){const v=document.createElement('video');v.src=URL.createObjectURL(await blob(name));v.preload='auto';v.playsInline=true;
+  await once(v,'loadedmetadata');
+  if(!isFinite(v.duration)){v.currentTime=1e9;await once(v,'durationchange');}   /* a MediaRecorder webm has no duration: find it */
+  if(at<0)at=v.duration+at;v.currentTime=Math.max(0,at);await once(v,'seeked');
+  const src=ac.createMediaElementSource(v),gn=ac.createGain();gn.gain.value=0;src.connect(gn).connect(bus);return{v,gn};}
+async function img(name){const im=new Image();im.src=TAKES+name;await im.decode();return im;}
+
+async function prepare(cut){
+  for(const s of cut){
+    if(s.v){const L=await level(s.v,s.a<0?0:s.a,s.b);if(s.a<0)s.a=L.dur+s.a;s.name=s.v;Object.assign(s,await video(s.v,s.a),{lvl:L.gain});s.len=(s.b==='end'?L.dur:s.b)-s.a;
+      say('ready '+s.name+' '+s.a.toFixed(1)+'–'+(s.a+s.len).toFixed(1)+' s, '+L.db.toFixed(1)+' dB RMS, ×'+L.gain.toFixed(2));}
+    else if(s.img){s.im=await img(s.img);s.len=s.d;if(s.aud){const L=await level(s.aud.v,s.aud.a,s.aud.a+s.d);Object.assign(s,await video(s.aud.v,s.aud.a),{lvl:L.gain});}}
+    else s.len=s.black;}}
+
+function draw(s,t){g.fillStyle='#0b0b0c';g.fillRect(0,0,W,H);
+  if(s.black)return;
+  if(s.im){const p=Math.min(1,t/s.d),e=p<.5?2*p*p:1-2*(1-p)*(1-p),sw=s.w,sh=sw*H/W,sx=(s.im.width-sw)/2,sy=s.y0+(s.y1-s.y0)*e;
+    g.imageSmoothingEnabled=true;g.drawImage(s.im,sx,sy,sw,sh,0,0,W,H);return;}
+  g.imageSmoothingEnabled=false;
+  if(s.mode==='square')g.drawImage(s.v,(W-H)/2,0,H,H);else g.drawImage(s.v,0,0,W,H);}
+
+const srtT=x=>{const ms=Math.max(0,Math.round(x*1000)),h=ms/3600000|0,m=ms/60000%60|0,s=ms/1000%60|0;
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+','+String(ms%1000).padStart(3,'0');};
+
+async function run(name){document.querySelectorAll('button').forEach(b=>b.disabled=true);
+  if(!ac){ac=new AudioContext({sampleRate:48000});bus=ac.createGain();
+    const lim=ac.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.12;
+    const trim=ac.createGain();trim.gain.value=.84;                           /* -1.5 dB after the limiter: the peaks stay under 0 dBFS */
+    dest=ac.createMediaStreamDestination();bus.connect(lim).connect(trim).connect(dest);}
+  await ac.resume();
+  const cut=window.cut=CUTS[name].map(s=>({...s}));say('preparing '+name);await prepare(cut);
+  const total=cut.reduce((t,s)=>t+s.len,0);say(name+': '+total.toFixed(1)+' s, rolling');
+  const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+  const mt=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const rec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:14e6,audioBitsPerSecond:256000}),parts=[];
+  rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
+  g.fillStyle='#0b0b0c';g.fillRect(0,0,W,H);rec.start(1000);await new Promise(r=>setTimeout(r,300));
+  const T0=performance.now(),cues=[];let i=-1,s0=0,cur=null;
+  const enter=k=>{if(cur&&cur.gn){const c=cur,t=ac.currentTime;c.gn.gain.setTargetAtTime(0,t,.012);setTimeout(()=>c.v.pause(),120);}
+    i=k;cur=cut[k];if(!cur)return;s0=(performance.now()-T0)/1000;
+    (cur.cc||[]).forEach(([a,b,txt])=>txt&&cues.push([s0+a,b==null?s0+cur.len-.3:s0+b,txt]));
+    if(cur.v){cur.v.play().catch(e=>say('play failed: '+e.message));cur.gn.gain.setTargetAtTime(cur.lvl,ac.currentTime,.012);}};
+  const elapsed=()=>cur.v&&!cur.im?cur.v.currentTime-cur.a:(performance.now()-T0)/1000-s0;
+  await new Promise(done=>{enter(0);
+    const tick=()=>{try{if(!cur){done();return;}
+      const t=elapsed();
+      if(t>=cur.len||(cur.v&&!cur.im&&cur.v.ended)){enter(i+1);if(!cur){done();return;}}
+      draw(cur,elapsed());
+      const T=(performance.now()-T0)/1000,f=Math.min(1,T/.5,Math.max(0,(total-T)/1.0));   /* in from black, out to black */
+      if(f<1){g.fillStyle='rgba(11,11,12,'+(1-f)+')';g.fillRect(0,0,W,H);}
+      }catch(e){say('tick: '+e.message);}requestAnimationFrame(tick);};
+    requestAnimationFrame(tick);});
+  await new Promise(r=>setTimeout(r,400));rec.stop();await once(rec,'stop');
+  const blob=new Blob(parts,{type:mt}),file='cold-case-'+name+'.webm';
+  const srt=cues.map(([a,b,t],k)=>(k+1)+'\n'+srtT(a)+' --> '+srtT(b)+'\n'+t+'\n').join('\n');
+  await fetch('/save?name='+file,{method:'POST',body:blob});
+  await fetch('/save?name=cold-case-'+name+'.srt',{method:'POST',body:srt});
+  window.lastCut={file,size:blob.size,seconds:(performance.now()-T0)/1000,srt};
+  say('saved build/film/'+file+' ('+(blob.size/1048576).toFixed(1)+' MB, '+window.lastCut.seconds.toFixed(1)+' s) and its .srt');
+  document.querySelectorAll('button').forEach(b=>b.disabled=false);}
+document.getElementById('film').onclick=()=>run('film');
+document.getElementById('teaser').onclick=()=>run('teaser');
+</script>
+</html>

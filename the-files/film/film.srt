@@ -1,51 +1,51 @@
 1
-00:00:00,500 --> 00:00:07,500
-[an M-Vave FM-1, running COLD CASE: a lo-fi noir firmware]
+00:00:00,500 --> 00:00:04,000
+[COLD CASE, a lo-fi noir firmware for the M-Vave FM-1, here in its browser emulator]
 
 2
-00:00:08,000 --> 00:00:19,500
+00:00:04,300 --> 00:00:15,000
 [the scene: a city at night, 1 bit and one red, rain falling at 72°]
 
 3
-00:00:20,000 --> 00:00:31,500
+00:00:15,300 --> 00:00:31,500
 [knob 1 brings the rain up, to a storm · knob 2 picks the voice that lights the red]
 
 4
-00:00:32,000 --> 00:00:39,500
+00:00:32,000 --> 00:00:39,700
 [a small band: upright bass, electric piano, muted trumpet, brushes]
 
 5
-00:00:40,000 --> 00:01:09,500
+00:00:40,424 --> 00:01:17,524
 [the case: six scenes, the office, the alley, the car, the club, the interrogation, the cemetery]
 
 6
-00:01:10,000 --> 00:01:24,500
-[THE CHASE]
+00:01:18,249 --> 00:01:32,549
+[THE CHASE: the road bends on the chords · this one gets away]
 
 7
-00:01:25,000 --> 00:01:39,500
-[the site: the case files and the guide]
+00:01:33,282 --> 00:01:47,582
+[the site: the case files, the evidence, the guide]
 
 8
-00:01:40,000 --> 00:01:54,500
+00:01:48,398 --> 00:02:02,598
 [THE FILES: a game in the same city, eight cold cases]
 
 9
-00:01:55,000 --> 00:02:19,500
+00:02:03,315 --> 00:02:27,615
 [a night in six panels, out of order · at a wrong seam the bass lands a half step off and the record skips]
 
 10
-00:02:20,000 --> 00:02:49,500
+00:02:28,474 --> 00:02:59,834
 [in order, the band plays straight through · CLOSED]
 
 11
-00:02:50,000 --> 00:03:04,500
+00:03:00,556 --> 00:03:14,856
 [one thing in each panel is red, but only while its voice plays]
 
 12
-00:03:05,000 --> 00:03:17,500
+00:03:15,591 --> 00:03:27,891
 [a queen of hearts, red on one beat, in a corner of every night]
 
 13
-00:03:18,000 --> 00:03:35,000
+00:03:28,616 --> 00:03:40,996
 [free · the firmware, the site, the game]
