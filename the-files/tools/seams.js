@@ -20,6 +20,10 @@ for(const f of fs.readdirSync(path.join(DOCS,'cases')).filter(f=>f.endsWith('.js
 let fail=0;
 for(const {id,c,panels:P} of cases){if(want.length&&!want.includes(id))continue;
   console.log((c.file||'FILE '+id)+' · '+c.title+' · '+P.length+' panels');
+  if(c.suspects){const S=c.suspects.map(u=>u.id),C=c.panels;   /* the evidence: every clue, the culprit, the proof */
+    const bad=[...C.filter(p=>!p.clue||!S.includes(p.clue.points)).map(p=>'clue of '+p.id),
+      ...(S.includes(c.culprit)?[]:['culprit']),...(C.some(p=>p.id===c.proof&&p.clue&&p.clue.points===c.culprit)?[]:['proof'])];
+    if(bad.length){fail++;console.log('FAIL evidence: '+bad.join(', '));}else console.log('  ok   evidence: '+C.length+' clues, '+S.length+' suspects, the proof points at the culprit');}
   const first=x=>x==='END'?c.end:P[x].bars[0];
   const tones=ch=>[ch.r,...ch.v].map(pc);
   const clashes=(m,ch)=>tones(ch).filter(t=>[1,6,11].includes(pc(m-t))).map(t=>N[t]);

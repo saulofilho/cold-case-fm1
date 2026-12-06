@@ -35,7 +35,8 @@ function save(){store.set({v:2,order:order.map(i=>CASE.panels[i].id),heard,tries
 function restore(){const s=store.get();if(!s||!Array.isArray(s.order))return false;
   const idx=s.order.map(id=>ids().indexOf(id));
   if(idx.length!==NP||idx.some(i=>i<0)||new Set(idx).size!==NP)return false;   /* the case file changed: start over */
-  order=idx;heard=s.heard||{};tries=s.tries|0;hints=s.hints|0;closed=!!s.closed;holds=!!s.holds||closed;accusals=s.accusals|0;
+  order=idx;heard=s.heard||{};tries=s.tries|0;hints=s.hints|0;closed=!!s.closed;holds=!!s.holds||closed;
+  if((s.v|0)<2){holds=closed;closed=false;}   /* a Phase 1 save: closed meant the night held */accusals=s.accusals|0;
   found=(s.found||[]).filter(id=>ids().includes(id));
   $('#cracks').checked=s.cracks!==false;strip.classList.toggle('hide-cracks',!$('#cracks').checked);return true;}
 
@@ -76,7 +77,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function renderBook(){const P=CASE.panels.filter(p=>found.includes(p.id));
   $('#clues').innerHTML=P.length?P.map(p=>'<li><b>'+esc(p.clue.name)+'.</b> '+esc(p.clue.note)+'</li>').join(''):'<li class="none">Nothing yet. LOOK at a panel and take what is red.</li>';
   const acc=$('#accuse'),open=holds&&!closed&&P.length>0;acc.classList.toggle('on',open);
-  $('#acc-why').textContent=closed?'':!holds?'Put the night in order first: ACCUSE opens when every seam holds.':!P.length?'The night holds. Now LOOK for the evidence.':'';
+  $('#acc-why').textContent=closed?'Closed. '+CASE.suspects.find(u=>u.id===CASE.culprit).name+', and '+CASE.panels.find(p=>p.id===CASE.proof).clue.name+' proved it.':!holds?'Put the night in order first: ACCUSE opens when every seam holds.':!P.length?'The night holds. Now LOOK for the evidence.':'';
   if(!open)return;
   const pick=(n,v)=>{const x=document.querySelector('input[name='+n+']:checked');return x?x.value:v;},ws=pick('who',''),cs=pick('clue','');
   $('#who').innerHTML=CASE.suspects.map(u=>'<label><input type="radio" name="who" value="'+u.id+'"'+(u.id===ws?' checked':'')+'> <b>'+esc(u.name)+'</b>, '+esc(u.role)+'</label>').join('');

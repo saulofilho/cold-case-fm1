@@ -66,6 +66,30 @@ label.tg input{accent-color:var(--blood)}
 .how{margin-top:26px;font-size:14px;color:var(--grey);max-width:760px}
 .how b{color:var(--paper)}
 .how li{margin-bottom:4px}
+/* LOOK button on each panel */
+.slot .look{position:absolute;right:4px;bottom:4px;font:700 10px "Courier Prime",monospace;padding:1px 5px;border:2px solid var(--paper);
+  background:var(--ink);color:var(--paper);letter-spacing:.08em;text-transform:uppercase;z-index:3}
+.slot .look:hover,.slot .look:focus-visible{background:var(--manila);color:var(--ink);border-color:var(--manila)}
+/* LOOK: the panel full size */
+.lookv{display:none;position:fixed;inset:0;z-index:20;background:rgba(11,11,12,.92);align-items:center;justify-content:center;padding:16px}
+.lookv.on{display:flex}
+.lookv .box{background:var(--card);border:2px solid var(--paper);padding:14px;max-width:520px;width:100%}
+.lookv canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:crosshair;border:2px solid var(--line);touch-action:manipulation}
+.lookv h3{margin:0 0 10px;font-size:14px;letter-spacing:.2em}
+.lookv .msg{font-size:14px;color:var(--grey);min-height:3em;margin:10px 0}
+/* the notebook and ACCUSE */
+.desk{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media (max-width:700px){.desk{grid-template-columns:1fr}}
+.book{background:var(--paper);color:var(--ink);padding:14px 18px;border:2px solid var(--line);line-height:1.6;
+  background-image:repeating-linear-gradient(transparent 0 25px,#c9c1ad 25px 26px)}
+.book h3,.acc h3{margin:0 0 6px;font-size:14px;letter-spacing:.2em}
+.book ul{margin:0;padding-left:18px}.book li{margin-bottom:6px}.book .none{list-style:none;margin-left:-18px;color:#5b574e}
+.acc{border:2px solid var(--line);padding:14px}
+.acc .why{font-size:14px;color:var(--grey);margin:0}
+.acc form{display:none}.acc.on form{display:block}
+.acc fieldset{border:0;margin:0 0 10px;padding:0}.acc legend{font-size:12px;letter-spacing:.2em;color:var(--grey);margin-bottom:4px}
+.acc label{display:block;font-size:14px;cursor:pointer}.acc input{accent-color:var(--manila)}
+.report .verdict{margin:10px 0 0;font-weight:700}
 footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted #4a463e;padding-top:14px}
 @media (max-width:560px){.ear{font-size:10px;padding:1px 4px}.ear .w{display:none}}
 </style>
@@ -73,7 +97,7 @@ footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted
 <body>
 <div class="wrap">
 <header>
-  <div class="kick">COLD CASE: THE FILES · phase 1 · the engine</div>
+  <div class="kick">COLD CASE: THE FILES · phase 2 · look and accuse</div>
   <h1 class="sr">COLD CASE: THE FILES</h1>
   <div data-px="THE FILES." data-s="10" data-last="2"></div>
   <p class="lede">One night, six panels, out of order. Each panel holds <b>two bars</b> of the night's song.
@@ -93,7 +117,21 @@ footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted
     <span class="count" id="count"></span>
   </div>
   <div class="say" id="say" aria-live="polite">Opening the file…</div>
-  <div class="report" id="report"><h3 id="rep-h">CASE REPORT</h3><ol id="lines"></ol></div>
+  <div class="desk">
+    <div class="book" id="book"><h3>NOTEBOOK</h3><ul id="clues"></ul></div>
+    <div class="acc" id="accuse"><h3>ACCUSE</h3><p class="why" id="acc-why"></p>
+      <form onsubmit="return false"><fieldset><legend>WHO</legend><div id="who"></div></fieldset>
+        <fieldset><legend>WHAT PROVES IT</legend><div id="with"></div></fieldset>
+        <button class="main" id="acc-go" type="button">Accuse</button></form></div>
+  </div>
+  <div class="report" id="report"><h3 id="rep-h">CASE REPORT</h3><ol id="lines"></ol><p class="verdict" id="verdict"></p></div>
+</div>
+
+<div class="lookv" id="lookv" role="dialog" aria-modal="true" aria-labelledby="lk-h">
+  <div class="box"><h3 id="lk-h">LOOK</h3>
+    <canvas id="lk-c" width="120" height="120" aria-label="The panel, full size: click the red thing while it is red"></canvas>
+    <div class="msg" id="lk-msg" aria-live="polite"></div>
+    <div class="ctl"><button class="main" id="lk-take">Take it</button><button id="lk-close">Close</button></div></div>
 </div>
 
 <div class="how">
@@ -103,12 +141,13 @@ footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted
     <li>Each panel's last bar leans toward one next panel only. When the next panel is the wrong one, the bass and the trumpet land on the note they expected, the record skips, and the frame line cracks.</li>
     <li>Turn <b>Show cracks</b> off to play by ear alone. Turn the sound off and the cracks still solve it.</li>
     <li>The case is saved in this browser after every move: leave and come back to it. <b>Shuffle</b> starts it over.</li>
-    <li>One thing in every panel is <b>red</b> while its voice plays: that is the evidence. Looking at it closely and naming who did it come in the next phase.</li>
+    <li><b>LOOK</b> opens a panel full size, its two bars looping. One thing in it is <b>red</b>, but only while its voice plays: click it then (or press <b>Take it</b>) and it goes into the notebook.</li>
+    <li>When the night holds, <b>ACCUSE</b>: pick who did it and the one clue that proves it. The right pair closes the case; anything else leaves it cold, and you can try again.</li>
   </ul>
 </div>
 </main>
 
-<footer>COLD CASE: THE FILES · phase 1 · 2026-12-05 · the night, its people and its song are invented · scenes and band from the COLD CASE firmware's site · <a href="../">mood board</a> · <a href="../proto/">phase 0 prototype</a></footer>
+<footer>COLD CASE: THE FILES · phase 2 · 2026-12-05 · the night, its people and its song are invented · scenes and band from the COLD CASE firmware's site · <a href="../">mood board</a> · <a href="../proto/">phase 0 prototype</a></footer>
 </div>
 <script src="../engine/draw.js"></script>
 <script src="../engine/sets.js"></script>
