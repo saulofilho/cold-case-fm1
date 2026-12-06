@@ -10,6 +10,9 @@
   panels drawn from data (set, time, weather, props, the red evidence), its song split into two bars per panel; the
   strip, the seam check and the band work for any number of panels, and the case is saved in the browser after
   every move. FILE 001 · TICKET 41: six panels in F minor at 68. `the-files/tools/seams.js` checks every case.
+- THE FILES Phase 2: LOOK opens a panel full size, its two bars looping, and its red clue can be taken while it is
+  red; the notebook keeps the clues; once the night holds, ACCUSE a suspect with the clue that proves it, and the case
+  is CLOSED (with the case report and the verdict) or stays COLD. FILE 001 has four suspects and six clues.
 
 ## 1.0 (2026-12-05)
 

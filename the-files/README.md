@@ -25,7 +25,19 @@ or locally at <http://localhost:8931/the-files/play/> (`?case=001` picks the fil
 - `node the-files/tools/seams.js [001]`: checks every case (and the prototype's): every wrong seam clashes in the
   bass and the trumpet, every right one lands, no two panels start on the same root.
 
-Next, Phase 2: LOOK (full-size panels, the red object, the notebook) and ACCUSE.
+## Phase 2: LOOK and ACCUSE
+
+- **LOOK** (the button on each panel) opens it full size with its two bars looping. Its red object is red only
+  while the panel's ink voice plays: click it then (or press Take it, for the keyboard) and the clue goes into the
+  **notebook**.
+- **ACCUSE** opens once the night holds (the last night played had no broken seam): pick a suspect and the one clue
+  that proves it. The case's `culprit` with its `proof` closes the case (stamp CLOSED, the case report and the
+  verdict); the culprit with a clue that only shows motive, or the wrong person, leaves it COLD. Accusations count.
+- In the case file: `suspects`, `culprit`, `proof` (a panel id), `verdict` lines, and a `clue` per panel (name,
+  note, who it `points` at). `seams.js` checks that every clue points at a suspect and the proof at the culprit.
+- The save keeps the notebook, the accusations and whether the night holds; a Phase 1 save is carried over.
+
+Next, Phase 3: the case editor.
 
 ## Phase 0: the prototype
 
