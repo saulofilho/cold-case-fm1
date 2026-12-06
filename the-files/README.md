@@ -4,7 +4,28 @@ A noir puzzle game in the world of COLD CASE. Each cold case is one night told i
 of order. Put the night together by ear: in the right order the band plays as one song; at a wrong seam the
 harmony breaks and the frame line cracks. The game lives in the COLD CASE repo: its notes and tools here (the plan,
 `PLAN.md`, stays local, like the firmware's), its pages in
-[`docs/the-files/`](../docs/the-files/) (the mood board, and the prototype in `proto/`).
+[`docs/the-files/`](../docs/the-files/) (the mood board, the game in `play/`, and the Phase 0 prototype in `proto/`).
+
+## Phase 1: the engine
+
+`docs/the-files/play/`: the game, played from case files. FILE 001 · TICKET 41 is the first: one night at the Blue
+Lantern in six panels, F minor at 68. Play it online: <https://saulofilho.github.io/cold-case-fm1/the-files/play/>,
+or locally at <http://localhost:8931/the-files/play/> (`?case=001` picks the file).
+
+- `docs/the-files/cases/case001.js`: the whole case in ONE file. Panels in the right order, each with its scene
+  (set, time, weather, props, the red object and the voice that lights it), its part of the song (two bars: chords,
+  trumpet, arrangement) and its caption. The file's header shows the chord plan and how each panel promises the next.
+- `docs/the-files/engine/sets.js`: the places (office, alley, car, club, station, cemetery) drawn from that data;
+  the props (ledger, ticket, glove, hat, glass, matchbook, taxi meter, clock); the time sets the lit windows, the
+  dawn and the clock's hands; the weather sets the rain (drops and the band's rain bed) and the fog.
+- `docs/the-files/engine/files.js`: the strip for any number of panels, drag and drop, the band's scheduler, the
+  seam check, and the save: after every move the case goes to `localStorage` (order, seams heard, counts, closed),
+  and a reload picks it up where it was.
+- `docs/the-files/engine/draw.js`, `band.js`: drawing and the band, from the prototype.
+- `node the-files/tools/seams.js [001]`: checks every case (and the prototype's): every wrong seam clashes in the
+  bass and the trumpet, every right one lands, no two panels start on the same root.
+
+Next, Phase 2: LOOK (full-size panels, the red object, the notebook) and ACCUSE.
 
 ## Phase 0: the prototype
 

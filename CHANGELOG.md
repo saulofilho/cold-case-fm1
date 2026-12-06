@@ -6,6 +6,10 @@
   prototype is playable on the site (`docs/the-files/proto/`): FILE 000, one night in four panels, ordered by ear.
   The site's games section, the mood board and the README link to it.
 - The site's WHAT IT LEARNED section is gone.
+- THE FILES Phase 1, the engine (`docs/the-files/play/`): a case is one data file (`docs/the-files/cases/`), its
+  panels drawn from data (set, time, weather, props, the red evidence), its song split into two bars per panel; the
+  strip, the seam check and the band work for any number of panels, and the case is saved in the browser after
+  every move. FILE 001 · TICKET 41: six panels in F minor at 68. `the-files/tools/seams.js` checks every case.
 
 ## 1.0 (2026-12-05)
 
