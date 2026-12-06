@@ -1,0 +1,37 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 470 108' width='470' height='108' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='10' fill='#0b0b0c'>
+<defs><marker id='ah' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='6' markerHeight='6' orient='auto'><path d='M0,0 L8,4 L0,8 z' fill='#0b0b0c'/></marker></defs>
+<rect x='30.0' y='30.0' width='153.1' height='22.0' rx='0' fill='#e7e1d1' stroke='#fff' stroke-width='0.8'/>
+<text x='106.5' y='44.5' font-size='8' text-anchor='middle' font-weight='bold' fill='#0b0b0c' >EARLY</text>
+<text x='106.5' y='64.0' font-size='8' text-anchor='middle' font-weight='normal' fill='#d3121c' >+14</text>
+<rect x='183.1' y='30.0' width='26.0' height='22.0' rx='0' fill='#cfc8b6' stroke='#fff' stroke-width='0.8'/>
+<text x='196.1' y='44.5' font-size='8' text-anchor='middle' font-weight='bold' fill='#0b0b0c' >OK</text>
+<text x='196.1' y='64.0' font-size='8' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >-8</text>
+<rect x='209.0' y='30.0' width='51.9' height='22.0' rx='0' fill='#0b0b0c' stroke='#fff' stroke-width='0.8'/>
+<text x='235.0' y='44.5' font-size='8' text-anchor='middle' font-weight='bold' fill='#ece6d6' >TIGHT</text>
+<text x='235.0' y='64.0' font-size='8' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >-22</text>
+<rect x='261.0' y='30.0' width='26.0' height='22.0' rx='0' fill='#cfc8b6' stroke='#fff' stroke-width='0.8'/>
+<text x='273.9' y='44.5' font-size='8' text-anchor='middle' font-weight='bold' fill='#0b0b0c' >OK</text>
+<text x='273.9' y='64.0' font-size='8' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >-8</text>
+<rect x='286.9' y='30.0' width='153.1' height='22.0' rx='0' fill='#e7e1d1' stroke='#fff' stroke-width='0.8'/>
+<text x='363.5' y='44.5' font-size='8' text-anchor='middle' font-weight='bold' fill='#0b0b0c' >LATE</text>
+<text x='363.5' y='64.0' font-size='8' text-anchor='middle' font-weight='normal' fill='#d3121c' >+18</text>
+<line x1='235.0' y1='21.0' x2='235.0' y2='30.0' stroke='#d3121c' stroke-width='1.4'/>
+<line x1='235.0' y1='52.0' x2='235.0' y2='57.0' stroke='#d3121c' stroke-width='1.4'/>
+<text x='235.0' y='17.0' font-size='8' text-anchor='middle' font-weight='normal' fill='#d3121c' >the chord change</text>
+<text x='32.0' y='17.0' font-size='7.5' text-anchor='start' font-weight='normal' fill='#444' >blinker: one beat before</text>
+<line x1='79.2' y1='52.0' x2='79.2' y2='55.0' stroke='#8a8478' stroke-width='0.6'/>
+<text x='79.2' y='80.0' font-size='7' text-anchor='middle' font-weight='normal' fill='#8a8478' >-600</text>
+<line x1='131.1' y1='52.0' x2='131.1' y2='55.0' stroke='#8a8478' stroke-width='0.6'/>
+<text x='131.1' y='80.0' font-size='7' text-anchor='middle' font-weight='normal' fill='#8a8478' >-400</text>
+<line x1='183.1' y1='52.0' x2='183.1' y2='55.0' stroke='#8a8478' stroke-width='0.6'/>
+<text x='183.1' y='80.0' font-size='7' text-anchor='middle' font-weight='normal' fill='#8a8478' >-200</text>
+<line x1='235.0' y1='52.0' x2='235.0' y2='55.0' stroke='#8a8478' stroke-width='0.6'/>
+<text x='235.0' y='80.0' font-size='7' text-anchor='middle' font-weight='normal' fill='#8a8478' >0 ms</text>
+<line x1='286.9' y1='52.0' x2='286.9' y2='55.0' stroke='#8a8478' stroke-width='0.6'/>
+<text x='286.9' y='80.0' font-size='7' text-anchor='middle' font-weight='normal' fill='#8a8478' >+200</text>
+<line x1='338.9' y1='52.0' x2='338.9' y2='55.0' stroke='#8a8478' stroke-width='0.6'/>
+<text x='338.9' y='80.0' font-size='7' text-anchor='middle' font-weight='normal' fill='#8a8478' >+400</text>
+<line x1='390.8' y1='52.0' x2='390.8' y2='55.0' stroke='#8a8478' stroke-width='0.6'/>
+<text x='390.8' y='80.0' font-size='7' text-anchor='middle' font-weight='normal' fill='#8a8478' >+600</text>
+<text x='30.0' y='98.0' font-size='7.5' text-anchor='start' font-weight='normal' fill='#333' >Distance change per verdict (start 110, LOST HIM at 255). WRONG WAY +52, MISSED IT +34. Window shown at 76 BPM.</text>
+</svg>

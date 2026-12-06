@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COLD CASE: A Noir Band and the City It Plays, on a Small Synthesizer</title>
+<meta name="description" content="A technical paper on COLD CASE, a lo-fi noir firmware for the M-VAVE FM-1 in which every motion on the screen comes from the music.">
+<link rel="canonical" href="https://saulofilho.github.io/cold-case-fm1/paper/">
+<link rel="icon" href="../img/favicon.png">
+<meta property="og:title" content="COLD CASE: A Noir Band and the City It Plays, on a Small Synthesizer">
+<meta property="og:description" content="Paper: a 1-bit city that moves only with the music, a band that never plays twice the same, a game whose road is the chord plan.">
+<meta property="og:image" content="https://saulofilho.github.io/cold-case-fm1/img/og.png">
+<link rel="stylesheet" href="paper.css">
+</head>
+<body>
+<article>
+
+<header>
+  <h1>COLD CASE: A Noir Band and the City It Plays, on a Small Synthesizer</h1>
+  <p class="byline">saulofilho<br><a href="https://github.com/saulofilho/cold-case-fm1">github.com/saulofilho/cold-case-fm1</a></p>
+  <p class="pdf-link"><a href="cold-case-paper.pdf">PDF</a> · <a href="../emu/">run it in the browser</a> · <a href="../">website</a></p>
+</header>
+
+<section class="abstract">
+<h2>Abstract</h2>
+<p>COLD CASE is a free firmware that turns the M-VAVE FM-1, a small synthesizer with a 240×240 screen, into a lo-fi noir groovebox. A four-piece band (brushes, upright bass, electric piano and a muted trumpet) plays over one shared chord plan, and the screen shows six 1-bit pixel-art scenes of a city at night in the rain. The project keeps one rule throughout: <em>nothing on the screen moves on its own</em>; every motion is caused by an audio event or by a control that also changes the sound. We describe the voices, which vary every note in timing, force and tone; the scene engine, which draws a three-ink picture with no frame buffer and no memory taken from the audio pool; a single RAIN control that is both a sound and a picture; an idle mode that keeps the night going without repeating a loop; and two games built on the same harmony: THE CHASE, in which the road turns on every chord change, and THE FILES, a browser puzzle in which a night's scenes are put back in order by ear. On the device, a ten-minute unattended run used 40% of the CPU on average and 48% at worst, with no late audio block.</p>
+<p class="keywords"><b>Keywords:</b> embedded audio, procedural music, audio-driven animation, pixel art, dithering, generative harmony, rhythm games, FM-1.</p>
+</section>
+
+<div class="body">
+
+<h2><span>1</span>Introduction</h2>
+<p>Cheap hardware synthesizers with screens usually spend the screen on menus and level meters. The FM-1 is small and inexpensive, and its open firmware community, centred on the Felucca platform [Kuroshita 2026], made it possible to rethink what the screen is for. COLD CASE uses the screen as a stage: a black-and-white city, in the rain, at 3&nbsp;a.m., in which a noir jazz band is playing the case.</p>
+<p>The brief was a lo-fi noir instrument: film noir and detective comics as references, but new art, new sounds and nothing copied. Two design rules followed from it and shaped every part of the work:</p>
+<ul>
+<li><b>Motion only from sound.</b> No animation runs on a timer. A wiper sweeps because a beat passed, a lamp flickers because the snare was hit, a puddle ripples on the kick (Table&nbsp;1).</li>
+<li><b>Never robotic.</b> Every note of every player differs a little in timing, force and tone, as a person's would, and the difference is measured by tests rather than trusted.</li>
+</ul>
+<p>This paper describes how those rules were met within the limits of a small microcontroller with no floating-point unit, and what was measured along the way. Its contributions are practical: (1) a way to draw a full-screen animated scene with no frame buffer and no audio memory; (2) a control vocabulary in which each knob changes the sound and the picture together; (3) a generative band in which three players read one chord plan; (4) two games in which the harmony is the level design; and (5) the measurements, on the device and on the host, that kept all of this within budget.</p>
+
+<figure class="wide" id="fig1">
+  <div class="scenes">
+    <div><img src="../img/screens/office.png" alt="OFFICE: light through the blinds, a detective at a desk"><span>1 · OFFICE</span></div>
+    <div><img src="../img/screens/alley.png" alt="ALLEY: a lamp, wet brick, a walker with a red umbrella"><span>2 · ALLEY</span></div>
+    <div><img src="../img/screens/car.png" alt="CAR: the windshield from inside, rain, wipers, the car ahead"><span>3 · CAR</span></div>
+    <div><img src="../img/screens/club.png" alt="CLUB: a spotlight, the band, a red BAR sign"><span>4 · CLUB</span></div>
+    <div><img src="../img/screens/interrogation.png" alt="INTERROGATION: a table from above under a swinging lamp, a red case file"><span>5 · INTERROGATION</span></div>
+    <div><img src="../img/screens/cemetery.png" alt="CEMETERY: a chapel, graves, fog, a red rose"><span>6 · CEMETERY</span></div>
+  </div>
+  <figcaption><b>Figure 1:</b> The six scenes as the firmware draws them, from the host renders of the real drawing code (240×240, art at 120×120 doubled). Each has one object in red ink, lit when the chosen track plays.</figcaption>
+</figure>
+
+<h2><span>2</span>The Platform</h2>
+<p>The FM-1 has a 240×240 colour screen, 27 keys (F3 to G5), 14 buttons and 7 encoders. Its keys are switches: they carry no velocity and no pressure. Audio runs at 44.1&nbsp;kHz in two halves of 256 frames, so each half must be rendered within 5.8&nbsp;ms. There is no floating-point unit, so all audio and drawing code is integer.</p>
+<p>COLD CASE is built on Felucca, a GPL-3 firmware platform for the FM-1 that provides the sequencer, the sampler, the effects and several synthesis engines. COLD CASE adds a voice engine, a drum kit, the city sounds, the scenes, the generators and the games, and replaces the platform's art. The resources are tight. In the 1.0 build the application image is 428&thinsp;768 bytes in a 581&thinsp;564-byte slot, static RAM is 94&thinsp;904 of 98&thinsp;304 bytes, and the build refuses any change that leaves less than 8&thinsp;KB free in the shared memory pool. Before any work, the platform's own sounds were measured under a four-track stress test: 57% CPU on average, 83% at peak, with audible dropouts. COLD CASE's voices therefore had to be cheaper than the ones they sit beside.</p>
+
+<h2><span>3</span>The Band</h2>
+<h3>3.1 One engine, three players</h3>
+<p>The NOIR engine holds the three melodic players in about 170 lines of C, selected by one parameter:</p>
+<ul>
+<li><b>Upright bass</b>: a 1:1 FM pluck [Chowning 1973] that darkens fast, the string's pitch settling from slightly sharp, and the thump of the finger under it.</li>
+<li><b>Electric piano</b>: two-operator FM whose modulation index falls as the note rings, a metallic tine at fourteen times the pitch struck at the attack, and a slow tremolo at 4.4&nbsp;Hz.</li>
+<li><b>Muted trumpet</b>: a band-limited sawtooth through a resonant low-pass that stands for the harmon mute's nasal peak, breath noise through the band-pass output of a trapezoidal state-variable filter [Zavalishin 2012], an attack that scoops up from below, and vibrato only on notes long enough to need it.</li>
+</ul>
+<p>At each note-on, a per-note random value sets a detune of up to about ±3 cents, a brightness offset of ±16 steps and, for the horn, the depth of the scoop, all scaled by a HUMAN parameter. Velocity changes the tone and not only the level, so a soft note is darker, as on a real instrument. Each voice keeps its whole state in its own fields: the engine needs no shared memory.</p>
+
+<h3>3.2 Brushes</h3>
+<p>The BRUSHES kit is a jazz drummer with brushes. Each of its 16 sounds is up to four layers: a sine with a pitch drop (the felt kick, the toms, the snare's body); white noise with its own swell and fall, through a band-pass whose centre moves over the sound, which is the brush dragged across the head; six square waves at the ratios of old analogue cymbals (the hats, the ride); and a millisecond of bright noise for the wire landing. A shared Chamberlin state-variable filter [Chamberlin 1985] serves the noise and the metal. The "bristles" make the noise level wander block by block, and every hit draws its own small offsets of pitch, decay, band and level, so two hits are never the same.</p>
+
+<h3>3.3 The city</h3>
+<p>The rain bed carries the city: rain, crackle, worn tape, and now and then an event drawn at random. In a storm, lightning every 8–20&nbsp;s is followed by thunder 0.3–2.8&nbsp;s later, darker, longer and softer the farther it is; a police siren crosses town every 45–120&nbsp;s through a low-pass that stands for the buildings; a church bell, with partials that die at their own rates, tolls every 90–200&nbsp;s. Between events only three timers run.</p>
+
+<h2><span>4</span>One Chord Plan</h2>
+<p>Three generators write the bass, the piano and the trumpet, and a fourth writes the brush groove, all from one chord plan, so whatever the player changes, the band stays together. COLD CASE adds four plans in the noir idiom (Figure&nbsp;2). Each chord has its own root, quality and bass note; the CLICHE plan, for example, keeps one minor chord over a bass that falls C, B, B♭, A.</p>
+<figure id="fig2">
+  <img src="fig/plans.svg" alt="Four chord plans of four bars each: NOIR, CLICHE, NEAPOL, PASSING">
+  <figcaption><b>Figure 2:</b> The noir chord plans, in C minor, as stored in the generator. Dominants in red.</figcaption>
+</figure>
+<p>The piano comps with rootless voicings [Levine 1989], re-struck on the "and" of three, rolled and slightly late; the horn writes phrases that fit the plan; the bass walks to the next root; the drums swing with ghost kicks and swishes. On an empty FM-1 the firmware sets up a first night: 76&nbsp;BPM, swing 48, the NOIR plan, the three players on GEN. Pressing PLAY is enough to hear the band.</p>
+
+<h2><span>5</span>The Scenes</h2>
+<h3>5.1 Three inks, no frame buffer</h3>
+<p>Each scene is a 120×120 picture in three inks: INK (black), PAPER (a warm white) and BLOOD (red). It is doubled to fill the 240×240 screen. There is no grey: light, fog and smoke are ordered dithers on a 4×4 Bayer matrix [Bayer 1973] with 17 levels. Bodies are black masks given a single pixel of light on the side the light comes from, and rain always falls at 72°.</p>
+<p>The platform's canvas holds only 124 screen rows, and the memory rule above leaves no room for a picture buffer. So the scene is drawn twice per frame, once for each band of 60 picture rows, and every drawing call clips to the current band. The silhouette mask, one bit per pixel, shares its memory with the spectrogram's history buffer in a union: the two are never on screen together. The whole scene engine therefore takes no memory from the pool.</p>
+
+<h3>5.2 What moves them</h3>
+<p>Once per frame, the visualiser passes the scene what the audio has just done: the beat phase (in 1/256 beat), the kick's level, whether a drum was hit, whether the red-ink track sounded, the rain level, and the count of lightning bolts. Every animation reads only these (Figure&nbsp;3, Table&nbsp;1). The scene can also ask the city for a sound: the CAR asks for a siren when it opens, and the CEMETERY for a bell on every bar.</p>
+
+<figure id="fig3">
+  <img src="fig/flow.svg" alt="Diagram: band, city and player produce audio events and control words; the scene reads only those">
+  <figcaption><b>Figure 3:</b> The scene has no clock of its own. It reads audio events and control words; RAIN and the lean also go back into the sound.</figcaption>
+</figure>
+
+<table id="tab1" class="text">
+<caption><b>Table 1:</b> What moves each scene. The red object lights when the chosen track plays.</caption>
+<thead><tr><th>scene</th><th>moved by</th><th>red object</th></tr></thead>
+<tbody>
+<tr><td>OFFICE</td><td>a chord opens the blinds; a bass note lights the lamp</td><td>the ember</td></tr>
+<tr><td>ALLEY</td><td>the walker on the beat; the kick ripples the puddle; the snare flickers the lamp</td><td>the umbrella</td></tr>
+<tr><td>CAR</td><td>the wipers every two beats clear the drops</td><td>the siren</td></tr>
+<tr><td>CLUB</td><td>piano keys go down with its notes; the bass string shakes; the sax tilts with the horn's pitch</td><td>the BAR sign</td></tr>
+<tr><td>INTERROGATION</td><td>the lamp swings with the swing; the light decides what is seen</td><td>the case file</td></tr>
+<tr><td>CEMETERY</td><td>the bell on the bar; a bow on each piano note</td><td>the rose</td></tr>
+</tbody>
+</table>
+
+<p>The core of the hand-over is a single function, called by the visualiser in the main loop, never in the audio interrupt (abridged):</p>
+<pre class="listing">static void sc_feed(int32_t beat_q8, uint32_t kick,
+    int drum_hit, int red_on, uint32_t rain,
+    uint32_t bolts, uint32_t now_ms)
+{
+  ...
+  if ((beat_q8 &gt;&gt; 10) != sc_bar) {  /* new bar */
+    if (sc_bar &gt;= 0 &amp;&amp; scene == SC_CEMETERY)
+      sc_ev |= SC_EV_BELL;         /* ask city */
+    sc_bar = beat_q8 &gt;&gt; 10;
+  }
+  sc.rain = rain &gt; 16 ? 16 : rain;
+  if (sc.flash) sc.flash--;
+  else if (bolts != sc.bolts)
+    sc.flash = 3;   /* flash, dark, flash */
+  sc.beat_q8 = beat_q8;
+  sc.kick = kick &gt; 255 ? 255 : kick;
+  if (drum_hit &amp;&amp; sc.kick &lt; 200) sc.snare = 255;
+  else sc.snare = sc.snare &gt; 60 ? sc.snare - 60 : 0;
+  sc.red = red_on != 0;
+}</pre>
+
+<h3>5.3 One knob, two senses</h3>
+<p>Two knobs act on an open scene. RAIN (knob&nbsp;1) is one control for sound and picture: more rain on the screen is more crackle, more worn tape and a darker filter, and from about 80% a storm in which lightning inverts the screen's inks for three frames and thunder follows. RED INK (knob&nbsp;2) chooses which track lights the red object. Case mode plays the six scenes in order, eight bars each, and changes only on a bar line.</p>
+
+<h2><span>6</span>Leaning In, and Leaving It Alone</h2>
+<p><b>The lean.</b> Because the keys carry no pressure, pressure is inferred from time and count: one held key raises a lean value from 0 to 255 in about 2&nbsp;s, a chord of three or more in about 0.7&nbsp;s, and it sinks in about 1.2&nbsp;s when released. A MIDI keyboard's aftertouch sets it directly, and a note harder than velocity 96 throws it up at once. The lean thickens the rain in both sound and picture, opens the tape filter and raises a dithered fog from the floor of the scene. In the emulator, the lit pixels in the lower half of the scene went from 3&thinsp;273 to 5&thinsp;283 with keys held, and back to 2&thinsp;344 after release.</p>
+<p><b>STAKEOUT.</b> If the band is playing with GEN on and nobody touches the FM-1 for eight bars, the city carries on alone. The scene comes up with STAKEOUT in its caption, DRIFT (how much the generated parts change as they come round) goes up to at least 48, and every sixteen bars the night turns to the next noir plan, with every GEN part rewritten on it. DRIFT is chance, so a four-bar loop could repeat by accident; when the next loop would equal the last, one part (the horn's, else the piano's, else the bass's) is varied on purpose. Any touch, or STOP, puts the player's DRIFT and plan back.</p>
+
+<h2><span>7</span>THE CHASE</h2>
+<p>In the CAR scene, the stakeout can become a tail. The road is the pattern: it bends on every chord change of the plan, to the right when the harmony moves up and to the left when it moves down, as far as it moves (a chord over a moving bass follows the bass), and it straightens halfway through the chord. The suspect's blinker flashes on the eighths of the beat before each change, so the turn can be read in time. The player steers with the lowest and highest keys, F3 and G5, which stop playing notes while the chase runs.</p>
+<p>Each turn is judged once, in milliseconds rather than beats, so that 60 and 120&nbsp;BPM are equally fair (Figure&nbsp;4). Good turns close the distance to the suspect and bad ones lose it; too far behind is LOST HIM, and still on his bumper after 32 bars is GOT HIM, which closes a case and is counted in the saved settings. The kicks jolt the car's interior, RAIN hides the far road (lightning shows all of it), and the chase adds about 200 lines to the firmware.</p>
+<figure class="wide" id="fig4">
+  <img src="fig/chase.svg" alt="Timing windows around a chord change: EARLY, OK, TIGHT, OK, LATE, with the distance change for each">
+  <figcaption><b>Figure 4:</b> THE CHASE's verdict for one turn, by the time of the steer relative to the chord change, and how the distance changes (negative closes in). The values are read from the firmware source.</figcaption>
+</figure>
+
+<h2><span>8</span>THE FILES: Ordering a Night by Ear</h2>
+<p>THE FILES is a browser game set in the same city, with the same inks and band. Each case is one night told in six panels shown out of order; each panel holds two bars of the case's song on one chord plan. The player drags the panels into order and listens to the seams. The idea only works if <em>only the right order</em> sounds right, so each case is built to a rule that a checker enforces on every pair of panels:</p>
+<ul>
+<li>a <b>right</b> seam: the root the bass promises at the end of a panel is the next panel's root, and the trumpet's landing note belongs to the next chord;</li>
+<li>a <b>wrong</b> seam: the promised root <em>and</em> the landing note each clash (a minor second, a major seventh or a tritone) with a chord tone of the panel that actually follows.</li>
+</ul>
+<p>Chord plans that meet the rule were found by a search over random roots and qualities, keeping only plans in which every wrong seam clashes. A wrong seam also shows a crack, so a player who cannot hear the clash can still solve the case. Across the eight cases the checker tests 288 ordered pairs, 48 right and 240 wrong, and all of them pass (Figure&nbsp;5). The same checker runs in the game's case editor, so a new case cannot be saved with a seam that lies.</p>
+<figure id="fig5">
+  <img src="fig/seams.svg" alt="A 6 by 7 matrix for FILE 001: one resolving cell per row, every other cell with bass and horn clash counts">
+  <figcaption><b>Figure 5:</b> The seam matrix of FILE 001. Each row is a panel, each column what could follow it; only the right successor resolves.</figcaption>
+</figure>
+
+<h2><span>9</span>Staying Within Budget</h2>
+<p>Every phase of the project was checked on a real FM-1, with the CPU load and the worst audio block streamed over USB while the band played with a scene on the screen, and no dropout allowed. On the host, more than fifty test groups render every voice and scene and measure them: the scenes are drawn by the real drawing code into image files and checked pixel by pixel; the generators, STAKEOUT (ten minutes of music in about eight seconds), storage, MIDI and the update path are tested; and the cost of the drum mix is checked against the firmware build.</p>
+<p>Flash ran out before CPU did (Figure&nbsp;6). After the five scenes and STAKEOUT, the image was within 11.5&nbsp;KB of the slot, less than THE CHASE was expected to need. The platform's Plaits engine [Gillet 2018], about 146&nbsp;KB, was removed behind a build switch: COLD CASE's band does not use it, and its other engines stay. That left room for THE CHASE, the factory cases and 1.0.</p>
+<figure id="fig6">
+  <img src="fig/flash.svg" alt="Bar chart of the firmware image size per phase, rising toward the app slot, then dropping after the Plaits cut">
+  <figcaption><b>Figure 6:</b> Image size per build, from the platform as forked to 1.0.</figcaption>
+</figure>
+
+<h2><span>10</span>Results</h2>
+<table id="tab2">
+<caption><b>Table 2:</b> CPU load on the FM-1 at each check, with a scene on the screen. "Late" and "cut" count audio blocks rendered past their deadline and notes cut short.</caption>
+<thead><tr><th>check</th><th>avg</th><th>peak</th><th>late</th></tr></thead>
+<tbody>
+<tr><td>platform's sounds, 4-track stress</td><td>57%</td><td>83%</td><td>drops</td></tr>
+<tr><td>scene open, 3 tracks + drums</td><td>44%</td><td>–</td><td>0</td></tr>
+<tr><td>3 NOIR tracks + BRUSHES</td><td>35%</td><td>43%</td><td>0</td></tr>
+<tr><td>the first night (generators)</td><td>51%</td><td>62%</td><td>0</td></tr>
+<tr><td>all six scenes, case mode</td><td>58%</td><td>68%</td><td>0</td></tr>
+<tr><td>STAKEOUT, 10.5 minutes</td><td>40%</td><td>48%</td><td>0</td></tr>
+<tr><td>THE CHASE</td><td>41%</td><td>47%</td><td>0</td></tr>
+</tbody>
+</table>
+<p>Table&nbsp;2 summarises the device checks. The band costs less than the platform's own sounds did under stress, and no check after the first recorded a late block. One check of case mode logged a single cut note at about 35&nbsp;s that was not heard and has not been explained; a repeat run of 60&nbsp;s logged none.</p>
+<p>The longest test was the STAKEOUT run (Figure&nbsp;7): the FM-1 was left alone for 630&nbsp;s at 76&nbsp;BPM, with the three GEN players and the brushes. The night turned twelve times, cycling NOIR, CLICHE, NEAPOL and PASSING three times. CPU averaged 40% with a worst second of 48%, and the slowest audio block took 3.56&nbsp;ms of its 5.8&nbsp;ms, 61% of the deadline. No block was late and no note was cut.</p>
+<figure class="wide" id="fig7">
+  <img src="fig/stakeout.svg" alt="CPU load over ten minutes of STAKEOUT with the chord plan bands below">
+  <figcaption><b>Figure 7:</b> Ten and a half minutes of STAKEOUT on the FM-1, untouched (<code>tests/device/stakeout-10min.log</code>). The strip shows the chord plan; the night turns every 16 bars (50.5&nbsp;s).</figcaption>
+</figure>
+<p>Sound quality was judged by ear on the device at the end of every phase that changed it, before the next phase began. The six factory cases (one night per scene, each with its own tempo, key, plan, sounds, rain and red ink) were played through on the FM-1 for the 1.0 release.</p>
+
+<h2><span>11</span>Limitations and Future Work</h2>
+<p>The keys' lack of velocity is worked around, not solved: the lean is a guess from time and number of keys. The scenes follow the music, but the music does not yet follow the scenes: an arrangement per scene (muting players as the case moves from the office to the club) was planned and left for the factory cases instead. The single unexplained cut in case mode deserves a longer run with all city events at once. THE FILES supports only 4/4, and its seams have been checked by the rule but not yet by a group of players; its playtests are the next step, followed by a public release and a promotional film made from the firmware's and the game's own sound.</p>
+
+<h2><span>12</span>Conclusion</h2>
+<p>COLD CASE shows that a small, integer-only synthesizer can carry a band that never plays twice the same and a city that moves only with it. Two rules, motion only from sound and no robotic notes, turned out to be design tools as much as constraints: they decided what each knob does, how the scenes are fed, and how the games are built. The harmony became the level design twice: the road in THE CHASE turns on the chord changes, and in THE FILES the only way through a night is the one the band can play.</p>
+
+<h2 class="unnumbered">Acknowledgments</h2>
+<p>COLD CASE is built on Felucca by Leo Kuroshita and Hügelton Instruments, and continues the FM-1 firmware work of Ariel Muchnik and isod89; it carries code by Emilie Gillet and others, listed in <code>LICENSING.md</code>. The art, the scenes and the words are original. The paper's format follows Karl Sims's <em>Evolving Virtual Creatures</em> [Sims 1994].</p>
+
+<h2 class="unnumbered">References</h2>
+<ol class="refs">
+<li>Bayer, B. E. 1973. An Optimum Method for Two-Level Rendition of Continuous-Tone Pictures. In <em>IEEE International Conference on Communications</em>, 26-11–26-15.</li>
+<li>Chamberlin, H. 1985. <em>Musical Applications of Microprocessors</em>, 2nd ed. Hayden.</li>
+<li>Chowning, J. M. 1973. The Synthesis of Complex Audio Spectra by Means of Frequency Modulation. <em>Journal of the Audio Engineering Society</em> 21, 7, 526–534.</li>
+<li>Gillet, E. 2018. Plaits, macro-oscillator. Mutable Instruments, source in github.com/pichenettes/eurorack.</li>
+<li>Kuroshita, L. 2026. Felucca: a free firmware platform for the M-VAVE FM-1. Hügelton Instruments.</li>
+<li>Levine, M. 1989. <em>The Jazz Piano Book</em>. Sher Music.</li>
+<li>Sims, K. 1994. Evolving Virtual Creatures. In <em>Proceedings of SIGGRAPH '94</em>, ACM, 15–22.</li>
+<li>Zavalishin, V. 2012. <em>The Art of VA Filter Design</em>. Native Instruments.</li>
+</ol>
+
+<p class="repro"><b>Reproducing this paper.</b> The figures are drawn by <code>tools/paper_figures.py</code> from the device log, the firmware source and THE FILES' seam check (<code>the-files/tools/seams.js</code> runs the same check); the PDF is printed from this page by <code>tools/paper-pdf.mjs</code>. The scenes come from the host renders; the device numbers from <code>tools/cc_stat.py</code> and <code>tools/cc_stakeout_run.py</code>. Building and testing the firmware: <code>BUILDING.md</code>.</p>
+
+</div>
+</article>
+</body>
+</html>

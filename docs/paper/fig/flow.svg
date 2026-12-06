@@ -1,0 +1,44 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 470 242' width='470' height='242' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='10' fill='#0b0b0c'>
+<defs><marker id='ah' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='6' markerHeight='6' orient='auto'><path d='M0,0 L8,4 L0,8 z' fill='#0b0b0c'/></marker></defs>
+<rect x='10.0' y='10.0' width='120.0' height='62.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.8'/>
+<text x='70.0' y='24.0' font-size='9.5' text-anchor='middle' font-weight='bold' fill='#0b0b0c' >THE BAND</text>
+<text x='70.0' y='36.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >NOIR: upright, keys, horn</text>
+<text x='70.0' y='46.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >BRUSHES kit</text>
+<text x='70.0' y='56.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >one chord plan (GEN)</text>
+<rect x='10.0' y='92.0' width='120.0' height='52.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.8'/>
+<text x='70.0' y='106.0' font-size='9.5' text-anchor='middle' font-weight='bold' fill='#0b0b0c' >THE CITY</text>
+<text x='70.0' y='118.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >rain bed, thunder,</text>
+<text x='70.0' y='128.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >siren, bell</text>
+<rect x='10.0' y='166.0' width='120.0' height='70.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.8'/>
+<text x='70.0' y='180.0' font-size='9.5' text-anchor='middle' font-weight='bold' fill='#0b0b0c' >THE PLAYER</text>
+<text x='70.0' y='192.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >keys (lean), KNOB 1 RAIN,</text>
+<text x='70.0' y='202.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >KNOB 2 RED INK,</text>
+<text x='70.0' y='212.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >F3/G5 in THE CHASE</text>
+<text x='70.0' y='222.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >or nothing (STAKEOUT)</text>
+<rect x='178.0' y='30.0' width='118.0' height='78.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.8'/>
+<text x='237.0' y='44.0' font-size='9.5' text-anchor='middle' font-weight='bold' fill='#0b0b0c' >AUDIO EVENTS</text>
+<text x='237.0' y='56.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >beat phase, kick, snare,</text>
+<text x='237.0' y='66.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >a note on each track,</text>
+<text x='237.0' y='76.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >its pitch, a bar change,</text>
+<text x='237.0' y='86.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >a lightning bolt</text>
+<rect x='178.0' y='140.0' width='118.0' height='66.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.8'/>
+<text x='237.0' y='154.0' font-size='9.5' text-anchor='middle' font-weight='bold' fill='#0b0b0c' >CONTROL WORDS</text>
+<text x='237.0' y='166.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >RAIN level, lean 0–255,</text>
+<text x='237.0' y='176.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >red-ink track,</text>
+<text x='237.0' y='186.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >chord index</text>
+<text x='237.0' y='199.0' font-size='7.4' text-anchor='middle' font-weight='normal' fill='#d3121c' >(RAIN and lean: the sound too)</text>
+<rect x='342.0' y='60.0' width='118.0' height='120.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.8'/>
+<text x='401.0' y='74.0' font-size='9.5' text-anchor='middle' font-weight='bold' fill='#0b0b0c' >THE SCENE</text>
+<text x='401.0' y='86.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >120×120, three inks,</text>
+<text x='401.0' y='96.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >dithered light,</text>
+<text x='401.0' y='106.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >drawn in two bands</text>
+<text x='401.0' y='116.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >of 60 rows,</text>
+<text x='401.0' y='126.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >no picture buffer,</text>
+<text x='401.0' y='136.0' font-size='7.8' text-anchor='middle' font-weight='normal' fill='#333' >no timer of its own</text>
+<line x1='130.0' y1='41.0' x2='176.0' y2='60.0' stroke='#0b0b0c' stroke-width='0.9' marker-end='url(#ah)'/>
+<line x1='130.0' y1='118.0' x2='176.0' y2='88.0' stroke='#0b0b0c' stroke-width='0.9' marker-end='url(#ah)'/>
+<line x1='130.0' y1='200.0' x2='176.0' y2='175.0' stroke='#0b0b0c' stroke-width='0.9' marker-end='url(#ah)'/>
+<line x1='130.0' y1='190.0' x2='176.0' y2='100.0' stroke='#0b0b0c' stroke-width='0.9' marker-end='url(#ah)'/>
+<line x1='296.0' y1='69.0' x2='340.0' y2='100.0' stroke='#0b0b0c' stroke-width='0.9' marker-end='url(#ah)'/>
+<line x1='296.0' y1='170.0' x2='340.0' y2='140.0' stroke='#0b0b0c' stroke-width='0.9' marker-end='url(#ah)'/>
+</svg>

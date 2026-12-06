@@ -12,6 +12,7 @@ A black-and-white city, at night, in the rain. A noir jazz band plays the case.<
   <a href="https://saulofilho.github.io/cold-case-fm1/webapp/editor/">Editor</a> ·
   <a href="https://saulofilho.github.io/cold-case-fm1/emu/live.html">Live view</a> ·
   <a href="MANUAL.md">Manual</a> ·
+  <a href="https://saulofilho.github.io/cold-case-fm1/paper/">Paper</a> ·
   <a href="https://saulofilho.github.io/cold-case-fm1/">Website</a> ·
   <a href="#the-case">The case</a> ·
   <a href="#playing-it">Playing it</a> ·
@@ -102,6 +103,18 @@ be filmed) and goes online when it is uploaded. Until then its game shots play l
 [a night in order, closed](https://saulofilho.github.io/cold-case-fm1/the-files/play/?film=1&case=003&shot=right) · [LOOK](https://saulofilho.github.io/cold-case-fm1/the-files/play/?film=1&case=003&shot=look) ·
 [the queen of hearts](https://saulofilho.github.io/cold-case-fm1/the-files/play/?film=1&case=005&shot=queen) · [the end card](https://saulofilho.github.io/cold-case-fm1/the-files/play/?film=1&case=001&shot=end). The shot list and the
 captions: [`the-files/film/`](the-files/film/SHOTS.md).
+
+**The paper.** How COLD CASE works, written up in the format of a 1990s SIGGRAPH paper (after Karl Sims's
+*Evolving Virtual Creatures*): the band, the scene engine with no frame buffer, RAIN as one control for sound and
+picture, STAKEOUT, THE CHASE, THE FILES' seam rule and the measurements on the FM-1.
+**[Read it](https://saulofilho.github.io/cold-case-fm1/paper/)** or get the [PDF](docs/paper/cold-case-paper.pdf).
+The figures are drawn from the device log, the firmware source and the seam check by `tools/paper_figures.py`, and
+the PDF is printed from the page by `tools/paper-pdf.mjs`:
+
+```
+python3 tools/paper_figures.py
+node tools/paper-pdf.mjs file://$PWD/docs/paper/index.html docs/paper/cold-case-paper.pdf build/chrome-prof-paper
+```
 
 ## The ideas
 

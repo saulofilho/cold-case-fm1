@@ -1,0 +1,42 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 470 120' width='470' height='120' font-family='Helvetica Neue, Helvetica, Arial, sans-serif' font-size='10' fill='#0b0b0c'>
+<text x='118.8' y='14.0' font-size='8' text-anchor='middle' font-weight='normal' fill='#8a8478' >bar 1</text>
+<text x='216.2' y='14.0' font-size='8' text-anchor='middle' font-weight='normal' fill='#8a8478' >bar 2</text>
+<text x='313.8' y='14.0' font-size='8' text-anchor='middle' font-weight='normal' fill='#8a8478' >bar 3</text>
+<text x='411.2' y='14.0' font-size='8' text-anchor='middle' font-weight='normal' fill='#8a8478' >bar 4</text>
+<text x='62.0' y='36.0' font-size='9' text-anchor='end' font-weight='bold' fill='#0b0b0c' >NOIR</text>
+<rect x='71.0' y='22.0' width='95.5' height='18.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='118.8' y='34.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >Cm(maj9)</text>
+<rect x='168.5' y='22.0' width='95.5' height='18.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='216.2' y='34.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >Cm9</text>
+<rect x='266.0' y='22.0' width='95.5' height='18.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='313.8' y='34.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >Fm9</text>
+<rect x='363.5' y='22.0' width='95.5' height='18.0' rx='0' fill='#f6dcdc' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='411.2' y='34.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#d3121c' >G7(♭9♭13)</text>
+<text x='62.0' y='58.0' font-size='9' text-anchor='end' font-weight='bold' fill='#0b0b0c' >CLICHE</text>
+<rect x='71.0' y='44.0' width='95.5' height='18.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='118.8' y='56.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >Cm9</text>
+<rect x='168.5' y='44.0' width='95.5' height='18.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='216.2' y='56.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >Cm(maj7)/B</text>
+<rect x='266.0' y='44.0' width='95.5' height='18.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='313.8' y='56.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >Cm7/B♭</text>
+<rect x='363.5' y='44.0' width='95.5' height='18.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='411.2' y='56.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >Cm6/A</text>
+<text x='62.0' y='80.0' font-size='9' text-anchor='end' font-weight='bold' fill='#0b0b0c' >NEAPOL</text>
+<rect x='71.0' y='66.0' width='95.5' height='18.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='118.8' y='78.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >Cm9</text>
+<rect x='168.5' y='66.0' width='95.5' height='18.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='216.2' y='78.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >D♭maj7(♯11)</text>
+<rect x='266.0' y='66.0' width='95.5' height='18.0' rx='0' fill='#f6dcdc' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='313.8' y='78.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#d3121c' >G7(♭9♭13)</text>
+<rect x='363.5' y='66.0' width='95.5' height='18.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='411.2' y='78.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >Cm(maj9)</text>
+<text x='62.0' y='102.0' font-size='9' text-anchor='end' font-weight='bold' fill='#0b0b0c' >PASSING</text>
+<rect x='71.0' y='88.0' width='95.5' height='18.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='118.8' y='100.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >Cm9</text>
+<rect x='168.5' y='88.0' width='95.5' height='18.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='216.2' y='100.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >C♯dim7</text>
+<rect x='266.0' y='88.0' width='95.5' height='18.0' rx='0' fill='#ece6d6' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='313.8' y='100.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#0b0b0c' >Dm7(♭5)</text>
+<rect x='363.5' y='88.0' width='95.5' height='18.0' rx='0' fill='#f6dcdc' stroke='#0b0b0c' stroke-width='0.5'/>
+<text x='411.2' y='100.5' font-size='9' text-anchor='middle' font-weight='normal' fill='#d3121c' >G7(♭9♭13)</text>
+</svg>
