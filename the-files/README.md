@@ -86,7 +86,16 @@ evening:
   LOOK, drops a picked panel or stops the band, X looks, Y or Start plays the night, LB plays the seam. Focus moved
   by the pad shows as a manila dashed line.
 
-Still to do in Phase 5: an accessibility pass and a playtest. After the release, one promo video for the whole project (the firmware, the
+- **Accessibility.** Text contrast measured (grey 5.6:1, paper 15.8:1); the two that failed are fixed: the main
+  buttons are now paper with ink (they were paper on red, 4.35:1, and red is only ever evidence) and the CLOSED
+  stamp keeps its red border with the word in paper. With `prefers-reduced-motion` the rain stands still; the
+  music still plays and the red still lights on its voice. For a screen reader each panel is a labelled group (its
+  place and its caption, "picked", and the seam after it when the cracks show), each seam is announced as it is
+  heard (also only with the cracks on), and LOOK names the voice that lights the red, so Take it (T) works by ear.
+- **The playtest.** [`PLAYTEST.md`](PLAYTEST.md): two people who have not seen the game, an hour each, one with the
+  sound off at first and one on a gamepad; what to watch, five questions after, and a sheet to fill in.
+
+Still to do in Phase 5: run the playtest. After the release, one promo video for the whole project (the firmware, the
 site and the game): a 30-second teaser and a 3–4 minute captioned film, with one scene of the FM-1 in hand.
 
 ## Phase 4: the sets and the cases (done)
