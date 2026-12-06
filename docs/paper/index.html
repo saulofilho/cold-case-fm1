@@ -11,6 +11,7 @@
 <meta property="og:description" content="Paper: a 1-bit city that moves only with the music, a band that never plays twice the same, a game whose road is the chord plan.">
 <meta property="og:image" content="https://saulofilho.github.io/cold-case-fm1/img/og.png">
 <link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="local.css">
 </head>
 <body>
 <article>
@@ -175,12 +176,12 @@
 <tr><td>THE CHASE</td><td>41%</td><td>47%</td><td>0</td></tr>
 </tbody>
 </table>
-<p>Table&nbsp;2 summarises the device checks. The band costs less than the platform's own sounds did under stress, and no check after the first recorded a late block. One check of case mode logged a single cut note at about 35&nbsp;s that was not heard and has not been explained; a repeat run of 60&nbsp;s logged none.</p>
-<p>The longest test was the STAKEOUT run (Figure&nbsp;7): the FM-1 was left alone for 630&nbsp;s at 76&nbsp;BPM, with the three GEN players and the brushes. The night turned twelve times, cycling NOIR, CLICHE, NEAPOL and PASSING three times. CPU averaged 40% with a worst second of 48%, and the slowest audio block took 3.56&nbsp;ms of its 5.8&nbsp;ms, 61% of the deadline. No block was late and no note was cut.</p>
 <figure class="wide" id="fig7">
   <img src="fig/stakeout.svg" alt="CPU load over ten minutes of STAKEOUT with the chord plan bands below">
   <figcaption><b>Figure 7:</b> Ten and a half minutes of STAKEOUT on the FM-1, untouched (<code>tests/device/stakeout-10min.log</code>). The strip shows the chord plan; the night turns every 16 bars (50.5&nbsp;s).</figcaption>
 </figure>
+<p>Table&nbsp;2 summarises the device checks. The band costs less than the platform's own sounds did under stress, and no check after the first recorded a late block. One check of case mode logged a single cut note at about 35&nbsp;s that was not heard and has not been explained; a repeat run of 60&nbsp;s logged none.</p>
+<p>The longest test was the STAKEOUT run (Figure&nbsp;7): the FM-1 was left alone for 630&nbsp;s at 76&nbsp;BPM, with the three GEN players and the brushes. The night turned twelve times, cycling NOIR, CLICHE, NEAPOL and PASSING three times. CPU averaged 40% with a worst second of 48%, and the slowest audio block took 3.56&nbsp;ms of its 5.8&nbsp;ms, 61% of the deadline. No block was late and no note was cut.</p>
 <p>Sound quality was judged by ear on the device at the end of every phase that changed it, before the next phase began. The six factory cases (one night per scene, each with its own tempo, key, plan, sounds, rain and red ink) were played through on the FM-1 for the 1.0 release.</p>
 
 <h2><span>11</span>Limitations and Future Work</h2>

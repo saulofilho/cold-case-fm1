@@ -1,0 +1,5 @@
+/* COLD CASE paper: layout fixes on top of paper.css (print only), so no column foot is left blank
+   when a figure moves to the next page. Checked with paper-kit's pdf-pages.swift --gaps. */
+@media print {
+  #fig3 img { width: 86%; }
+}
