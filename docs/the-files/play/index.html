@@ -90,6 +90,7 @@ label.tg input{accent-color:var(--blood)}
 .acc fieldset{border:0;margin:0 0 10px;padding:0}.acc legend{font-size:12px;letter-spacing:.2em;color:var(--grey);margin-bottom:4px}
 .acc label{display:block;font-size:14px;cursor:pointer}.acc input{accent-color:var(--manila)}
 .report .verdict{margin:10px 0 0;font-weight:700}
+.files{font-size:13px;color:var(--grey);margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px 16px}.files b{color:var(--ink);background:var(--manila);padding:0 6px}
 footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted #4a463e;padding-top:14px}
 @media (max-width:560px){.ear{font-size:10px;padding:1px 4px}.ear .w{display:none}}
 </style>
@@ -97,7 +98,7 @@ footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted
 <body>
 <div class="wrap">
 <header>
-  <div class="kick">COLD CASE: THE FILES · phase 2 · look and accuse</div>
+  <div class="kick">COLD CASE: THE FILES · phase 4 · the case files</div>
   <h1 class="sr">COLD CASE: THE FILES</h1>
   <div data-px="THE FILES." data-s="10" data-last="2"></div>
   <p class="lede">One night, six panels, out of order. Each panel holds <b>two bars</b> of the night's song.
@@ -106,6 +107,7 @@ footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted
 </header>
 
 <main>
+<nav class="files" id="files" aria-label="The case files"></nav>
 <div class="file">
   <span class="tab" id="tab">THE FILES</span><span class="stamp" id="stamp">COLD</span>
   <div class="strip" id="strip"></div>
@@ -147,10 +149,11 @@ footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted
 </div>
 </main>
 
-<footer>COLD CASE: THE FILES · phase 2 · 2026-12-05 · the night, its people and its song are invented · scenes and band from the COLD CASE firmware's site · <a href="../">mood board</a> · <a href="../proto/">phase 0 prototype</a> · <a href="../editor/">case editor</a></footer>
+<footer>COLD CASE: THE FILES · phase 4 · 2026-12-05 · the night, its people and its song are invented · scenes and band from the COLD CASE firmware's site · <a href="../">mood board</a> · <a href="../proto/">phase 0 prototype</a> · <a href="../editor/">case editor</a></footer>
 </div>
 <script src="../engine/draw.js"></script>
 <script src="../engine/sets.js"></script>
+<script src="../engine/sets-more.js"></script>
 <script src="../engine/band.js"></script>
 <script src="../engine/files.js"></script>
 </body>

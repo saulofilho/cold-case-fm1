@@ -24,6 +24,9 @@ if(DRAFT){let d=null;try{d=JSON.parse(localStorage.getItem('thefiles.editor.draf
   setTimeout(()=>d&&d.panels&&d.panels.length>1?boot(d):fail(),0);}
 else{const sc=document.createElement('script');sc.src='../cases/case'+caseId+'.js';
   sc.onload=()=>CASES&&CASES[caseId]?boot(CASES[caseId]):fail();sc.onerror=fail;document.body.appendChild(sc);}
+/* the files in the records room (add a case's number here when its file is in ../cases/) */
+const FILES_LIST=[['001','TICKET 41'],['002','ROOM 404']];
+function filesNav(){const n=$('#files');if(!n)return;n.innerHTML=FILES_LIST.map(([id,t])=>id===caseId?'<b>'+id+' · '+t+'</b>':'<a href="?case='+id+'">'+id+' · '+t+'</a>').join(' ')+(DRAFT?' <b>the editor\'s draft</b>':'');}
 function fail(){$('#say').textContent='No file '+caseId+' in the records room.';}
 var CASES=self.CASES||{};
 
@@ -218,7 +221,7 @@ function boot(C){
   CASE=C;NP=C.panels.length;SPB=60/C.bpm;SWING=C.swing||.62;KEY='thefiles.case.'+caseId;
   /* what each panel promises: the next panel's first root (or the end's), and its trumpet's landing note */
   C.panels.forEach((p,i)=>{p.next=i+1<NP?i+1:'END';p.nextR=i+1<NP?C.panels[i+1].part.bars[0].r:C.end.r;p.land=p.part.mel.find(n=>n[0]>=8);});
-  document.title='THE FILES · '+C.file+' · '+C.title;
+  document.title='THE FILES · '+C.file+' · '+C.title;filesNav();
   const tab=C.file+' · '+C.title;$('#tab').textContent=tab;$('#rep-h').textContent='CASE REPORT · '+tab;
   strip=$('#strip');ears=$('#ears');say=$('#say');stamp=$('#stamp');playB=$('#play');report=$('#report');
   strip.style.setProperty('--n',NP);ears.style.setProperty('--n',NP);

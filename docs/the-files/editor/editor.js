@@ -20,8 +20,10 @@ function chord(rootPc,q){let r=36+rootPc;if(r>45)r-=12;const f=r+7<=48?r+7:r-5;
 const promise=nextR=>chord(CHECK.pc(nextR+1),'7(♯11)');
 
 /* ---------- the parts of each set (drawn by the set itself, not placed) ---------- */
-const PARTS={office:['ember','no-papers'],alley:['umbrella','scarf'],car:['siren'],club:['sign'],station:['folder'],cemetery:['rose']};
-const SETNAMES={office:'office',alley:'alley',car:'car',club:'club',station:'station (interrogation)',cemetery:'cemetery'};
+const PARTS={office:['ember','no-papers'],alley:['umbrella','scarf'],car:['siren'],club:['sign'],station:['folder'],cemetery:['rose'],
+  diner:['neon','cup'],platform:['signal','case'],pier:['buoy','rope'],corridor:['tag','tray'],rooftop:['neon','coat'],records:['tab','lamp-off']};
+const SETNAMES={office:'office',alley:'alley',car:'car',club:'club',station:'station (interrogation)',cemetery:'cemetery',
+  diner:'diner',platform:'train platform',pier:'pier',corridor:'hotel corridor',rooftop:'rooftop',records:'records room'};
 
 /* ---------- the draft ---------- */
 function blankPanel(i,set){return {id:'p'+(i+1),place:'THE '+set.toUpperCase(),time:(9+i)%12+1+':00 '+(i<2?'PM':'AM'),still:0,
@@ -103,7 +105,7 @@ function renderPanel(){const P=D.panels[cur],S=P.scene,w=$('#panel');w.innerHTML
   add.onchange=()=>{const v=add.value;if(v.startsWith('part:')){const k=v.slice(5);if(!S.props.includes(k))S.props.push(k);renderPanel();changed();}
     else if(v){placing=v;$('#hint').textContent='Click the picture to place the '+v+'.';}};
   pr.appendChild(add);sc.appendChild(pr);
-  const reds=[...new Set([...S.props.map(p=>typeof p==='string'?p:p.k).filter(k=>k!=='no-papers'),...(['club','station'].includes(S.set)?PARTS[S.set]:[])])];
+  const reds=[...new Set([...S.props.map(p=>typeof p==='string'?p:p.k).filter(k=>!['no-papers','lamp-off'].includes(k)),...(['club','station'].includes(S.set)?PARTS[S.set]:[])])];
   sc.append(field('the red object (the evidence)',S,'red',{options:[['','none yet'],...reds]}));
   /* the song's part */
   const so=div_('col');so.innerHTML='<h3>THE SONG · TWO BARS</h3>';
