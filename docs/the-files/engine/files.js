@@ -68,8 +68,13 @@ const OK='<svg class="seam ok" viewBox="0 0 16 100" preserveAspectRatio="none" a
 const after=k=>k<NP-1?order[k+1]:'END';
 const seamKey=(a,b)=>CASE.panels[a].id+'>'+(b==='END'?'END':CASE.panels[b].id);
 function render(){order.forEach((p,k)=>{const s=slots[k];s.insertBefore(pan[p].c,s.firstChild);
-  pan[p].c.setAttribute('aria-label','Panel '+(k+1)+': '+CASE.panels[p].place.toLowerCase());
-  s.classList.toggle('sel',k===sel);const h=heard[seamKey(p,after(k))];
+  const h=heard[seamKey(p,after(k))],P=CASE.panels[p];pan[p].c.setAttribute('aria-hidden','true');
+  /* what a screen reader hears for a panel: the place, what the picture shows, picked or not, and (when the cracks
+     show) the seam after it: the same things the eye gets */
+  s.setAttribute('role','group');s.setAttribute('aria-roledescription','panel');   /* a group: it holds its own LOOK button */
+  s.setAttribute('aria-label','Panel '+(k+1)+' of '+NP+(k===sel?', picked':'')+': '+P.place.toLowerCase()+'. '+(P.cap||'')+
+    ($('#cracks').checked&&h!=null?' The seam after it '+(h?'holds.':'breaks.'):''));
+  s.classList.toggle('sel',k===sel);
   s.classList.toggle('good',h===true);s.classList.toggle('bad',h===false);});
   stamp.textContent=closed?'CLOSED':'COLD';stamp.classList.toggle('closed',closed);
   $('#count').textContent='nights played '+tries+' · seams heard alone '+hints+' · clues '+found.length+' of '+NP+(accusals?' · accusations '+accusals:'');
@@ -106,7 +111,7 @@ function accuse(){if(!holds||closed)return;const w=document.querySelector('input
 
 /* ---------- LOOK: one panel full size, its two bars looping; take the red thing while it is red ---------- */
 function openLook(k){if(look>=0)closeLook();if(playing)stop(true);look=order[k];lookRed=[];redT=-1e9;
-  const P=CASE.panels[look];$('#lk-h').textContent=P.place;$('#lk-msg').textContent=found.includes(P.id)?'In the notebook: '+P.clue.name+'.':'Something here is red, but only while its voice plays. Click it then.';
+  const P=CASE.panels[look];$('#lk-h').textContent=P.place;$('#lk-msg').textContent=found.includes(P.id)?'In the notebook: '+P.clue.name+'.':'Something here is red, but only while its voice plays: '+({drums:'the drums',bass:'the bass',piano:'the piano',horn:'the trumpet'}[P.scene.ink]||'its voice')+'. Click it then, or press Take it (T) while you hear it.';
   $('#lookv').classList.add('on');$('#lk-close').focus();
   const l=[];for(let i=0;i<16;i++)l.push({p:look,b:i&1,k:'L',prev:null});start('look',l);}
 function closeLook(){if(look<0)return;const i=look;look=-1;if(playing==='look')stop();$('#lookv').classList.remove('on');beatPos=CASE.panels[i].still||0;paint(i);render();}
@@ -156,6 +161,7 @@ let playing=null,L=[],stepN=0,nextT=0,t0=0,timer=null,live=-1;
 const DR=['','brushes','the ride','kick and snare'],PI=['','piano comping','piano holding'];
 const arrText=P=>'['+[DR[P.part.arr.drums],PI[P.part.arr.piano],'bass','trumpet'].filter(Boolean).join(', ')+']';
 const ccOn=()=>{try{return localStorage.getItem('thefiles.cc')!=='0';}catch(e){return true;}};
+function srSay(t){const r=$('#sr-live');if(r){r.textContent='';setTimeout(()=>r.textContent=t,30);}}
 function setCC(t){for(const el of [$('#cc'),$('#lk-cc')])if(el)el.textContent=ccOn()?t:'';}
 function nightBars(){const l=[];order.forEach((p,k)=>{l.push({p,b:0,k,prev:k?order[k-1]:null});l.push({p,b:1,k,prev:null});});
   l.push({p:'END',b:0,k:NP,prev:order[NP-1]},{p:'END',b:1,k:NP,prev:null});return l;}
@@ -232,7 +238,8 @@ function frame(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   for(let i=Q.length-1;i>=0;i--){const q=Q[i];if(q.t>at)continue;Q.splice(i,1);
     if(q.k==='slot'){live=q.v==='L'?look:q.v<NP?order[q.v]:-1;slots.forEach((s,k)=>s.classList.toggle('now',k===q.v));
       if(live>=0)setRain(CASE.panels[live].scene.weather.rain||0);}           /* the city bed follows the panel's weather */
-    else if(q.k==='seam'){heard[seamKey(q.m.a,q.m.b)]=!!q.v;save();render();}
+    else if(q.k==='seam'){heard[seamKey(q.m.a,q.m.b)]=!!q.v;save();render();
+      if($('#cracks').checked){const k=order.indexOf(q.m.a)+1;srSay(q.m.b==='END'?'The last panel into the end: '+(q.v?'holds.':'breaks.'):'Seam '+k+' to '+(k+1)+': '+(q.v?'holds.':'breaks.'));}}
     else if(q.k==='done'){finished();}
     else if(q.k==='cc'){setCC(q.m);}
     else if(q.k==='chord'){E.chord=1;E.chordIdx=q.m%4;}
@@ -270,7 +277,7 @@ function boot(C){
     b.innerHTML=k<NP-1?'▶ <span class="w">seam</span>':'▶ <span class="w">end</span>';
     b.setAttribute('aria-label',k<NP-1?'Play the seam between panels '+(k+1)+' and '+(k+2):'Play the last panel into the end');
     b.onclick=()=>playSeam(k);e.appendChild(b);ears.appendChild(e);}
-  $('#cracks').onchange=e=>{strip.classList.toggle('hide-cracks',!e.target.checked);save();};
+  $('#cracks').onchange=e=>{strip.classList.toggle('hide-cracks',!e.target.checked);save();render();};
   $('#ccs').checked=ccOn();$('#ccs').onchange=e=>{try{localStorage.setItem('thefiles.cc',e.target.checked?'1':'0');}catch(_){}if(!e.target.checked)setCC('');};
   playB.onclick=playNight;
   $('#shuffle').onclick=()=>{if(playing)return;heard={};tries=0;hints=0;closed=false;holds=false;found=[];accusals=0;report.classList.remove('on');shuffle();};

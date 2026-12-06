@@ -50,9 +50,11 @@ function caption(s,x,y,inv=false){s=norm(s);const w=s.length*4+3;rect(x,y,w,9,in
 const drops=[];for(let i=0;i<260;i++)drops.push({x:Math.random()*150,y:Math.random()*130,l:3+Math.random()*5,s:2.3+Math.random()*1.7});
 const splash=[];
 let rainStepped=false;
+/* reduced motion: the rain stands still (the music still plays; the red still lights on its voice) */
+const STILL=!!(self.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function rain(vis,k=1,ground=999){const n=S.rain<=0?0:Math.min(drops.length,Math.floor((18+230*S.rain)*k));
-  for(let i=0;i<n;i++){const d=drops[i];if(!rainStepped){d.y+=d.s;d.x-=d.s*.32;}
-    if(d.y>ground&&!rainStepped){if(Math.random()<.5)splash.push({x:d.x,y:ground+Math.random()*16,t:3});d.y=-Math.random()*20;d.x=Math.random()*160;}
+  for(let i=0;i<n;i++){const d=drops[i];if(!rainStepped&&!STILL){d.y+=d.s;d.x-=d.s*.32;}
+    if(d.y>ground&&!rainStepped&&!STILL){if(Math.random()<.5)splash.push({x:d.x,y:ground+Math.random()*16,t:3});d.y=-Math.random()*20;d.x=Math.random()*160;}
     if(d.y>126){d.y=-Math.random()*20;d.x=Math.random()*160;}
     // vis(x,y) < 1 thins the rain out: whole drops disappear, never half-dithered streaks
     const keep=(i*.618034)%1;
