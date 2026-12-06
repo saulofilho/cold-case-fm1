@@ -15,7 +15,7 @@
    Check it: node the-files/tools/seams.js 008 */
 "use strict";
 (self.CASES=self.CASES||{})['008']={
-  file:'FILE 008',title:'THE QUEEN OF HEARTS',key:'F minor',bpm:68,swing:.62,sealed:7,
+  file:'FILE 008',title:'THE QUEEN OF HEARTS',key:'F minor',bpm:68,swing:.62,level:0.9,sealed:7,
   intro:'Six panels. Seven nights with the same card in them. Find the order, and whoever left it.',
   end:{n:'Fm(maj9)',r:41,f:48,v:[52,55,56,60]},
   suspects:[

@@ -61,7 +61,9 @@ const div_=(cls,html)=>{const d=document.createElement('div');d.className=cls;if
 /* ---------- the case header ---------- */
 function renderCase(){const h=$('#case');h.innerHTML='';
   h.append(field('file',D,'file',{then:renderExport}),field('title',D,'title'),field('key',D,'key'),field('BPM',D,'bpm',{type:'number',num:1,min:40,max:200}),
-    field('swing',D,'swing',{type:'number',num:1,step:.01,min:.5,max:.75}),field('intro (the first line the player reads)',D,'intro',{wide:1}));
+    field('swing',D,'swing',{type:'number',num:1,step:.01,min:.5,max:.75}),
+    field('featured voice (3 dB up)',D,'feature',{options:[['','none'],['drums','drums'],['bass','bass'],['piano','piano'],['horn','trumpet']]}),
+    field('level (dB, trims the band: the-files/tools/mix-measure.js)',D,'level',{type:'number',num:1,step:.1,min:-6,max:6}),field('intro (the first line the player reads)',D,'intro',{wide:1}));
   const e=div_('chordrow');e.append(chordPicker('the end chord',D,'end'));h.append(e);}
 
 /* a chord: pick root + quality, or edit name / bass / voicing by hand */

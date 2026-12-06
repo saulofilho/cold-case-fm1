@@ -13,7 +13,7 @@
    Check it: node the-files/tools/seams.js 005 */
 "use strict";
 (self.CASES=self.CASES||{})['005']={
-  file:'FILE 005',title:'LOW TIDE',key:'G minor',bpm:96,swing:.6,
+  file:'FILE 005',title:'LOW TIDE',key:'G minor',bpm:96,swing:.6,feature:'horn',level:-0.5,
   intro:'Six panels. One crate off a boat. Find the order.',
   end:{n:'Gm(maj9)',r:43,f:38,v:[54,57,58,62]},
   suspects:[

@@ -24,7 +24,7 @@
    To close the case, ACCUSE the culprit with the one clue that proves it (proof); anything else leaves it COLD. */
 "use strict";
 (self.CASES=self.CASES||{})['001']={
-  file:'FILE 001',title:'TICKET 41',key:'F minor',bpm:68,swing:.62,
+  file:'FILE 001',title:'TICKET 41',key:'F minor',bpm:68,swing:.62,level:0.8,
   intro:'Six panels. One night at the Blue Lantern. Find the order.',
   suspects:[
     {id:'brandt',name:'Lou Brandt',role:'owns the Blue Lantern'},

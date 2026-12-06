@@ -13,7 +13,7 @@
    Check it: node the-files/tools/seams.js 004 */
 "use strict";
 (self.CASES=self.CASES||{})['004']={
-  file:'FILE 004',title:'DEAD LETTER',key:'D minor',bpm:62,swing:.64,
+  file:'FILE 004',title:'DEAD LETTER',key:'D minor',bpm:62,swing:.64,feature:'piano',level:0.8,
   intro:'Six panels. One last letter. Find the order.',
   end:{n:'Dm(maj9)',r:38,f:45,v:[52,53,57,61]},
   suspects:[

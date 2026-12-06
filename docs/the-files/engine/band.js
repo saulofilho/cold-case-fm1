@@ -29,7 +29,10 @@ function initAudio(){
   // band buses
   const mk=(k,lvl,send,pan=0)=>{const g=ac.createGain();g.gain.value=lvl;const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p).connect(G.sum);
     const s=ac.createGain();s.gain.value=send;g.connect(s).connect(G.rev);G[k]=g;};
-  mk('drums',.85,.12,0);mk('bass',.9,.05,0);mk('piano',.8,.28,-.12);mk('horn',.75,.4,.18);mk('city',1,.35,0);
+  /* the mix (Phase 5, measured offline over all eight nights): the bass was carrying the mix and the trumpet, which
+     plays the landing note at every seam, sat 12 dB under it. Bass −3.5 dB, piano +1.5, trumpet +3 from the site's band. */
+  G.base={drums:.85,bass:.6,piano:.95,horn:1.05};
+  mk('drums',G.base.drums,.12,0);mk('bass',G.base.bass,.05,0);mk('piano',G.base.piano,.28,-.12);mk('horn',G.base.horn,.4,.18);mk('city',1,.35,0);
   // tremolo on the piano bus
   const tr=ac.createOscillator(),tg=ac.createGain();tr.frequency.value=4.4;tg.gain.value=.12;tr.connect(tg).connect(G.piano.gain);tr.start();
   // city bed: rain, vinyl crackle, tape hiss

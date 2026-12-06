@@ -204,7 +204,10 @@ function schedStep(n,t){
 }
 function tick(){while(nextT<ac.currentTime+.14){schedStep(stepN,nextT);nextT+=SPB/2;stepN++;
   if(stepN===L.length*8){ev(nextT,'done',1);clearInterval(timer);timer=null;}}}
-async function start(kind,bars){if(!ac)initAudio();await ac.resume();stop(true);
+/* the case's featured voice (feature: 'drums' | 'bass' | 'piano' | 'horn') plays 3 dB up; level (dB) trims the
+   whole band so every night is about as loud as the others (measured offline: about −16 LU, K-weighted) */
+function voiceMix(){const tr=Math.pow(10,(CASE.level||0)/20);for(const k in G.base)G[k].gain.value=G.base[k]*tr*(CASE.feature===k?1.41:1);}
+async function start(kind,bars){if(!ac)initAudio();voiceMix();await ac.resume();stop(true);
   playing=kind;L=bars;stepN=0;t0=nextT=ac.currentTime+.1;G.out.gain.cancelScheduledValues(0);G.out.gain.setValueAtTime(.72,ac.currentTime);
   timer=setInterval(tick,25);tick();sel=-1;render();playB.textContent='■ Stop';}
 function stop(quiet){clearInterval(timer);timer=null;Q.length=0;live=-1;setCC('');slots.forEach(s=>s.classList.remove('now'));

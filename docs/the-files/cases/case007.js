@@ -13,7 +13,7 @@
    Check it: node the-files/tools/seams.js 007 */
 "use strict";
 (self.CASES=self.CASES||{})['007']={
-  file:'FILE 007',title:'TEN COUNT',key:'C♯ minor',bpm:112,swing:.56,
+  file:'FILE 007',title:'TEN COUNT',key:'C♯ minor',bpm:112,swing:.56,feature:'drums',level:-1,
   intro:'Six panels. One fighter down in the eighth. Find the order.',
   end:{n:'C♯m(maj9)',r:37,f:44,v:[51,52,56,60]},
   suspects:[
