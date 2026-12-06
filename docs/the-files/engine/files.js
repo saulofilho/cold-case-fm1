@@ -40,7 +40,8 @@ const store={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}cat
   set(v){try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}},
   clear(){try{localStorage.removeItem(KEY);}catch(e){}}};
 const ids=()=>CASE.panels.map(p=>p.id);
-function save(){store.set({v:2,order:order.map(i=>CASE.panels[i].id),heard,tries,hints,closed,holds,found,accusals,cracks:$('#cracks').checked});}
+function save(){if(typeof FILM!=='undefined'&&FILM)return;   /* a film take never touches the player's save */
+  store.set({v:2,order:order.map(i=>CASE.panels[i].id),heard,tries,hints,closed,holds,found,accusals,cracks:$('#cracks').checked});}
 function restore(){const s=store.get();if(!s||!Array.isArray(s.order))return false;
   const idx=s.order.map(id=>ids().indexOf(id));
   if(idx.length!==NP||idx.some(i=>i<0)||new Set(idx).size!==NP)return false;   /* the case file changed: start over */
@@ -223,6 +224,7 @@ function stop(quiet){clearInterval(timer);timer=null;Q.length=0;live=-1;setCC(''
 function playNight(){if(playing)return stop();tries++;save();report.classList.remove('on');say.textContent='Playing the night…';start('night',nightBars());}
 function playSeam(k){if(playing)stop(true);hints++;save();say.textContent=k<NP-1?'Playing the seam between panels '+(k+1)+' and '+(k+2)+'…':'Playing the last panel into the end…';start('seam',seamBars(k));}
 function finished(){const kind=playing;stop(true);
+  if(typeof FILM!=='undefined'&&FILM&&kind==='night'){fWrap();return;}   /* film mode (film.js) holds the frame, then cuts */
   if(kind==='look'){if(look>=0)start('look',L);return;}   /* keep the loop going while the panel is open */
   if(kind!=='night'){say.textContent='Drag the panels, or play the night.';render();return;}
   const bad=order.map((p,k)=>heard[seamKey(p,after(k))]).filter(v=>v===false).length,cracks=$('#cracks').checked;
