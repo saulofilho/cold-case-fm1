@@ -6,7 +6,11 @@
   "late": 0,
   "cut": 0,
   "turns": 12,
-  "max_us": 3560
+  "max_us": 3560,
+  "bpm": 76,
+  "max_ms": 3.56,
+  "minutes": 10.495,
+  "turn_s": 50.526
  },
  "chase_gains": [
   -22,
@@ -75,6 +79,10 @@
   ]
  ],
  "slot": 581564,
+ "headroom_6a": {
+  "bytes": 11468,
+  "kb": 11.468
+ },
  "seams": {
   "cases": 8,
   "pairs": 288,

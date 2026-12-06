@@ -158,6 +158,13 @@ def fig_stakeout():
             "max_us": max(r[4] for r in rows)}
 
 
+def stakeout_derived(st):
+    """Values the text quotes in other units: the worst block in ms, the run in minutes, one turn of the night."""
+    bpm = int(re.search(r"bpm=(\d+)", open(os.path.join(ROOT, "tests", "device", "stakeout-10min.log")).read()).group(1))
+    return {"bpm": bpm, "max_ms": st["max_us"] / 1000, "minutes": round(st["seconds"] / 60, 3),
+            "turn_s": round(16 * 4 * 60 / bpm, 3)}  # the night turns every 16 bars of 4 beats
+
+
 # ------------------------------------------------------------------ THE CHASE: verdicts
 def fig_chase():
     src = open(os.path.join(ROOT, "firmware", "src", "chase.c")).read()
@@ -286,7 +293,11 @@ def main():
     gains = fig_chase()
     fig_flash()
     seams = fig_seams()
-    nums = {"stakeout": st, "chase_gains": gains, "sizes": SIZES, "slot": SLOT, "seams": seams}
+    st.update(stakeout_derived(st))
+    # flash left in the slot after STAKEOUT (6a), before the Plaits cut: the "11 468 bytes" of section 9
+    headroom = SLOT - dict(SIZES)["6a"]
+    nums = {"stakeout": st, "chase_gains": gains, "sizes": SIZES, "slot": SLOT,
+            "headroom_6a": {"bytes": headroom, "kb": headroom / 1000}, "seams": seams}
     with open(os.path.join(OUT, "numbers.json"), "w") as f:
         json.dump(nums, f, indent=1)
     print(json.dumps({"stakeout": st, "seams": seams}))
