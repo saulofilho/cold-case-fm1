@@ -112,6 +112,9 @@ a.folder:hover{border-color:var(--paper)}
 a.folder:focus-visible{outline:3px dashed var(--manila);outline-offset:3px}
 .folder.sealed{opacity:.55}
 .files a.back{color:var(--paper)}
+/* captions: what the band does, written (on by default; a setting kept in this browser) */
+.cc{min-height:1.5em;margin:4px 0 2px;text-align:center;font-size:14px;color:var(--paper);letter-spacing:.02em}
+.lookv .cc{margin:8px 0 0}
 footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted #4a463e;padding-top:14px}
 @media (max-width:560px){.ear{font-size:10px;padding:1px 4px}.ear .w{display:none}}
 </style>
@@ -142,10 +145,12 @@ footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted
   <span class="tab" id="tab">THE FILES</span><span class="stamp" id="stamp">COLD</span>
   <div class="strip" id="strip"></div>
   <div class="ears" id="ears"></div>
+  <div class="cc" id="cc" aria-hidden="true"></div>
   <div class="ctl">
     <button class="main" id="play">▶ Play the night</button>
     <button id="shuffle" title="Shuffle the panels and start the case over">Shuffle</button>
     <label class="tg"><input type="checkbox" id="cracks" checked> Show cracks</label>
+    <label class="tg"><input type="checkbox" id="ccs" checked> Captions</label>
     <span class="count" id="count"></span>
   </div>
   <div class="say" id="say" aria-live="polite">Opening the file…</div>
@@ -162,6 +167,7 @@ footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted
 <div class="lookv" id="lookv" role="dialog" aria-modal="true" aria-labelledby="lk-h">
   <div class="box"><h3 id="lk-h">LOOK</h3>
     <canvas id="lk-c" width="120" height="120" aria-label="The panel, full size: click the red thing while it is red"></canvas>
+    <div class="cc" id="lk-cc" aria-hidden="true"></div>
     <div class="msg" id="lk-msg" aria-live="polite"></div>
     <div class="ctl"><button class="main" id="lk-take">Take it</button><button id="lk-close">Close</button></div></div>
 </div>
@@ -171,7 +177,7 @@ footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted
     <li><b>Drag</b> a panel onto another to swap them (or click one, then the other). Keys: Tab to a panel, Enter to pick it, Enter on another to swap.</li>
     <li><b>Play the night</b> to hear the strip from left to right. A <b>▶ seam</b> button plays just the two bars around that seam.</li>
     <li>Each panel's last bar leans toward one next panel only. When the next panel is the wrong one, the bass and the trumpet land on the note they expected, the record skips, and the frame line cracks.</li>
-    <li>Turn <b>Show cracks</b> off to play by ear alone. Turn the sound off and the cracks still solve it.</li>
+    <li>Turn <b>Show cracks</b> and <b>Captions</b> off to play by ear alone. Turn the sound off and the cracks still solve it. <b>Captions</b> write what the band does as it plays: who is playing, and at each seam whether the bass and the trumpet land home or a half step off.</li>
     <li>The case is saved in this browser after every move: leave and come back to it. <b>Shuffle</b> starts it over.</li>
     <li><b>LOOK</b> opens a panel full size, its two bars looping. One thing in it is <b>red</b>, but only while its voice plays: click it then (or press <b>Take it</b>) and it goes into the notebook.</li>
     <li>When the night holds, <b>ACCUSE</b>: pick who did it and the one clue that proves it. The right pair closes the case; anything else leaves it cold, and you can try again.</li>

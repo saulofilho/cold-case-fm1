@@ -152,6 +152,11 @@ function wire(el,k){
    this bar's downbeat (only on a panel's first bar)}. At a seam the band keeps the last panel's promise:
    the bass lands on its promised root and the trumpet on its landing note; the piano plays what the new panel has. */
 let playing=null,L=[],stepN=0,nextT=0,t0=0,timer=null,live=-1;
+/* captions: what the band does, written, on the music's own clock (queued like every other event) */
+const DR=['','brushes','the ride','kick and snare'],PI=['','piano comping','piano holding'];
+const arrText=P=>'['+[DR[P.part.arr.drums],PI[P.part.arr.piano],'bass','trumpet'].filter(Boolean).join(', ')+']';
+const ccOn=()=>{try{return localStorage.getItem('thefiles.cc')!=='0';}catch(e){return true;}};
+function setCC(t){for(const el of [$('#cc'),$('#lk-cc')])if(el)el.textContent=ccOn()?t:'';}
 function nightBars(){const l=[];order.forEach((p,k)=>{l.push({p,b:0,k,prev:k?order[k-1]:null});l.push({p,b:1,k,prev:null});});
   l.push({p:'END',b:0,k:NP,prev:order[NP-1]},{p:'END',b:1,k:NP,prev:null});return l;}
 function seamBars(k){const a=order[k],b=after(k),l=[{p:a,b:1,k,prev:null},{p:b,b:0,k:k+1,prev:a}];
@@ -166,7 +171,10 @@ function schedStep(n,t){
   const prev=bar.prev!=null?CASE.panels[bar.prev]:null,wrong=!!prev&&prev.next!==bar.p;
   const A=end?{drums:0,piano:2}:part.arr;
   if(sb===0){ev(t,'slot',bar.k);ev(t,'chord',1,n>>3);
-    if(prev){ev(t,'seam',wrong?0:1,{a:bar.prev,b:bar.p});if(wrong)skip(t);}}
+    if(prev){ev(t,'seam',wrong?0:1,{a:bar.prev,b:bar.p});if(wrong)skip(t);
+      ev(t,'cc',0,wrong?'[the bass lands a half step off · the trumpet clashes · the record skips]':'[the bass lands home · the trumpet lands with it]');}
+    if(end&&bar.b===0)ev(prev?t+SPB*2:t,'cc',0,playing==='night'&&order.every((v,i)=>v===i)?'[the last chord rings · a bell: the night is in order]':'[the last chord rings]');
+    else if(!end&&bar.b===0)ev(prev?t+SPB*2:t,'cc',0,arrText(P));}
   // drums (brushes 1, ride 2, kick and snare only 3)
   if(A.drums){
     if(A.drums!==3){const acc=(beat===1||beat===3)&&!off?.15:0;
@@ -199,7 +207,7 @@ function tick(){while(nextT<ac.currentTime+.14){schedStep(stepN,nextT);nextT+=SP
 async function start(kind,bars){if(!ac)initAudio();await ac.resume();stop(true);
   playing=kind;L=bars;stepN=0;t0=nextT=ac.currentTime+.1;G.out.gain.cancelScheduledValues(0);G.out.gain.setValueAtTime(.72,ac.currentTime);
   timer=setInterval(tick,25);tick();sel=-1;render();playB.textContent='■ Stop';}
-function stop(quiet){clearInterval(timer);timer=null;Q.length=0;live=-1;slots.forEach(s=>s.classList.remove('now'));
+function stop(quiet){clearInterval(timer);timer=null;Q.length=0;live=-1;setCC('');slots.forEach(s=>s.classList.remove('now'));
   if(playing&&!quiet){G.out.gain.cancelScheduledValues(0);G.out.gain.setTargetAtTime(0,ac.currentTime,.05);
     setTimeout(()=>{if(!playing)G.out.gain.setTargetAtTime(.72,ac.currentTime,.05);},400);}
   playing=null;playB.textContent='▶ Play the night';}
@@ -223,6 +231,7 @@ function frame(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
       if(live>=0)setRain(CASE.panels[live].scene.weather.rain||0);}           /* the city bed follows the panel's weather */
     else if(q.k==='seam'){heard[seamKey(q.m.a,q.m.b)]=!!q.v;save();render();}
     else if(q.k==='done'){finished();}
+    else if(q.k==='cc'){setCC(q.m);}
     else if(q.k==='chord'){E.chord=1;E.chordIdx=q.m%4;}
     else{E[q.k]=Math.max(E[q.k]||0,q.v);if(q.k==='horn')E.hornM=q.m;if(q.k==='bass')E.bassM=q.m;
       if(q.k==='piano'){E.keys.push(q.m);if(E.keys.length>6)E.keys.shift();}}}
@@ -259,6 +268,7 @@ function boot(C){
     b.setAttribute('aria-label',k<NP-1?'Play the seam between panels '+(k+1)+' and '+(k+2):'Play the last panel into the end');
     b.onclick=()=>playSeam(k);e.appendChild(b);ears.appendChild(e);}
   $('#cracks').onchange=e=>{strip.classList.toggle('hide-cracks',!e.target.checked);save();};
+  $('#ccs').checked=ccOn();$('#ccs').onchange=e=>{try{localStorage.setItem('thefiles.cc',e.target.checked?'1':'0');}catch(_){}if(!e.target.checked)setCC('');};
   playB.onclick=playNight;
   $('#shuffle').onclick=()=>{if(playing)return;heard={};tries=0;hints=0;closed=false;holds=false;found=[];accusals=0;report.classList.remove('on');shuffle();};
   $('#acc-go').onclick=accuse;$('#lk-close').onclick=closeLook;$('#lk-take').onclick=()=>take(null,null);
