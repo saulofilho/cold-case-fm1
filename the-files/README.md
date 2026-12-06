@@ -95,7 +95,17 @@ evening:
 - **The playtest.** [`PLAYTEST.md`](PLAYTEST.md): two people who have not seen the game, an hour each, one with the
   sound off at first and one on a gamepad; what to watch, five questions after, and a sheet to fill in.
 
-Still to do in Phase 5: run the playtest. After the release, one promo video for the whole project (the firmware, the
+Still to do in Phase 5: run the playtest.
+
+## Phase 6: the release (prepared)
+
+- **The itch.io build.** `sh the-files/tools/build-itch.sh` copies the game page, the engine and the case files into
+  `build/the-files-itch/` with flat paths (index.html at the root, the way itch serves an HTML game) and zips it,
+  about 60 KB. Links that leave the game go to the Pages site in a new tab. Checked by serving the folder (preview
+  config `the-files-itch`, port 8932): the room, a case playing, the way back.
+- **The release notes.** [`RELEASE.md`](RELEASE.md): the itch page (description, embed size, tags, accessibility,
+  screenshots, cover) and the checklist. The release itself waits for the two playtests and their fixes; Steam is
+  decided after it. After the release, one promo video for the whole project (the firmware, the
 site and the game): a 30-second teaser and a 3–4 minute captioned film, with one scene of the FM-1 in hand.
 
 ## Phase 4: the sets and the cases (done)

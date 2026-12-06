@@ -42,6 +42,8 @@
   each panel (place, what it shows, picked, and the seam after it when the cracks show) and each seam as it is
   heard; LOOK names the voice that lights the red, so it can be taken by ear. A playtest script:
   `the-files/PLAYTEST.md`.
+- Ready for the release: `the-files/tools/build-itch.sh` makes the itch.io web build (a 60 KB zip), and
+  `the-files/RELEASE.md` holds the itch page text and the release checklist. The release waits for the playtest.
 
 ## 1.0 (2026-12-05)
 
