@@ -58,7 +58,19 @@ evening:
   (FILE 001's, a whole step up, in G minor), with the trumpet's landings set: change what you like and watch the
   table. `?from=001` loads a case file into the draft.
 
-Next, Phase 4: the sets and the cases (12 sets, cases 1–8, the thread).
+## Phase 4: the sets and the cases (under way)
+
+- **Twelve sets.** `engine/sets-more.js` adds six places to the first six: the diner, the train platform, the pier,
+  the hotel corridor, the rooftop and the records room, each with two parts that can be the evidence (the diner's
+  EAT sign and the coffee cup; the platform's signal and suitcase; the pier's buoy and cut rope; the corridor's key
+  tag and room-service tray; the rooftop's HOTEL sign and the coat on the ledge; the records room's file tab).
+  Same rules: 1 bit + red, rain at 72°, every motion on the music (the lamps sway on the beat, the train's light
+  swells with the bass, the buoy blinks on the kick, the fan turns a step a beat).
+- **FILE 002 · ROOM 404**: a night at the Hotel Corvin, A minor at 88, in the six new sets. Play it at
+  `play/?case=002`; the game page lists the case files.
+
+Still to do in Phase 4: cases 3–8 (each its own key, tempo and featured voice), the thread (one red object in a
+corner of several nights) and case 8, the night that ties them.
 
 ## Phase 0: the prototype
 

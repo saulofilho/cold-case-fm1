@@ -17,6 +17,8 @@
   clicking the picture, chords from a root and a quality, a button that makes bar 2 promise the next panel, the
   landing notes that would work, the seam table, the evidence, test in the game (`play/?draft=1`), export the case
   file. The seam check is shared with `seams.js` (`engine/check.js`).
+- THE FILES Phase 4 begins: six more sets drawn in code (diner, train platform, pier, hotel corridor, rooftop,
+  records room), and FILE 002 · ROOM 404 (A minor, 88 BPM) in them. The game page lists the case files.
 
 ## 1.0 (2026-12-05)
 
