@@ -19,6 +19,7 @@
   file. The seam check is shared with `seams.js` (`engine/check.js`).
 - THE FILES Phase 4 begins: six more sets drawn in code (diner, train platform, pier, hotel corridor, rooftop,
   records room), and FILE 002 · ROOM 404 (A minor, 88 BPM) in them. The game page lists the case files.
+- FILE 003 · BLOWN (E minor, 120) and FILE 004 · DEAD LETTER (D minor, 62).
 
 ## 1.0 (2026-12-05)
 

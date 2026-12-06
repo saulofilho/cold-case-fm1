@@ -69,7 +69,10 @@ evening:
 - **FILE 002 · ROOM 404**: a night at the Hotel Corvin, A minor at 88, in the six new sets. Play it at
   `play/?case=002`; the game page lists the case files.
 
-Still to do in Phase 4: cases 3–8 (each its own key, tempo and featured voice), the thread (one red object in a
+- **FILE 003 · BLOWN** (E minor, 120, a stakeout on the ride) and **FILE 004 · DEAD LETTER** (D minor, 62, slow,
+  the piano holding): `play/?case=003`, `play/?case=004`.
+
+Still to do in Phase 4: cases 5–8 (each its own key, tempo and featured voice), the thread (one red object in a
 corner of several nights) and case 8, the night that ties them.
 
 ## Phase 0: the prototype
