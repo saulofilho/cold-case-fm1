@@ -72,8 +72,14 @@ evening:
 - **FILE 003 · BLOWN** (E minor, 120, a stakeout on the ride) and **FILE 004 · DEAD LETTER** (D minor, 62, slow,
   the piano holding): `play/?case=003`, `play/?case=004`.
 
-Still to do in Phase 4: cases 5–8 (each its own key, tempo and featured voice), the thread (one red object in a
-corner of several nights) and case 8, the night that ties them.
+- **The thread.** A queen of hearts, one corner torn off, hides in one panel of every night (`thread:{x,y,beat,note}`
+  in the panel). It turns red on one beat of the bar only; click it in LOOK while it is red and it goes into the
+  notebook under THE THREAD. The cards found are kept apart from each case's save (`thefiles.thread`), so the
+  thread runs across all the cases. The editor has fields for it.
+- **FILE 005 · LOW TIDE** (G minor, 96, the trumpet busy all night) and **FILE 006 · SECOND SHIFT** (B minor, 104,
+  the bass out front): `play/?case=005`, `play/?case=006`.
+
+Still to do in Phase 4: cases 7 and 8, the night that ties the thread together.
 
 ## Phase 0: the prototype
 

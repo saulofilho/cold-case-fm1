@@ -88,8 +88,8 @@ its [mood board](https://saulofilho.github.io/cold-case-fm1/the-chase/).
 put the night back together by ear (the band only flows in the right order), find the red evidence and accuse.
 **[Play FILE 001](https://saulofilho.github.io/cold-case-fm1/the-files/play/)**: TICKET 41, one night in six
 panels (and FILES [002](https://saulofilho.github.io/cold-case-fm1/the-files/play/?case=002) to
-[004](https://saulofilho.github.io/cold-case-fm1/the-files/play/?case=004)), played from one case file by the game's engine, and saved in your browser after every move. Drag the panels
-into order and listen to the seams (the cracks show them too), LOOK for the red evidence and ACCUSE. New cases
+[006](https://saulofilho.github.io/cold-case-fm1/the-files/play/?case=006)), played from one case file by the game's engine, and saved in your browser after every move. Drag the panels
+into order and listen to the seams (the cracks show them too), LOOK for the red evidence (and the red card hidden somewhere in every night) and ACCUSE. New cases
 are made in its [case editor](https://saulofilho.github.io/cold-case-fm1/the-files/editor/). The first sketch, four panels, is the
 [prototype](https://saulofilho.github.io/cold-case-fm1/the-files/proto/). The whole game is sketched on its
 [mood board](https://saulofilho.github.io/cold-case-fm1/the-files/); the engine's notes and the seam check are in

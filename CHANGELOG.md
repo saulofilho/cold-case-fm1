@@ -20,6 +20,10 @@
 - THE FILES Phase 4 begins: six more sets drawn in code (diner, train platform, pier, hotel corridor, rooftop,
   records room), and FILE 002 · ROOM 404 (A minor, 88 BPM) in them. The game page lists the case files.
 - FILE 003 · BLOWN (E minor, 120) and FILE 004 · DEAD LETTER (D minor, 62).
+- The thread: a red playing card, the queen of hearts, hidden in one panel of every night. It is red on one beat
+  only; take it in LOOK and it goes into the notebook under THE THREAD, kept across all the cases. The editor can
+  place it. FILE 005 · LOW TIDE (G minor, 96, the trumpet out front) and FILE 006 · SECOND SHIFT (B minor, 104, the
+  bass out front).
 
 ## 1.0 (2026-12-05)
 
