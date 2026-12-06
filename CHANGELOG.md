@@ -44,6 +44,9 @@
   `the-files/PLAYTEST.md`.
 - Ready for the release: `the-files/tools/build-itch.sh` makes the itch.io web build (a 60 KB zip), and
   `the-files/RELEASE.md` holds the itch page text and the release checklist. The release waits for the playtest.
+- Ready for the promo video: a film mode in the game (`play/?case=NNN&film=1&shot=NAME&rec=1`) plays six scripted
+  shots on one 1920×1080 canvas (the title, a strip breaking, a strip closing, LOOK, the queen of hearts, the end
+  card) and records each with the band into a webm. The shot list and the captions are in `the-files/film/`.
 
 ## 1.0 (2026-12-05)
 

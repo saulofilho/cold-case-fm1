@@ -105,7 +105,22 @@ Still to do in Phase 5: run the playtest.
   config `the-files-itch`, port 8932): the room, a case playing, the way back.
 - **The release notes.** [`RELEASE.md`](RELEASE.md): the itch page (description, embed size, tags, accessibility,
   screenshots, cover) and the checklist. The release itself waits for the two playtests and their fixes; Steam is
-  decided after it. After the release, one promo video for the whole project (the firmware, the
+  decided after it.
+
+## Phase 7: the promo video (prepared)
+
+The video comes last, when everything is released. What can be ready before is:
+
+- **Film mode.** `play/?case=NNN&film=1&shot=NAME` turns the page dark and plays a scripted shot on one 1920×1080
+  canvas, with no cursor or buttons, driven by the band's own scheduler so every take is the same: `title` (the
+  records room at 2 AM and the title), `wrong` (two panels swapped: the skips, the cracks), `right` (straight through,
+  then the CLOSED stamp), `look` (the red on its voice), `queen` (the card on its beat), `end` (the three links).
+  With `&rec=1` the canvas and the band are recorded together (MediaRecorder, webm) and a link saves the take. A take
+  never touches the saves. `engine/film.js`.
+- **The shot list and the captions.** [`film/SHOTS.md`](film/SHOTS.md): the film (about 3½ minutes, no narration,
+  every sound the firmware's or the game's own) and the 30-second teaser, shot by shot, where each take comes from
+  (the FM-1 in hand, filmed by you; the web emulator; the site; film mode), and how to film the FM-1 scene.
+  [`film/film.srt`](film/film.srt) and [`film/teaser.srt`](film/teaser.srt): the English captions. After the release, one promo video for the whole project (the firmware, the
 site and the game): a 30-second teaser and a 3–4 minute captioned film, with one scene of the FM-1 in hand.
 
 ## Phase 4: the sets and the cases (done)
