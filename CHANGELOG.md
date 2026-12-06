@@ -30,6 +30,8 @@
 - THE FILES Phase 5 begins: the game opens on a title card (the records room at 2 AM, still), then the records
   room, a shelf of the eight case files, each stamped COLD, CLOSED or SEALED, with its clues and the queen of hearts
   if taken. Every case page links back to it.
+- Captions: what the band does, written under the strip and in LOOK as it plays: who is playing, and at each seam
+  whether the bass and the trumpet land home or a half step off (and the record skips). On by default.
 
 ## 1.0 (2026-12-05)
 

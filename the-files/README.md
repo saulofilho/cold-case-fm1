@@ -65,7 +65,13 @@ evening:
   one folder per case file, stamped COLD, CLOSED or SEALED, with the key, the tempo, the clues found and the queen
   of hearts if it was taken. It only reads the saves. `engine/room.js`; every case page links back to it.
 
-Still to do in Phase 5: captions for what the band does, the mix, keyboard and gamepad for every verb, an
+- **Captions.** Under the strip and in LOOK, on the music's own clock: who is playing in each panel (brushes, the
+  ride or kick and snare; the piano comping or holding; bass; trumpet), and at each seam `[the bass lands home ·
+  the trumpet lands with it]` or `[the bass lands a half step off · the trumpet clashes · the record skips]`, then
+  the last chord (and the bell when the night is in order). On by default; the setting is kept in this browser.
+  Turn them off, with the cracks, to play by ear alone.
+
+Still to do in Phase 5: the mix, keyboard and gamepad for every verb, an
 accessibility pass and a playtest. After the release, one promo video for the whole project (the firmware, the
 site and the game): a 30-second teaser and a 3–4 minute captioned film, with one scene of the FM-1 in hand.
 
