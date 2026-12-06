@@ -13,6 +13,10 @@
 - THE FILES Phase 2: LOOK opens a panel full size, its two bars looping, and its red clue can be taken while it is
   red; the notebook keeps the clues; once the night holds, ACCUSE a suspect with the clue that proves it, and the case
   is CLOSED (with the case report and the verdict) or stays COLD. FILE 001 has four suspects and six clues.
+- THE FILES Phase 3, the case editor (`docs/the-files/editor/`): panels drawn live from the draft, props placed by
+  clicking the picture, chords from a root and a quality, a button that makes bar 2 promise the next panel, the
+  landing notes that would work, the seam table, the evidence, test in the game (`play/?draft=1`), export the case
+  file. The seam check is shared with `seams.js` (`engine/check.js`).
 
 ## 1.0 (2026-12-05)
 

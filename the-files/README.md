@@ -37,7 +37,28 @@ or locally at <http://localhost:8931/the-files/play/> (`?case=001` picks the fil
   note, who it `points` at). `seams.js` checks that every clue points at a suspect and the proof at the culprit.
 - The save keeps the notebook, the accusations and whether the night holds; a Phase 1 save is carried over.
 
-Next, Phase 3: the case editor.
+## Phase 3: the case editor
+
+`docs/the-files/editor/`, online at <https://saulofilho.github.io/cold-case-fm1/the-files/editor/>. A new case in an
+evening:
+
+- **The panels**, in the right order: move, add (up to 8), remove. Each panel's picture is drawn live from the draft
+  as the game draws it: pick the set, the time, the rain and fog, the voice that lights the red; add props and click
+  the picture to place them (x,y shown under it); pick the red object. "show the red lit" previews the evidence.
+- **The song**: two bars a panel. Each chord from a root and a quality (or by hand: name, bass, piano voicing in
+  MIDI). **Bar 2 promises the next panel** writes the 7(♯11) a half step above the next root. The trumpet is text, one
+  note a line (`beat length note`, `63` or `E♭4`); under it, the landing notes that would work at beat 8.
+- **The seam table**: every panel against every other, the same check as `seams.js` (`engine/check.js`): `flows`
+  and `clash` are right; a wrong seam that FITS or a right one that BROKE shows light, with the why on hover.
+- **The evidence**: suspects, the culprit, the clue that proves it, the verdict lines; each panel's clue and caption.
+- **Test in the game** plays the draft at `play/?draft=1` (shuffled); **Hear it in order** at `play/?draft=1&inorder=1`.
+- **Export**: the case file, to copy or download as `caseNNN.js` (the number from the file field) into
+  `docs/the-files/cases/`; then `node the-files/tools/seams.js NNN` and `play/?case=NNN`.
+- The draft is saved in the browser on every change. **New case** starts from a chord plan that already checks
+  (FILE 001's, a whole step up, in G minor), with the trumpet's landings set: change what you like and watch the
+  table. `?from=001` loads a case file into the draft.
+
+Next, Phase 4: the sets and the cases (12 sets, cases 1–8, the thread).
 
 ## Phase 0: the prototype
 
