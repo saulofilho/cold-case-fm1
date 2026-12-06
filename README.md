@@ -94,6 +94,14 @@ are made in its [case editor](https://saulofilho.github.io/cold-case-fm1/the-fil
 [mood board](https://saulofilho.github.io/cold-case-fm1/the-files/); the engine's notes and the seam check are in
 [`the-files/`](the-files/).
 
+**The film.** A promo video for all of COLD CASE (the firmware, the site and THE FILES) is made once the game is
+released: a 30-second teaser and a film of about 3½ minutes, no narration, captioned, every sound the firmware's
+or the game's own. Until then its game shots play live in the browser, in the game's film mode (open one, click
+**Roll**, sound on): [the title](https://saulofilho.github.io/cold-case-fm1/the-files/play/?film=1&case=005&shot=title) · [a night out of order](https://saulofilho.github.io/cold-case-fm1/the-files/play/?film=1&case=001&shot=wrong) ·
+[a night in order, closed](https://saulofilho.github.io/cold-case-fm1/the-files/play/?film=1&case=003&shot=right) · [LOOK](https://saulofilho.github.io/cold-case-fm1/the-files/play/?film=1&case=003&shot=look) ·
+[the queen of hearts](https://saulofilho.github.io/cold-case-fm1/the-files/play/?film=1&case=005&shot=queen) · [the end card](https://saulofilho.github.io/cold-case-fm1/the-files/play/?film=1&case=001&shot=end). The shot list and the
+captions: [`the-files/film/`](the-files/film/SHOTS.md).
+
 ## The ideas
 
 - **Red ink.** The screen is black and paper. Only one object per scene has colour (the ember, the umbrella, the
