@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE FILES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0b0c;--paper:#ece6d6;--blood:#d3121c;--grey:#8d887d;--line:#3b3832;--card:#111112;--manila:#c9b98f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--paper)}
+body{font:16px/1.55 "Courier Prime",ui-monospace,Menlo,monospace;overflow-x:hidden}
+a{color:var(--paper);text-decoration-color:var(--blood)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+canvas.px{display:block;image-rendering:pixelated;max-width:100%;height:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+header{padding:36px 0 20px}
+.kick{font-size:12px;letter-spacing:.28em;color:var(--grey);text-transform:uppercase;margin-bottom:12px}
+.lede{max-width:700px;margin:16px 0 0}
+.lede b{color:var(--paper)}
+.file{background:var(--card);border:2px solid var(--line);padding:16px;margin-top:10px}
+.file .tab{display:inline-block;background:var(--manila);color:var(--ink);font:700 13px "Courier Prime",monospace;letter-spacing:.14em;padding:4px 12px;margin:-16px 0 14px -16px}
+.stamp{float:right;border:3px solid var(--grey);color:var(--grey);font:700 14px "Courier Prime",monospace;letter-spacing:.2em;padding:4px 10px;transform:rotate(-6deg)}
+.stamp.closed{border-color:var(--blood);color:var(--blood)}
+/* the strip: the case's frames in a row, like a comic page */
+.strip{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));border:2px solid var(--paper);touch-action:none;user-select:none;-webkit-user-select:none}
+.slot{position:relative;border-right:2px solid var(--paper);background:var(--ink);cursor:grab;outline:none}
+.slot:last-child{border-right:0}
+.slot canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.slot.sel canvas,.slot:focus-visible canvas{outline:3px dashed var(--manila);outline-offset:-3px}   /* red is only ever evidence */
+.slot.lift canvas{opacity:.25}
+.slot.over{box-shadow:inset 0 0 0 3px var(--paper)}
+.slot.now::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--paper);pointer-events:none}
+.slot .n{position:absolute;left:4px;top:4px;background:var(--paper);color:var(--ink);font:700 11px "Courier Prime",monospace;padding:0 4px;pointer-events:none}
+/* a seam: the frame line on a slot's right edge. heard: a clean double line, or a crack */
+.seam{position:absolute;top:0;right:-9px;width:16px;height:100%;z-index:2;pointer-events:none;display:none}
+.slot:last-child .seam{right:-2px;width:12px}
+.slot.good .seam.ok,.slot.bad .seam.cr{display:block}
+.hide-cracks .seam{display:none!important}
+.ghost{position:fixed;z-index:9;pointer-events:none;border:2px solid var(--paper);box-shadow:0 10px 30px #000;image-rendering:pixelated;transform:rotate(-2deg)}
+/* seam listen buttons under the strip, one on each frame line */
+.ears{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));height:34px}
+.ears div{position:relative}
+.ear{position:absolute;right:0;top:6px;transform:translateX(50%);font:700 11px "Courier Prime",monospace;padding:2px 6px;border:2px solid var(--line);
+  background:var(--ink);color:var(--grey);cursor:pointer;letter-spacing:.04em;white-space:nowrap}
+.ears div:last-child .ear{transform:none}
+.ear:hover,.ear:focus-visible{color:var(--paper);border-color:var(--paper)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+button{font:700 15px "Courier Prime",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:transparent;
+  border:2px solid var(--paper);padding:8px 14px;cursor:pointer;border-radius:2px}
+button:hover{background:#1d1d1d}
+button.main{background:var(--blood);border-color:var(--blood)}
+button:disabled{opacity:.4;cursor:default}
+label.tg{font-size:14px;color:var(--grey);display:flex;gap:6px;align-items:center;cursor:pointer}
+label.tg input{accent-color:var(--blood)}
+.say{font-size:15px;color:var(--grey);min-height:1.6em;margin-top:12px}
+.say b{color:var(--paper)}
+.count{font-size:13px;color:var(--grey);margin-left:auto}
+.report{display:none;background:var(--paper);color:var(--ink);padding:16px 18px;margin-top:16px;line-height:1.7;
+  background-image:repeating-linear-gradient(transparent 0 25px,#c9c1ad 25px 26px);border:2px solid var(--line)}
+.report.on{display:block}
+.report h3{margin:0 0 6px;font-size:14px;letter-spacing:.2em}
+.report ol{margin:0;padding-left:22px}
+.report b{letter-spacing:.06em}
+.how{margin-top:26px;font-size:14px;color:var(--grey);max-width:760px}
+.how b{color:var(--paper)}
+.how li{margin-bottom:4px}
+footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted #4a463e;padding-top:14px}
+@media (max-width:560px){.ear{font-size:10px;padding:1px 4px}.ear .w{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kick">COLD CASE: THE FILES · phase 1 · the engine</div>
+  <h1 class="sr">COLD CASE: THE FILES</h1>
+  <div data-px="THE FILES." data-s="10" data-last="2"></div>
+  <p class="lede">One night, six panels, out of order. Each panel holds <b>two bars</b> of the night's song.
+    Drag the panels into order, then play the night: a right seam flows on, a wrong seam clashes. The case keeps
+    itself: close the page and the strip is where you left it.</p>
+</header>
+
+<main>
+<div class="file">
+  <span class="tab" id="tab">THE FILES</span><span class="stamp" id="stamp">COLD</span>
+  <div class="strip" id="strip"></div>
+  <div class="ears" id="ears"></div>
+  <div class="ctl">
+    <button class="main" id="play">▶ Play the night</button>
+    <button id="shuffle" title="Shuffle the panels and start the case over">Shuffle</button>
+    <label class="tg"><input type="checkbox" id="cracks" checked> Show cracks</label>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="say" id="say" aria-live="polite">Opening the file…</div>
+  <div class="report" id="report"><h3 id="rep-h">CASE REPORT</h3><ol id="lines"></ol></div>
+</div>
+
+<div class="how">
+  <ul>
+    <li><b>Drag</b> a panel onto another to swap them (or click one, then the other). Keys: Tab to a panel, Enter to pick it, Enter on another to swap.</li>
+    <li><b>Play the night</b> to hear the strip from left to right. A <b>▶ seam</b> button plays just the two bars around that seam.</li>
+    <li>Each panel's last bar leans toward one next panel only. When the next panel is the wrong one, the bass and the trumpet land on the note they expected, the record skips, and the frame line cracks.</li>
+    <li>Turn <b>Show cracks</b> off to play by ear alone. Turn the sound off and the cracks still solve it.</li>
+    <li>The case is saved in this browser after every move: leave and come back to it. <b>Shuffle</b> starts it over.</li>
+    <li>One thing in every panel is <b>red</b> while its voice plays: that is the evidence. Looking at it closely and naming who did it come in the next phase.</li>
+  </ul>
+</div>
+</main>
+
+<footer>COLD CASE: THE FILES · phase 1 · 2026-12-05 · the night, its people and its song are invented · scenes and band from the COLD CASE firmware's site · <a href="../">mood board</a> · <a href="../proto/">phase 0 prototype</a></footer>
+</div>
+<script src="../engine/draw.js"></script>
+<script src="../engine/sets.js"></script>
+<script src="../engine/band.js"></script>
+<script src="../engine/files.js"></script>
+</body>
+</html>
