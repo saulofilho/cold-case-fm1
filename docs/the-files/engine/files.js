@@ -24,22 +24,26 @@ function fail(){$('#say').textContent='No file '+caseId+' in the records room.';
 var CASES=self.CASES||{};
 
 /* ---------- state, and the save ----------
-   Saved after every action: the order (panel ids), every seam heard, the counts, cracks on/off, closed or not. */
-let order=[],sel=-1,tries=0,hints=0,closed=false,heard={};
+   Saved after every action: the order (panel ids), every seam heard, the counts, cracks on/off, whether the night
+   holds (the last night played had no broken seam), the clues in the notebook, the accusations, closed or not. */
+let order=[],sel=-1,tries=0,hints=0,closed=false,holds=false,found=[],accusals=0,heard={};
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}},
   set(v){try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}},
   clear(){try{localStorage.removeItem(KEY);}catch(e){}}};
 const ids=()=>CASE.panels.map(p=>p.id);
-function save(){store.set({v:1,order:order.map(i=>CASE.panels[i].id),heard,tries,hints,closed,cracks:$('#cracks').checked});}
+function save(){store.set({v:2,order:order.map(i=>CASE.panels[i].id),heard,tries,hints,closed,holds,found,accusals,cracks:$('#cracks').checked});}
 function restore(){const s=store.get();if(!s||!Array.isArray(s.order))return false;
   const idx=s.order.map(id=>ids().indexOf(id));
   if(idx.length!==NP||idx.some(i=>i<0)||new Set(idx).size!==NP)return false;   /* the case file changed: start over */
-  order=idx;heard=s.heard||{};tries=s.tries|0;hints=s.hints|0;closed=!!s.closed;
+  order=idx;heard=s.heard||{};tries=s.tries|0;hints=s.hints|0;closed=!!s.closed;holds=!!s.holds||closed;accusals=s.accusals|0;
+  found=(s.found||[]).filter(id=>ids().includes(id));
   $('#cracks').checked=s.cracks!==false;strip.classList.toggle('hide-cracks',!$('#cracks').checked);return true;}
 
 /* ---------- the panels: one canvas each, it travels with the panel ---------- */
 let pan=[];
+let look=-1,lookRed=[],redT=-1e9;     /* LOOK: the panel open full size, where its red was last drawn, and when */
 function paint(i){const P=CASE.panels[i];rainStepped=false;drawPanel(P);
+  if(i===look){const r=[];for(let j=0;j<W*H;j++)if(B[j]===2)r.push(j);if(r.length){lookRed=r;redT=performance.now();}}
   const d=pan[i].im.data;for(let j=0;j<W*H;j++){const c=PAL[B[j]];d[j*4]=c[0];d[j*4+1]=c[1];d[j*4+2]=c[2];d[j*4+3]=255;}
   pan[i].x.putImageData(pan[i].im,0,0);}
 
@@ -55,20 +59,55 @@ function render(){order.forEach((p,k)=>{const s=slots[k];s.insertBefore(pan[p].c
   s.classList.toggle('sel',k===sel);const h=heard[seamKey(p,after(k))];
   s.classList.toggle('good',h===true);s.classList.toggle('bad',h===false);});
   stamp.textContent=closed?'CLOSED':'COLD';stamp.classList.toggle('closed',closed);
-  $('#count').textContent='nights played '+tries+' · seams heard alone '+hints;}
-function reopen(){if(closed){closed=false;report.classList.remove('on');}say.textContent=CASE.intro;}
-function swap(a,b){if(a===b)return;[order[a],order[b]]=[order[b],order[a]];reopen();save();}
+  $('#count').textContent='nights played '+tries+' · seams heard alone '+hints+' · clues '+found.length+' of '+NP+(accusals?' · accusations '+accusals:'');
+  renderBook();}
+function reopen(){holds=false;say.textContent=CASE.intro;}
+function swap(a,b){if(a===b||closed)return;[order[a],order[b]]=[order[b],order[a]];reopen();save();}
 function shuffle(){do{for(let i=NP-1;i>0;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]];}}
   while(order.some((v,i)=>i<NP-1&&order[i+1]===v+1)&&Math.random()<.97);   /* almost always: no right seam to start */
   sel=-1;reopen();render();save();}
-function caseReport(){$('#lines').innerHTML=CASE.panels.map(p=>'<li><b>'+p.place+', '+p.time+'.</b> '+p.cap+'</li>').join('');report.classList.add('on');}
+function caseReport(){$('#lines').innerHTML=CASE.panels.map(p=>'<li><b>'+p.place+', '+p.time+'.</b> '+p.cap+'</li>').join('');
+  $('#verdict').textContent=CASE.verdict.closed;report.classList.add('on');}
+
+/* ---------- the notebook and ACCUSE ----------
+   The notebook keeps every clue taken in LOOK. ACCUSE opens once the night holds: pick a suspect and the one clue
+   that proves it. The culprit with the proof closes the case; anything else leaves it COLD (and counts). */
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function renderBook(){const P=CASE.panels.filter(p=>found.includes(p.id));
+  $('#clues').innerHTML=P.length?P.map(p=>'<li><b>'+esc(p.clue.name)+'.</b> '+esc(p.clue.note)+'</li>').join(''):'<li class="none">Nothing yet. LOOK at a panel and take what is red.</li>';
+  const acc=$('#accuse'),open=holds&&!closed&&P.length>0;acc.classList.toggle('on',open);
+  $('#acc-why').textContent=closed?'':!holds?'Put the night in order first: ACCUSE opens when every seam holds.':!P.length?'The night holds. Now LOOK for the evidence.':'';
+  if(!open)return;
+  const pick=(n,v)=>{const x=document.querySelector('input[name='+n+']:checked');return x?x.value:v;},ws=pick('who',''),cs=pick('clue','');
+  $('#who').innerHTML=CASE.suspects.map(u=>'<label><input type="radio" name="who" value="'+u.id+'"'+(u.id===ws?' checked':'')+'> <b>'+esc(u.name)+'</b>, '+esc(u.role)+'</label>').join('');
+  $('#with').innerHTML=P.map(p=>'<label><input type="radio" name="clue" value="'+p.id+'"'+(p.id===cs?' checked':'')+'> '+esc(p.clue.name)+'</label>').join('');}
+function accuse(){if(!holds||closed)return;const w=document.querySelector('input[name=who]:checked'),c=document.querySelector('input[name=clue]:checked');
+  if(!w||!c){say.textContent='Name somebody, and what proves it.';return;}
+  accusals++;const who=w.value,clue=CASE.panels.find(p=>p.id===c.value).clue,name=CASE.suspects.find(u=>u.id===who).name;
+  if(who===CASE.culprit&&c.value===CASE.proof){closed=true;
+    say.innerHTML='<b>Case closed.</b> '+esc(name)+', and '+esc(clue.name)+' proves it. '+tries+' '+(tries>1?'nights':'night')+' played, '+accusals+' '+(accusals>1?'accusations':'accusation')+'.';caseReport();}
+  else say.innerHTML='<b>'+esc(name)+'?</b> '+esc(who!==CASE.culprit?CASE.verdict.wrong:clue.points===who?CASE.verdict.motive:CASE.verdict.weak);
+  save();render();}
+
+/* ---------- LOOK: one panel full size, its two bars looping; take the red thing while it is red ---------- */
+function openLook(k){if(look>=0)closeLook();if(playing)stop(true);look=order[k];lookRed=[];redT=-1e9;
+  const P=CASE.panels[look];$('#lk-h').textContent=P.place;$('#lk-msg').textContent=found.includes(P.id)?'In the notebook: '+P.clue.name+'.':'Something here is red, but only while its voice plays. Click it then.';
+  $('#lookv').classList.add('on');$('#lk-close').focus();
+  const l=[];for(let i=0;i<16;i++)l.push({p:look,b:i&1,k:'L',prev:null});start('look',l);}
+function closeLook(){if(look<0)return;const i=look;look=-1;if(playing==='look')stop();$('#lookv').classList.remove('on');beatPos=CASE.panels[i].still||0;paint(i);render();}
+function take(x,y){if(look<0)return;const P=CASE.panels[look],m=$('#lk-msg');
+  if(found.includes(P.id)){m.textContent='Already in the notebook: '+P.clue.name+'.';return;}
+  const lit=performance.now()-redT<400,hit=lit&&(x==null||lookRed.some(j=>Math.hypot(j%W-x,(j/W|0)-y)<6));
+  if(hit){found.push(P.id);save();render();m.textContent='Into the notebook: '+P.clue.name+'.';}
+  else m.textContent=lit?'Not there. Look where the red is.':'Nothing red right now. Wait for its voice.';}
+function lookDraw(){if(look<0)return;const g=$('#lk-c').getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(pan[look].c,0,0,W,H);}
 
 /* pick by click/keys; drag by pointer (mouse and touch) */
 function pick(k){if(playing)return;if(sel<0)sel=k;else{swap(sel,k);sel=-1;}render();}
 let drag=null;
 function wire(el,k){
-  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(k);slots[k].focus();}});
-  el.addEventListener('pointerdown',e=>{if(playing||e.button>0)return;e.preventDefault();el.focus();el.setPointerCapture(e.pointerId);
+  el.addEventListener('keydown',e=>{if(e.target!==el)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(k);slots[k].focus();}});
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('.look'))return;if(playing||e.button>0)return;e.preventDefault();el.focus();el.setPointerCapture(e.pointerId);
     drag={k,x:e.clientX,y:e.clientY,ghost:null,over:-1};});
   el.addEventListener('pointermove',e=>{if(!drag||drag.k!==k)return;
     if(!drag.ghost){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
@@ -141,11 +180,11 @@ function stop(quiet){clearInterval(timer);timer=null;Q.length=0;live=-1;slots.fo
 function playNight(){if(playing)return stop();tries++;save();report.classList.remove('on');say.textContent='Playing the night…';start('night',nightBars());}
 function playSeam(k){if(playing)stop(true);hints++;save();say.textContent=k<NP-1?'Playing the seam between panels '+(k+1)+' and '+(k+2)+'…':'Playing the last panel into the end…';start('seam',seamBars(k));}
 function finished(){const kind=playing;stop(true);
+  if(kind==='look'){if(look>=0)start('look',L);return;}   /* keep the loop going while the panel is open */
   if(kind!=='night'){say.textContent='Drag the panels, or play the night.';render();return;}
   const bad=order.map((p,k)=>heard[seamKey(p,after(k))]).filter(v=>v===false).length,cracks=$('#cracks').checked;
-  if(!bad){closed=true;
-    say.innerHTML='<b>The night holds.</b> Every seam flowed. Solved in '+tries+' '+(tries>1?'nights':'night')+(hints?' and '+hints+' '+(hints>1?'seams':'seam')+' heard alone.':'.');
-    caseReport();}
+  if(!bad){holds=true;
+    say.innerHTML=closed?'<b>The night holds.</b> The case is closed.':'<b>The night holds.</b> Every seam flowed, in '+tries+' '+(tries>1?'nights':'night')+(hints?' and '+hints+' '+(hints>1?'seams':'seam')+' heard alone':'')+'. Now the evidence: LOOK at each panel, then ACCUSE.';}
   else say.innerHTML=cracks?'<b>'+bad+' seam'+(bad>1?'s':'')+' broke.</b> Swap panels and play again.':'<b>The night didn\'t hold.</b> Listen for where it stumbles.';
   save();render();}
 
@@ -154,7 +193,7 @@ let lastT=performance.now();
 function frame(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   const at=ac?ac.currentTime:0;
   for(let i=Q.length-1;i>=0;i--){const q=Q[i];if(q.t>at)continue;Q.splice(i,1);
-    if(q.k==='slot'){live=q.v<NP?order[q.v]:-1;slots.forEach((s,k)=>s.classList.toggle('now',k===q.v));
+    if(q.k==='slot'){live=q.v==='L'?look:q.v<NP?order[q.v]:-1;slots.forEach((s,k)=>s.classList.toggle('now',k===q.v));
       if(live>=0)setRain(CASE.panels[live].scene.weather.rain||0);}           /* the city bed follows the panel's weather */
     else if(q.k==='seam'){heard[seamKey(q.m.a,q.m.b)]=!!q.v;save();render();}
     else if(q.k==='done'){finished();}
@@ -164,7 +203,7 @@ function frame(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   const dk=Math.pow(.05,dt);for(const k of ['drums','bass','piano','horn','kick','snare','bell','chord','siren'])E[k]*=dk;
   if(E.piano<.1)E.keys.length=0;
   if(playing&&live>=0){frameN++;beatPos=Math.max(0,(at-t0)/SPB)+CASE.panels[live].still;musClock+=dt;paint(live);}
-  requestAnimationFrame(frame);}
+  lookDraw();requestAnimationFrame(frame);}
 
 /* ---------- boot: the case's data → the page ---------- */
 function boot(C){
@@ -178,7 +217,8 @@ function boot(C){
   strip.setAttribute('aria-label','The night: '+NP+' panels in a row');
   pan=C.panels.map(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');return {c,x,im:x.createImageData(W,H)};});
   C.panels.forEach((p,i)=>{beatPos=p.still||0;paint(i);});
-  for(let k=0;k<NP;k++){const d=document.createElement('div');d.className='slot';d.tabIndex=0;d.innerHTML=CR+OK+'<span class="n">'+(k+1)+'</span>';
+  for(let k=0;k<NP;k++){const d=document.createElement('div');d.className='slot';d.tabIndex=0;d.innerHTML=CR+OK+'<span class="n">'+(k+1)+'</span><button class="look" aria-label="Look at panel '+(k+1)+'">LOOK</button>';
+    d.querySelector('.look').onclick=()=>openLook(k);
     strip.appendChild(d);slots.push(d);wire(d,k);
     const e=document.createElement('div'),b=document.createElement('button');b.className='ear';
     b.innerHTML=k<NP-1?'▶ <span class="w">seam</span>':'▶ <span class="w">end</span>';
@@ -186,9 +226,12 @@ function boot(C){
     b.onclick=()=>playSeam(k);e.appendChild(b);ears.appendChild(e);}
   $('#cracks').onchange=e=>{strip.classList.toggle('hide-cracks',!e.target.checked);save();};
   playB.onclick=playNight;
-  $('#shuffle').onclick=()=>{if(playing)return;heard={};tries=0;hints=0;closed=false;report.classList.remove('on');shuffle();};
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&playing)stop();});
+  $('#shuffle').onclick=()=>{if(playing)return;heard={};tries=0;hints=0;closed=false;holds=false;found=[];accusals=0;report.classList.remove('on');shuffle();};
+  $('#acc-go').onclick=accuse;$('#lk-close').onclick=closeLook;$('#lk-take').onclick=()=>take(null,null);
+  $('#lk-c').addEventListener('pointerdown',e=>{const r=e.target.getBoundingClientRect();take((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H);});
+  $('#lookv').addEventListener('click',e=>{if(e.target.id==='lookv')closeLook();});
+  addEventListener('keydown',e=>{if(e.key==='Escape'){if(look>=0)closeLook();else if(playing)stop();}});
   order=[...Array(NP).keys()];
-  if(restore()){say.textContent=closed?'This case is closed. Shuffle to work it again.':'Back on the case: the strip as you left it.';if(closed)caseReport();render();}
+  if(restore()){say.textContent=closed?'This case is closed. Shuffle to work it again.':'Back on the case: the strip and the notebook as you left them.';if(closed)caseReport();render();}
   else shuffle();
   requestAnimationFrame(frame);}
