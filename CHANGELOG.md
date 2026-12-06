@@ -24,6 +24,9 @@
   only; take it in LOOK and it goes into the notebook under THE THREAD, kept across all the cases. The editor can
   place it. FILE 005 · LOW TIDE (G minor, 96, the trumpet out front) and FILE 006 · SECOND SHIFT (B minor, 104, the
   bass out front).
+- FILE 007 · TEN COUNT (C♯ minor, 112, the drums out front) and FILE 008 · THE QUEEN OF HEARTS (F minor, 68, the
+  first night's key and tempo), the night that ties the thread. FILE 008 stays sealed until the seven cards from
+  FILES 001–007 are in the notebook. Phase 4 is done: eight cases.
 
 ## 1.0 (2026-12-05)
 

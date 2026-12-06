@@ -58,7 +58,7 @@ evening:
   (FILE 001's, a whole step up, in G minor), with the trumpet's landings set: change what you like and watch the
   table. `?from=001` loads a case file into the draft.
 
-## Phase 4: the sets and the cases (under way)
+## Phase 4: the sets and the cases (done)
 
 - **Twelve sets.** `engine/sets-more.js` adds six places to the first six: the diner, the train platform, the pier,
   the hotel corridor, the rooftop and the records room, each with two parts that can be the evidence (the diner's
@@ -79,7 +79,10 @@ evening:
 - **FILE 005 · LOW TIDE** (G minor, 96, the trumpet busy all night) and **FILE 006 · SECOND SHIFT** (B minor, 104,
   the bass out front): `play/?case=005`, `play/?case=006`.
 
-Still to do in Phase 4: cases 7 and 8, the night that ties the thread together.
+- **FILE 007 · TEN COUNT** (C♯ minor, 112, the drums out front): `play/?case=007`.
+- **FILE 008 · THE QUEEN OF HEARTS** (F minor, 68: the first night's key and tempo, the whole band): the night that
+  ties the thread, in places from the earlier nights. The case file says `sealed: 7`: the page shows SEALED, and how
+  many cards are found, until the seven cards from FILES 001–007 are in the notebook. Then THE THREAD links to it.
 
 ## Phase 0: the prototype
 
