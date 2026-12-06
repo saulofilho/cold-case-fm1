@@ -79,8 +79,14 @@ evening:
   the whole band (`level`, dB), so every night sits within 0.6 dB of −16.3, peaks under −1.5 dBFS. Both fields are
   in the editor.
 
-Still to do in Phase 5: keyboard and gamepad for every verb, an
-accessibility pass and a playtest. After the release, one promo video for the whole project (the firmware, the
+- **Keyboard and gamepad.** `engine/input.js`. Keys: ← → between panels, Enter picks and swaps, P plays the night,
+  S the seam after the panel in focus, L looks, T takes, Esc closes or stops; the arrows move along the shelf. A
+  gamepad (standard mapping, polled only while one is connected) moves the same focus Tab moves, so it reaches
+  everything the keyboard does: D-pad or stick to move, A picks, opens or takes (in LOOK it always takes), B closes
+  LOOK, drops a picked panel or stops the band, X looks, Y or Start plays the night, LB plays the seam. Focus moved
+  by the pad shows as a manila dashed line.
+
+Still to do in Phase 5: an accessibility pass and a playtest. After the release, one promo video for the whole project (the firmware, the
 site and the game): a 30-second teaser and a 3–4 minute captioned film, with one scene of the FM-1 in hand.
 
 ## Phase 4: the sets and the cases (done)

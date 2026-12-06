@@ -35,6 +35,8 @@
 - The mix, measured offline over all eight nights: the trumpet, which plays the landing note at every seam, was
   12 dB under the bass; now about 7 (bass −3.5 dB, piano +1.5, trumpet +3). FILES 004–007 put their featured voice
   3 dB up (piano, trumpet, bass, drums), and every night is within 0.6 dB of the others, peaks under −1.5 dBFS.
+- Keyboard and gamepad for every verb: P plays the night, S a seam, L looks, T takes; on a pad the D-pad moves,
+  A picks, opens or takes, B backs out, X looks, Y plays, LB plays the seam. The records room works on both.
 
 ## 1.0 (2026-12-05)
 
