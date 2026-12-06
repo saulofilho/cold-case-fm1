@@ -27,6 +27,9 @@
 - FILE 007 · TEN COUNT (C♯ minor, 112, the drums out front) and FILE 008 · THE QUEEN OF HEARTS (F minor, 68, the
   first night's key and tempo), the night that ties the thread. FILE 008 stays sealed until the seven cards from
   FILES 001–007 are in the notebook. Phase 4 is done: eight cases.
+- THE FILES Phase 5 begins: the game opens on a title card (the records room at 2 AM, still), then the records
+  room, a shelf of the eight case files, each stamped COLD, CLOSED or SEALED, with its clues and the queen of hearts
+  if taken. Every case page links back to it.
 
 ## 1.0 (2026-12-05)
 

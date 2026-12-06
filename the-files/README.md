@@ -58,6 +58,17 @@ evening:
   (FILE 001's, a whole step up, in G minor), with the trumpet's landings set: change what you like and watch the
   table. `?from=001` loads a case file into the draft.
 
+## Phase 5: polish (under way)
+
+- **The title card and the records room.** `play/` with no `?case=` opens on a title card (the records room at
+  2 AM, drawn by the engine and still, since nothing moves without the music), shown once a visit, then the shelf:
+  one folder per case file, stamped COLD, CLOSED or SEALED, with the key, the tempo, the clues found and the queen
+  of hearts if it was taken. It only reads the saves. `engine/room.js`; every case page links back to it.
+
+Still to do in Phase 5: captions for what the band does, the mix, keyboard and gamepad for every verb, an
+accessibility pass and a playtest. After the release, one promo video for the whole project (the firmware, the
+site and the game): a 30-second teaser and a 3–4 minute captioned film, with one scene of the FM-1 in hand.
+
 ## Phase 4: the sets and the cases (done)
 
 - **Twelve sets.** `engine/sets-more.js` adds six places to the first six: the diner, the train platform, the pier,

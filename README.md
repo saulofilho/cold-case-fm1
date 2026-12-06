@@ -86,9 +86,8 @@ its [mood board](https://saulofilho.github.io/cold-case-fm1/the-chase/).
 
 **THE FILES.** A browser game in the same city, under way since 1.0: cold cases told in scenes out of order. You
 put the night back together by ear (the band only flows in the right order), find the red evidence and accuse.
-**[Play FILE 001](https://saulofilho.github.io/cold-case-fm1/the-files/play/)**: TICKET 41, one night in six
-panels (and FILES [002](https://saulofilho.github.io/cold-case-fm1/the-files/play/?case=002) to
-[007](https://saulofilho.github.io/cold-case-fm1/the-files/play/?case=007), and an eighth, sealed until you find the red card hidden in every night), played from one case file by the game's engine, and saved in your browser after every move. Drag the panels
+**[Open the records room](https://saulofilho.github.io/cold-case-fm1/the-files/play/)**: eight case files, each one
+night in six panels (the eighth sealed until you find the red card hidden in every other night), played from one case file by the game's engine, and saved in your browser after every move. Drag the panels
 into order and listen to the seams (the cracks show them too), LOOK for the red evidence and ACCUSE. New cases
 are made in its [case editor](https://saulofilho.github.io/cold-case-fm1/the-files/editor/). The first sketch, four panels, is the
 [prototype](https://saulofilho.github.io/cold-case-fm1/the-files/proto/). The whole game is sketched on its
