@@ -32,6 +32,9 @@
   if taken. Every case page links back to it.
 - Captions: what the band does, written under the strip and in LOOK as it plays: who is playing, and at each seam
   whether the bass and the trumpet land home or a half step off (and the record skips). On by default.
+- The mix, measured offline over all eight nights: the trumpet, which plays the landing note at every seam, was
+  12 dB under the bass; now about 7 (bass −3.5 dB, piano +1.5, trumpet +3). FILES 004–007 put their featured voice
+  3 dB up (piano, trumpet, bass, drums), and every night is within 0.6 dB of the others, peaks under −1.5 dBFS.
 
 ## 1.0 (2026-12-05)
 

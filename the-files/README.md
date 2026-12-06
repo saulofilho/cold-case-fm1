@@ -71,7 +71,15 @@ evening:
   the last chord (and the bell when the night is in order). On by default; the setting is kept in this browser.
   Turn them off, with the cracks, to play by ear alone.
 
-Still to do in Phase 5: the mix, keyboard and gamepad for every verb, an
+- **The mix.** Measured, not guessed: `tools/mix-measure.js`, pasted into the console on the records room,
+  renders every night offline in the right order and prints its loudness (roughly K-weighted, gated), its peak and
+  each voice alone. The first pass found the trumpet, which plays the landing note at every seam, 12 dB under the
+  bass; the band now has the bass 3.5 dB down, the piano 1.5 up and the trumpet 3 up (about 7 dB apart). A case
+  can put one voice 3 dB up (`feature`: FILE 004 the piano, 005 the trumpet, 006 the bass, 007 the drums) and trim
+  the whole band (`level`, dB), so every night sits within 0.6 dB of −16.3, peaks under −1.5 dBFS. Both fields are
+  in the editor.
+
+Still to do in Phase 5: keyboard and gamepad for every verb, an
 accessibility pass and a playtest. After the release, one promo video for the whole project (the firmware, the
 site and the game): a 30-second teaser and a 3–4 minute captioned film, with one scene of the FM-1 in hand.
 
