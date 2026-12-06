@@ -233,6 +233,7 @@ const PROPS={
   glove(x,y,c){rect(x,y+2,5,3,c);for(let i=0;i<4;i++)line(x+i+(i>2?1:0),y+(i===0?1:0),x+i,y+2,c);px(x+5,y+3,c);px(x+5,y+2,c);},
   hat(x,y,c){rect(x+2,y,7,3,c===2?2:0);box(x+2,y,7,3,c);line(x,y+3,x+10,y+3,c);},
   glass(x,y,c){line(x,y,x+1,y+5,c);line(x+5,y,x+4,y+5,c);line(x+1,y+5,x+4,y+5,c);if(c===2)rect(x+2,y+2,2,3,2);},
+  card(x,y,c){rect(x,y,4,6,c);px(x+1,y+2,0);px(x+2,y+2,0);px(x+1,y+3,0);px(x+2,y+3,0);px(x+3,y+5,0);},   /* the queen of hearts, a corner torn */
   matchbook(x,y,c){rect(x,y,5,3,c);line(x,y+1,x+4,y+1,0);},
   meter(x,y,c){rect(x,y,9,6,0);box(x,y,9,6,1);rect(x+2,y+2,5,2,c===2?2:0);if(c!==2){px(x+2,y+2,1);px(x+4,y+2,1);px(x+6,y+2,1);}line(x+8,y,x+11,y-4,c);rect(x+10,y-6,3,2,c);},
   clock(x,y){const r=5,h=hours(PT)+18,a=(h%12)/12*Math.PI*2-Math.PI/2,m=(h%1)*Math.PI*2-Math.PI/2;
@@ -247,4 +248,9 @@ function drawPanel(P){PS=Object.assign({props:[],weather:{}},P.scene);PT=P.time;
   S.ink=PS.ink||'piano';S.rain=PS.weather.rain==null?.6:PS.weather.rain;
   SETS[PS.set]();
   for(const p of PS.props){if(typeof p==='string'||!PROPS[p.k])continue;PROPS[p.k](p.x,p.y,col(p.k));}
-  fog(PS.weather.fog||0);}
+  fog(PS.weather.fog||0);
+  /* the thread: one panel in a night may hide the queen of hearts in a corner, paper most of the time and red on
+     one beat of the bar while the band plays (thread:{x,y,beat,note}) */
+  THREAD_BOX=null;
+  if(P.thread){const T=P.thread,lit=threadLive&&Math.floor(beatPos)%4===(T.beat||0);PROPS.card(T.x,T.y,lit?2:1);THREAD_BOX={x:T.x,y:T.y,w:4,h:6,lit};}}
+let threadLive=false,THREAD_BOX=null;   /* set by the game: true while the band plays the panel */

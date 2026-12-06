@@ -71,6 +71,7 @@
         mel:[[0,1,72],[1,1,73],[2,2,77],[4,1,74],[5,1,72],[6,1,66],[7,1,68],[8,2,67]]},
       cap:'Someone left a rose on his wife\'s grave, hours before anyone knew.'},
     {id:'records',
+      thread:{x:112,y:93,beat:3,note:'under the blotter on the desk'},
       clue:{name:'the typed note',note:"Brill's last letter, typed: every e sits low on the line. Ritter's machine drops its e's.",points:'ritter'},
       place:'THE RECORDS ROOM',time:'6:00 AM',still:0,
       scene:{set:'records',weather:{rain:.2},ink:'horn',red:'tab',props:['tab']},

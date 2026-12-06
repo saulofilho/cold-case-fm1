@@ -30,6 +30,7 @@
     weak:"Right person, maybe. That clue won't hold up in front of a judge."},
   panels:[
     {id:'diner',
+      thread:{x:106,y:64,beat:0,note:'propped against the napkins on the counter'},
       clue:{name:'the second cup',note:"Two coffees on Ada Pell's check. The cook says the other one was drunk by a woman in a grey hat.",points:'ostrow'},
       place:'THE DINER',time:'10:30 PM',still:.5,
       scene:{set:'diner',weather:{rain:.55},ink:'piano',red:'cup',props:['neon','cup']},

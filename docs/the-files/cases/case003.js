@@ -30,6 +30,7 @@
     weak:"Right person, maybe. That clue won't hold up in front of a judge."},
   panels:[
     {id:'car',
+      thread:{x:30,y:7,beat:1,note:'tucked in the sun visor'},
       clue:{name:'the lights in the mirror',note:'A patrol car flashed its lights twice behind us and drove on. No patrol was logged on that street.',points:'coyle'},
       place:'THE CAR',time:'11:20 PM',still:.3,
       scene:{set:'car',weather:{rain:.6},ink:'bass',red:'siren',props:['siren']},

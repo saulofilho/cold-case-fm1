@@ -89,6 +89,7 @@ label.tg input{accent-color:var(--blood)}
 .acc form{display:none}.acc.on form{display:block}
 .acc fieldset{border:0;margin:0 0 10px;padding:0}.acc legend{font-size:12px;letter-spacing:.2em;color:var(--grey);margin-bottom:4px}
 .acc label{display:block;font-size:14px;cursor:pointer}.acc input{accent-color:var(--manila)}
+.book .thread{margin-top:12px;border-top:2px dashed #b3a98f;padding-top:8px}.book .thread p{margin:0}
 .report .verdict{margin:10px 0 0;font-weight:700}
 .files{font-size:13px;color:var(--grey);margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px 16px}.files b{color:var(--ink);background:var(--manila);padding:0 6px}
 footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted #4a463e;padding-top:14px}
@@ -120,7 +121,7 @@ footer{margin:34px 0 26px;color:var(--grey);font-size:13px;border-top:4px dotted
   </div>
   <div class="say" id="say" aria-live="polite">Opening the file…</div>
   <div class="desk">
-    <div class="book" id="book"><h3>NOTEBOOK</h3><ul id="clues"></ul></div>
+    <div class="book" id="book"><h3>NOTEBOOK</h3><ul id="clues"></ul><div class="thread" id="thread" style="display:none"></div></div>
     <div class="acc" id="accuse"><h3>ACCUSE</h3><p class="why" id="acc-why"></p>
       <form onsubmit="return false"><fieldset><legend>WHO</legend><div id="who"></div></fieldset>
         <fieldset><legend>WHAT PROVES IT</legend><div id="with"></div></fieldset>

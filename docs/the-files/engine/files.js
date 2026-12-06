@@ -25,7 +25,7 @@ if(DRAFT){let d=null;try{d=JSON.parse(localStorage.getItem('thefiles.editor.draf
 else{const sc=document.createElement('script');sc.src='../cases/case'+caseId+'.js';
   sc.onload=()=>CASES&&CASES[caseId]?boot(CASES[caseId]):fail();sc.onerror=fail;document.body.appendChild(sc);}
 /* the files in the records room (add a case's number here when its file is in ../cases/) */
-const FILES_LIST=[['001','TICKET 41'],['002','ROOM 404'],['003','BLOWN'],['004','DEAD LETTER']];
+const FILES_LIST=[['001','TICKET 41'],['002','ROOM 404'],['003','BLOWN'],['004','DEAD LETTER'],['005','LOW TIDE'],['006','SECOND SHIFT']];
 function filesNav(){const n=$('#files');if(!n)return;n.innerHTML=FILES_LIST.map(([id,t])=>id===caseId?'<b>'+id+' · '+t+'</b>':'<a href="?case='+id+'">'+id+' · '+t+'</a>').join(' ')+(DRAFT?' <b>the editor\'s draft</b>':'');}
 function fail(){$('#say').textContent='No file '+caseId+' in the records room.';}
 var CASES=self.CASES||{};
@@ -50,8 +50,11 @@ function restore(){const s=store.get();if(!s||!Array.isArray(s.order))return fal
 /* ---------- the panels: one canvas each, it travels with the panel ---------- */
 let pan=[];
 let look=-1,lookRed=[],redT=-1e9;     /* LOOK: the panel open full size, where its red was last drawn, and when */
-function paint(i){const P=CASE.panels[i];rainStepped=false;drawPanel(P);
-  if(i===look){const r=[];for(let j=0;j<W*H;j++)if(B[j]===2)r.push(j);if(r.length){lookRed=r;redT=performance.now();}}
+let threadT=-1e9;                      /* when the thread's card was last red in the panel being looked at */
+const inThread=(j,T)=>T&&j%W>=T.x-1&&j%W<=T.x+T.w&&(j/W|0)>=T.y-1&&(j/W|0)<=T.y+T.h;
+function paint(i){const P=CASE.panels[i];rainStepped=false;threadLive=!!playing;drawPanel(P);
+  if(i===look){const r=[],T=THREAD_BOX;for(let j=0;j<W*H;j++)if(B[j]===2&&!inThread(j,T))r.push(j);if(r.length){lookRed=r;redT=performance.now();}
+    if(T&&T.lit)threadT=performance.now();}
   const d=pan[i].im.data;for(let j=0;j<W*H;j++){const c=PAL[B[j]];d[j*4]=c[0];d[j*4+1]=c[1];d[j*4+2]=c[2];d[j*4+3]=255;}
   pan[i].x.putImageData(pan[i].im,0,0);}
 
@@ -83,6 +86,8 @@ function caseReport(){$('#lines').innerHTML=CASE.panels.map(p=>'<li><b>'+p.place
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 function renderBook(){const P=CASE.panels.filter(p=>found.includes(p.id));
   $('#clues').innerHTML=P.length?P.map(p=>'<li><b>'+esc(p.clue.name)+'.</b> '+esc(p.clue.note)+'</li>').join(''):'<li class="none">Nothing yet. LOOK at a panel and take what is red.</li>';
+  const th=threadGet().filter(id=>FILES_LIST.some(f=>f[0]===id)),tb=$('#thread');
+  if(tb){tb.style.display=th.length?'':'none';tb.innerHTML='<h3>THE THREAD</h3><p>A queen of hearts, one corner torn off, in a corner of '+th.length+' '+(th.length>1?'nights':'night')+': FILE '+th.sort().join(', FILE ')+'. Somebody leaves it behind. Or somebody wants it found.</p>';}
   const acc=$('#accuse'),open=holds&&!closed&&P.length>0;acc.classList.toggle('on',open);
   $('#acc-why').textContent=closed?'Closed. '+CASE.suspects.find(u=>u.id===CASE.culprit).name+', and '+CASE.panels.find(p=>p.id===CASE.proof).clue.name+' proved it.':!holds?'Put the night in order first: ACCUSE opens when every seam holds.':!P.length?'The night holds. Now LOOK for the evidence.':'';
   if(!open)return;
@@ -103,7 +108,18 @@ function openLook(k){if(look>=0)closeLook();if(playing)stop(true);look=order[k];
   $('#lookv').classList.add('on');$('#lk-close').focus();
   const l=[];for(let i=0;i<16;i++)l.push({p:look,b:i&1,k:'L',prev:null});start('look',l);}
 function closeLook(){if(look<0)return;const i=look;look=-1;if(playing==='look')stop();$('#lookv').classList.remove('on');beatPos=CASE.panels[i].still||0;paint(i);render();}
+/* ---------- the thread: the cards found, across every case (kept apart from each case's save) ---------- */
+const TKEY='thefiles.thread';
+const threadGet=()=>{try{return JSON.parse(localStorage.getItem(TKEY)||'[]');}catch(e){return [];}};
+function takeThread(x,y){const P=CASE.panels[look];if(!P.thread||DRAFT)return false;const T=P.thread;
+  if(x!=null&&!(x>=T.x-3&&x<=T.x+7&&y>=T.y-3&&y<=T.y+9))return false;
+  const m=$('#lk-msg'),got=threadGet();
+  if(got.includes(caseId)){m.textContent='The queen of hearts. Already in the notebook, under THE THREAD.';return true;}
+  if(performance.now()-threadT>450){if(x==null)return false;m.textContent='A playing card in the corner. It is red on one beat only: wait for it.';return true;}
+  got.push(caseId);try{localStorage.setItem(TKEY,JSON.stringify(got));}catch(e){}
+  m.textContent='The queen of hearts, a corner torn. It has been in other nights too. Into the notebook, under THE THREAD.';render();return true;}
 function take(x,y){if(look<0)return;const P=CASE.panels[look],m=$('#lk-msg');
+  if(takeThread(x,y))return;
   if(found.includes(P.id)){m.textContent='Already in the notebook: '+P.clue.name+'.';return;}
   const lit=performance.now()-redT<400,hit=lit&&(x==null||lookRed.some(j=>Math.hypot(j%W-x,(j/W|0)-y)<6));
   if(hit){found.push(P.id);save();render();m.textContent='Into the notebook: '+P.clue.name+'.';}

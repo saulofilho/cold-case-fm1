@@ -107,6 +107,14 @@ function renderPanel(){const P=D.panels[cur],S=P.scene,w=$('#panel');w.innerHTML
   pr.appendChild(add);sc.appendChild(pr);
   const reds=[...new Set([...S.props.map(p=>typeof p==='string'?p:p.k).filter(k=>!['no-papers','lamp-off'].includes(k)),...(['club','station'].includes(S.set)?PARTS[S.set]:[])])];
   sc.append(field('the red object (the evidence)',S,'red',{options:[['','none yet'],...reds]}));
+  /* the thread: the queen of hearts in a corner, red on one beat (one panel a night) */
+  const th=div_('props');th.innerHTML='<h4>THE THREAD · the queen of hearts, red on one beat</h4>';
+  const cb=document.createElement('label');cb.innerHTML='<input type="checkbox"'+(P.thread?' checked':'')+'> hide it in this panel';
+  cb.firstChild.onchange=e=>{if(e.target.checked){D.panels.forEach(q=>delete q.thread);P.thread={x:100,y:10,beat:0,note:''};}else delete P.thread;renderPanel();changed();};
+  th.appendChild(cb);
+  if(P.thread)th.append(field('x',P.thread,'x',{type:'number',num:1}),field('y',P.thread,'y',{type:'number',num:1}),
+    field('beat 0–3',P.thread,'beat',{type:'number',num:1,min:0,max:3}),field('where (the notebook)',P.thread,'note',{wide:1}));
+  sc.appendChild(th);
   /* the song's part */
   const so=div_('col');so.innerHTML='<h3>THE SONG · TWO BARS</h3>';
   so.append(field('drums',P.part.arr,'drums',{options:[[0,'none'],[1,'brushes'],[2,'ride'],[3,'kick and snare']],num:1}),

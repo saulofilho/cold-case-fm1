@@ -57,6 +57,7 @@
         mel:[[.5,.5,63],[1,1,65],[2,2,68],[4,1,69],[5,.5,71],[5.5,.5,69],[6,1.5,63],[7.5,.5,68],[8,2,67]]},
       cap:'He checked his coat at eleven. Ticket 41. The girl at the counter wrote the number twice.'},
     {id:'alley',
+      thread:{x:110,y:40,beat:2,note:'stuck in the bricks by the back door'},
       clue:{name:'the red scarf',note:'Red silk. The club sells them at the bar; the singer wears one on stage.',points:'shaw'},place:'THE ALLEY',time:'12:40 AM',still:37,
       scene:{set:'alley',weather:{rain:.7},ink:'drums',red:'scarf',props:['scarf']},
       part:{arr:{drums:1,piano:1},
