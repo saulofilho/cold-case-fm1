@@ -25,7 +25,7 @@ if(DRAFT){let d=null;try{d=JSON.parse(localStorage.getItem('thefiles.editor.draf
 else{const sc=document.createElement('script');sc.src='../cases/case'+caseId+'.js';
   sc.onload=()=>CASES&&CASES[caseId]?boot(CASES[caseId]):fail();sc.onerror=fail;document.body.appendChild(sc);}
 /* the files in the records room (add a case's number here when its file is in ../cases/) */
-const FILES_LIST=[['001','TICKET 41'],['002','ROOM 404'],['003','BLOWN'],['004','DEAD LETTER'],['005','LOW TIDE'],['006','SECOND SHIFT']];
+const FILES_LIST=[['001','TICKET 41'],['002','ROOM 404'],['003','BLOWN'],['004','DEAD LETTER'],['005','LOW TIDE'],['006','SECOND SHIFT'],['007','TEN COUNT'],['008','THE QUEEN OF HEARTS']];
 function filesNav(){const n=$('#files');if(!n)return;n.innerHTML=FILES_LIST.map(([id,t])=>id===caseId?'<b>'+id+' · '+t+'</b>':'<a href="?case='+id+'">'+id+' · '+t+'</a>').join(' ')+(DRAFT?' <b>the editor\'s draft</b>':'');}
 function fail(){$('#say').textContent='No file '+caseId+' in the records room.';}
 var CASES=self.CASES||{};
@@ -87,7 +87,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function renderBook(){const P=CASE.panels.filter(p=>found.includes(p.id));
   $('#clues').innerHTML=P.length?P.map(p=>'<li><b>'+esc(p.clue.name)+'.</b> '+esc(p.clue.note)+'</li>').join(''):'<li class="none">Nothing yet. LOOK at a panel and take what is red.</li>';
   const th=threadGet().filter(id=>FILES_LIST.some(f=>f[0]===id)),tb=$('#thread');
-  if(tb){tb.style.display=th.length?'':'none';tb.innerHTML='<h3>THE THREAD</h3><p>A queen of hearts, one corner torn off, in a corner of '+th.length+' '+(th.length>1?'nights':'night')+': FILE '+th.sort().join(', FILE ')+'. Somebody leaves it behind. Or somebody wants it found.</p>';}
+  if(tb){tb.style.display=th.length?'':'none';tb.innerHTML='<h3>THE THREAD</h3><p>A queen of hearts, one corner torn off, in a corner of '+th.length+' '+(th.length>1?'nights':'night')+': FILE '+th.sort().join(', FILE ')+'. Somebody leaves it behind. Or somebody wants it found.'+(FILES_LIST.filter(f=>f[0]!=='008').every(f=>th.includes(f[0]))?' <a href="?case=008">FILE 008 is open.</a>':'')+'</p>';}
   const acc=$('#accuse'),open=holds&&!closed&&P.length>0;acc.classList.toggle('on',open);
   $('#acc-why').textContent=closed?'Closed. '+CASE.suspects.find(u=>u.id===CASE.culprit).name+', and '+CASE.panels.find(p=>p.id===CASE.proof).clue.name+' proved it.':!holds?'Put the night in order first: ACCUSE opens when every seam holds.':!P.length?'The night holds. Now LOOK for the evidence.':'';
   if(!open)return;
@@ -238,6 +238,11 @@ function boot(C){
   /* what each panel promises: the next panel's first root (or the end's), and its trumpet's landing note */
   C.panels.forEach((p,i)=>{p.next=i+1<NP?i+1:'END';p.nextR=i+1<NP?C.panels[i+1].part.bars[0].r:C.end.r;p.land=p.part.mel.find(n=>n[0]>=8);});
   document.title='THE FILES · '+C.file+' · '+C.title;filesNav();
+  /* a sealed file (sealed: n) opens only when n cards of the thread from the other files are in the notebook */
+  if(C.sealed&&!DRAFT){const got=threadGet().filter(id=>id!==caseId&&FILES_LIST.some(f=>f[0]===id)).length;
+    if(got<C.sealed){$('#tab').textContent=C.file+' · SEALED';$('#stamp').textContent='SEALED';
+      document.querySelectorAll('#strip,#ears,.file>.ctl,.desk,#report').forEach(e=>e.style.display='none');
+      $('#say').textContent='Sealed. This file opens with the queen of hearts from every other night: '+got+' of '+C.sealed+' in the notebook. She hides in a corner of one panel each night, red on one beat only: LOOK for her.';return;}}
   const tab=C.file+' · '+C.title;$('#tab').textContent=tab;$('#rep-h').textContent='CASE REPORT · '+tab;
   strip=$('#strip');ears=$('#ears');say=$('#say');stamp=$('#stamp');playB=$('#play');report=$('#report');
   strip.style.setProperty('--n',NP);ears.style.setProperty('--n',NP);
