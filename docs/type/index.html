@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COLD CASE — the type: PRECINCT and MARQUEE</title>
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<style>
+@font-face{font-family:"PRECINCT";src:url(fonts/precinct.woff) format("woff")}
+@font-face{font-family:"PRECINCT Strike";src:url(fonts/precinct-strike.woff) format("woff")}
+@font-face{font-family:"PRECINCT Worn";src:url(fonts/precinct-worn.woff) format("woff")}
+@font-face{font-family:"MARQUEE";src:url(fonts/marquee.woff) format("woff")}
+:root{--ink:#0b0b0c;--paper:#ece6d6;--blood:#d3121c;--grey:#8d887d;--line:#3b3832;--card:#111112}
+*{box-sizing:border-box}
+html{background:var(--ink);color:var(--paper)}
+body{margin:0;font:16px/24px "PRECINCT",ui-monospace,monospace;-webkit-font-smoothing:none;font-smooth:never}
+main{max-width:960px;margin:0 auto;padding:48px 24px 96px}
+a{color:var(--paper)}
+.px{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.mq{font-family:"MARQUEE";letter-spacing:0}
+h1{font:96px/96px "MARQUEE";margin:0 0 8px}
+h1 i{font-style:normal;color:var(--blood)}
+h2{font:48px/48px "MARQUEE";margin:72px 0 16px;border-top:1px solid var(--line);padding-top:24px}
+.kicker{color:var(--grey);letter-spacing:.1em}
+p{max-width:44em}
+.cuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:24px 0}
+.cut{background:var(--card);border:1px solid var(--line);padding:16px}
+.cut .name{color:var(--grey)}
+.cut .big{font-size:32px;line-height:40px;margin:8px 0}
+.paper{background:var(--paper);color:var(--ink)}
+.paper .name{color:#5b574e}
+.tester{background:var(--card);border:1px solid var(--line);padding:16px;margin:16px 0}
+.tester .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tester button{font:16px/24px "PRECINCT",monospace;background:none;color:var(--grey);border:1px solid var(--line);padding:4px 10px;cursor:pointer}
+.tester button[aria-pressed=true]{color:var(--paper);border-color:var(--paper)}
+#out{width:100%;min-height:120px;background:none;border:0;color:var(--paper);resize:vertical;outline:none;
+  font:32px/40px "PRECINCT";padding:0}
+#out.on-paper{background:var(--paper);color:var(--ink);padding:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.two{grid-template-columns:1fr} h1{font-size:64px;line-height:64px}}
+figure{margin:0}
+figcaption{color:var(--grey);margin-top:8px}
+.set{background:var(--paper);padding:8px;margin:8px 0 24px}
+footer{color:var(--grey);margin-top:72px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">COLD CASE · THE TYPE</p>
+<h1>PRECINCT <i>&amp;</i> MARQUEE</h1>
+<p>Two pixel typefaces drawn for COLD CASE. <b>PRECINCT</b> is the typewriter on the detective's desk: it writes the
+reports, the labels on the FM-1's screen and this page. <b>MARQUEE</b> is the title card of a 1940s crime picture:
+condensed capitals with a broad pen's contrast (heavy left uprights and falling diagonals, hairline right uprights and bars), for the large numbers and the headlines.</p>
+<p>Both live in an 8 × 16 pixel cell, the same as the font the firmware uses today, so they drop in without moving
+a single line of the screen. Drawn pixel by pixel, from text files (<code>assets/fonts/*.txt</code>).</p>
+
+<figure><img class="px" src="img/marquee-title.png" alt="MARQUEE as a title card" style="width:100%;max-width:704px;margin-top:32px"></figure>
+
+<h2>THE CUTS</h2>
+<div class="cuts">
+  <div class="cut"><div class="name">PRECINCT</div>
+    <div class="big">Rain on 5th St.</div>
+    <div>One pixel strokes and slab serifs. Text, the editor, the site. Full Latin-1: Hügelton, café, ação.</div></div>
+  <div class="cut"><div class="name">PRECINCT STRIKE</div>
+    <div class="big" style="font-family:'PRECINCT Strike'">RAIN ON 5TH ST.</div>
+    <div style="font-family:'PRECINCT Strike'">Every key struck twice. Built for the FM-1's small, bright screen.</div></div>
+  <div class="cut paper"><div class="name">PRECINCT WORN</div>
+    <div class="big" style="font-family:'PRECINCT Worn'">Rain on 5th St.</div>
+    <div style="font-family:'PRECINCT Worn'">A tired machine: some keys sit low, the e is clogged, the ribbon skips. Each key has its own fault, every time.</div></div>
+  <div class="cut"><div class="name">MARQUEE</div>
+    <div class="big mq">GOT HIM. 1955</div>
+    <div>Capitals, figures and signs. Tabular figures: values don't jump when they change.</div></div>
+</div>
+
+<h2>TRY IT</h2>
+<div class="tester">
+  <div class="bar" id="fam">
+    <button aria-pressed="true" data-f="PRECINCT">PRECINCT</button>
+    <button aria-pressed="false" data-f="PRECINCT Strike">STRIKE</button>
+    <button aria-pressed="false" data-f="PRECINCT Worn" data-paper="1">WORN</button>
+    <button aria-pressed="false" data-f="MARQUEE">MARQUEE</button>
+  </div>
+  <div class="bar" id="size">
+    <button aria-pressed="false" data-s="16">16 px</button>
+    <button aria-pressed="true" data-s="32">32 px</button>
+    <button aria-pressed="false" data-s="48">48 px</button>
+    <button aria-pressed="false" data-s="64">64 px</button>
+  </div>
+  <textarea id="out" spellcheck="false">The witness says he played the same four bars all night. "He didn't miss once."</textarea>
+</div>
+<p class="kicker">Pixel fonts stay sharp at 16 px and its multiples.</p>
+
+<h2>ON THE FM-1</h2>
+<p>What a screen would look like: the tempo in MARQUEE at twice the size, everything else in PRECINCT STRIKE.
+Drawn pixel for pixel, 240 × 240, shown at three times.</p>
+<div class="two">
+  <figure><img class="px" src="img/screen-precinct-strike.png" alt="FM-1 screen mock-up in PRECINCT STRIKE" width="720" height="720">
+    <figcaption>PRECINCT STRIKE (proposed for the screen)</figcaption></figure>
+  <figure><img class="px" src="img/screen-precinct.png" alt="FM-1 screen mock-up in PRECINCT" width="720" height="720">
+    <figcaption>PRECINCT, one blow</figcaption></figure>
+</div>
+
+<h2>FROM THE FILES</h2>
+<figure><img class="px" src="img/case-file-worn.png" alt="A case file typed in PRECINCT WORN" style="width:100%">
+  <figcaption>PRECINCT WORN on paper: a page for THE FILES.</figcaption></figure>
+
+<h2>THE SETS</h2>
+<p class="kicker">PRECINCT · 191 glyphs · ASCII and Latin-1</p>
+<img class="px set" src="img/precinct-set.png" alt="PRECINCT character set" style="width:600px">
+<p class="kicker">PRECINCT STRIKE</p>
+<img class="px set" src="img/precinct-strike-set.png" alt="PRECINCT STRIKE character set" style="width:600px">
+<p class="kicker">PRECINCT WORN</p>
+<img class="px set" src="img/precinct-worn-set.png" alt="PRECINCT WORN character set" style="width:600px">
+<p class="kicker">MARQUEE · 64 glyphs · capitals, figures, signs (small letters set as capitals)</p>
+<img class="px set" src="img/marquee-set.png" alt="MARQUEE character set" style="width:600px">
+
+<footer>COLD CASE type · SIL Open Font License 1.1 · <a href="../">back to COLD CASE</a></footer>
+</main>
+<script>
+const out = document.getElementById("out");
+function pick(bar, fn) {
+  bar.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    bar.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    fn(b);
+  });
+}
+pick(document.getElementById("fam"), b => {
+  out.style.fontFamily = `"${b.dataset.f}"`;
+  out.classList.toggle("on-paper", !!b.dataset.paper);
+});
+pick(document.getElementById("size"), b => {
+  const s = +b.dataset.s;
+  out.style.fontSize = s + "px"; out.style.lineHeight = (s * 1.25) + "px";
+});
+</script>
+</body>
+</html>
