@@ -49,6 +49,15 @@ body { overflow: hidden; touch-action: none; }
 .stamp { position: fixed; z-index: 3100; pointer-events: none; font-family: "MARQUEE", monospace; color: var(--blood); border: 3px double var(--blood);
   padding: 4px 12px 2px; font-size: 34px; letter-spacing: .1em; rotate: -9deg; mix-blend-mode: multiply; opacity: .92; animation: slam .26s cubic-bezier(.2, .9, .3, 1.2) both; }
 @keyframes slam { from { scale: 2.4; opacity: 0; } 60% { opacity: 1; } to { scale: 1; opacity: .92; } }
+/* a phone: the bar on two tight rows, no key line, the table to the edges */
+@media (max-width: 640px) {
+  .hud { gap: 4px 8px; padding: 6px 8px; font-size: 14px; }
+  .hud .mark { font-size: 20px; }
+  .hud form label, .keys, .hud #again { display: none; }
+  .hud button { padding: 1px 6px; }
+  #board { margin: 8px 4px 0; }
+  .say { font-size: 12px; left: 8px; }
+}
 @media (prefers-reduced-motion: reduce) { #board .card, #board .cursor { transition: none; } #board .card.no, .stamp { animation: none; } }
 .calm #board .card, .calm #board .cursor, .calm .deck-desk { transition: none; }
 .calm #board .card.no, .calm .stamp { animation: none; }

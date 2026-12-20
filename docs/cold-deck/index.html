@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COLD DECK · Klondike in the COLD CASE city</title>
+<meta name="description" content="Klondike solitaire with a 52-card pixel-art deck from COLD CASE: every deal a case number.">
+<meta property="og:image" content="https://saulofilho.github.io/cold-case-fm1/cold-deck/img/table.png">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+main { max-width: 980px; margin: 0 auto; padding: 40px 24px 64px; }
+h1 { font-size: 72px; line-height: 1; margin: 10px 0 0; }
+.lede { max-width: 720px; margin: 16px 0 0; }
+.go { display: flex; gap: 14px; flex-wrap: wrap; margin: 26px 0 30px; }
+.go a { border: 1px solid var(--paper); padding: 6px 16px; text-decoration: none; letter-spacing: .08em; }
+.go a.play { background: var(--paper); color: var(--ink); }
+img { max-width: 100%; height: auto; image-rendering: pixelated; display: block; border: 1px solid var(--line); }
+ul { color: var(--grey); padding-left: 1.2em; max-width: 720px; }
+ul b { color: var(--paper); font-weight: normal; }
+footer { margin-top: 36px; color: var(--grey); font-size: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="kick">COLD CASE · a game for one</div>
+  <h1 class="marquee">COLD DECK</h1>
+  <p class="lede">Klondike solitaire in the COLD CASE city. The deck is printed by Otto Lisk, and its court is the
+    people of the case files: the detective, Mina Corso with her torn queen of hearts, Nina Shaw at the Blue
+    Lantern. Every deal is a case number, and the same number always deals the same cards.</p>
+  <div class="go"><a class="play" href="play/">Play →</a><a href="sheet/">The deck sheet</a><a href="../">COLD CASE</a></div>
+  <img src="img/table.png" width="1024" height="888" alt="A case at the table: the stock, the waste, a foundation with the four of clubs, and seven piles with court cards stacked in the third">
+  <ul>
+    <li><b>Draw one or three.</b> Click a card and it goes to the best place, or drag it; safe cards go up by
+      themselves; undo as far as you like.</li>
+    <li><b>Keyboard all the way:</b> arrows, Enter to pick up and put down, M, D, A, U, N.</li>
+    <li><b>Rain on the window</b> and the cards' paper sounds, all made in the page. Turn them off, or go
+      <b>still</b> (no motion), in Settings.</li>
+    <li><b>Case closed:</b> the report, the stamp, the line the detective files with it, and a casebook of every
+      case you close.</li>
+  </ul>
+  <footer>The cards are drawn by code into 64 × 90 pixels, the ranks in MARQUEE, COLD CASE's title letters. The
+    source and notes: <a href="https://github.com/saulofilho/cold-case-fm1/tree/main/cold-deck">cold-deck/</a>.</footer>
+</main>
+</body>
+</html>

@@ -99,10 +99,12 @@ export function makeTable(board, hud, sfx = { play() {} }) {
     const dpr = window.devicePixelRatio || 1;
     const bw = board.clientWidth, bh = Math.max(320, innerHeight - board.getBoundingClientRect().top - 8);
     const gapK = 8 / 64; // the gap, in card widths
-    const raw = Math.min(bw / (7 * W + 8 * W * gapK), bh / (H * 3.6), 3.5);
+    const narrow = bw < 560; // a phone held upright: use the width, a little more tightly
+    const raw = Math.min(bw / (7 * W + (narrow ? 4 : 8) * W * gapK), bh / (H * (narrow ? 3.1 : 3.6)), 3.5);
+    // whole device pixels keep the pixel art sharp, unless that would lose more than a tenth of the size
     const k = Math.floor(raw * dpr);
-    scale = k >= 1 ? k / dpr : raw;
-    const gap = Math.round(W * gapK * scale), cw = W * scale, ch = H * scale;
+    scale = k >= 1 && k / dpr >= raw * 0.9 ? k / dpr : raw;
+    const gap = Math.max(2, Math.round(W * gapK * scale * (narrow ? 0.5 : 1))), cw = W * scale, ch = H * scale;
     const left = Math.max(0, Math.round((bw - (7 * cw + 6 * gap)) / 2));
     g = { gap, cw, ch, bh, col: (i) => left + i * (cw + gap), top: 0, tab: ch + gap * 2 };
     board.style.height = `${bh}px`;

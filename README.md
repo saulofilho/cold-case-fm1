@@ -95,6 +95,12 @@ are made in its [case editor](https://saulofilho.github.io/cold-case-fm1/the-fil
 [mood board](https://saulofilho.github.io/cold-case-fm1/the-files/); the engine's notes and the seam check are in
 [`the-files/`](the-files/).
 
+**COLD DECK.** Klondike solitaire in the same city, with a 52-card pixel-art deck printed by Otto Lisk: the court
+is the people of the case files, the ace of spades a window on the cemetery, the queen of hearts Mina Corso's, with
+its corner torn. Every deal is a case number. **[Play a case](https://saulofilho.github.io/cold-case-fm1/cold-deck/play/)**,
+or see the [deck sheet](https://saulofilho.github.io/cold-case-fm1/cold-deck/sheet/); the notes, tools and tests are
+in [`cold-deck/`](cold-deck/).
+
 **The film.** A promo video for all of COLD CASE (the firmware, the site and THE FILES): a 30-second teaser and a
 film of about 3½ minutes, no narration, captioned, every sound the firmware's or the game's own. The first cut is
 made (in the browser, from the emulator, the site and the game's film mode; the scene of the FM-1 in hand is still to
