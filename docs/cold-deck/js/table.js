@@ -8,10 +8,10 @@ const SAVE = 'cold-deck.game.v1';
 const PREFS = 'cold-deck.prefs.v1';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function makeTable(board, hud) {
+export function makeTable(board, hud, sfx = { play() {} }) {
   let s, hist = [], seed, draw, elapsed = 0, runningSince = 0, closed = false;
   let scale = 1, g = null;
-  const prefs = { auto: true, still: false, ...JSON.parse(localStorage.getItem(PREFS) || '{}') };
+  const prefs = { auto: true, still: false, sound: true, rain: true, ...JSON.parse(localStorage.getItem(PREFS) || '{}') };
   // no motion when the system asks for less, or when the player turns it off here
   const calm = () => prefs.still || reduced.matches;
   const setCalm = () => document.documentElement.classList.toggle('calm', calm());
@@ -31,6 +31,7 @@ export function makeTable(board, hud) {
     }
     closed = won(s);
     build(); save(); hud.update(); hud.closed(closed);
+    if (!groups.length) sfx.play('shuffle');
   }
   const newCase = (d = draw) => {
     const r = new Uint32Array(1); crypto.getRandomValues(r);
@@ -60,6 +61,7 @@ export function makeTable(board, hud) {
     if (prefs.auto) for (let a = autoMove(s); a; a = autoMove(s)) { step.moves.push(a); step.recs.push(apply(s, a)); }
     hist.push(step);
     if (!runningSince) runningSince = performance.now();
+    voice(step);
     after();
     return true;
   }
@@ -67,6 +69,7 @@ export function makeTable(board, hud) {
     const step = hist.pop();
     if (!step) return say('nothing to take back');
     say('took back a move');
+    sfx.play('place');
     for (let i = step.recs.length - 1; i >= 0; i--) undo(s, step.recs[i]);
     if (closed) { closed = false; hud.closed(false); if (!runningSince) runningSince = performance.now(); }
     after();
@@ -75,9 +78,20 @@ export function makeTable(board, hud) {
     if (!closed && won(s)) {
       closed = true;
       elapsed = time(); runningSince = 0;
+      sfx.play('closed', 0.35);
       hud.closed(true);
     }
     render(); save(); hud.update();
+  }
+
+  // what a step sounds like: each move in turn, a little apart, and the snap of a card turning up
+  function voice(step) {
+    step.moves.forEach((m, i) => {
+      const r = step.recs[i], d = Math.min(i, 12) * 0.07;
+      if (m.t === 'draw') sfx.play(r.recycled ? 'shuffle' : 'draw', d);
+      else sfx.play(m.to[0] === 'f' ? 'up' : 'place', d);
+      if (r.flipped) sfx.play('flip', d + 0.07);
+    });
   }
 
   // ---- where everything goes ----
@@ -171,7 +185,7 @@ export function makeTable(board, hud) {
     }
     return null;
   }
-  const nudge = (el) => { if (calm()) return; el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); };
+  const nudge = (el) => { sfx.play('no'); if (calm()) return; el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); };
   function click(c) {
     const src = source(c);
     if (!src) return;
@@ -351,6 +365,7 @@ export function makeTable(board, hud) {
     hist.push(step);
     if (!runningSince) runningSince = performance.now();
     say(`${step.moves.length} card${step.moves.length > 1 ? 's' : ''} up`);
+    voice(step);
     after();
   }
 
@@ -362,7 +377,9 @@ export function makeTable(board, hud) {
     redeal: () => start(seed, draw),
     setDraw: (d) => start(seed, d),
     open: (n) => start(n, draw),
-    setAuto: (on) => { prefs.auto = on; localStorage.setItem(PREFS, JSON.stringify(prefs)); if (on) { const step = { moves: [], recs: [] }; for (let a = autoMove(s); a; a = autoMove(s)) { step.moves.push(a); step.recs.push(apply(s, a)); } if (step.moves.length) { hist.push(step); after(); } } },
+    setAuto: (on) => { prefs.auto = on; localStorage.setItem(PREFS, JSON.stringify(prefs)); if (on) { const step = { moves: [], recs: [] }; for (let a = autoMove(s); a; a = autoMove(s)) { step.moves.push(a); step.recs.push(apply(s, a)); } if (step.moves.length) { hist.push(step); voice(step); after(); } } },
+    setSound: (k, on) => { prefs[k] = on; localStorage.setItem(PREFS, JSON.stringify(prefs)); sfx.set?.(prefs); hud.update(); },
+    get prefs() { return { ...prefs }; },
     setStill: (on) => { prefs.still = on; localStorage.setItem(PREFS, JSON.stringify(prefs)); setCalm(); },
     get state() { return s; },
     get info() { return { seed, draw, moves: hist.length, time: time(), closed, auto: prefs.auto, still: prefs.still, systemStill: reduced.matches, canUndo: hist.length > 0 }; },

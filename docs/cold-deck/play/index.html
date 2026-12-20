@@ -39,12 +39,15 @@ body { overflow: hidden; touch-action: none; }
 .say { position: fixed; left: 16px; bottom: 10px; color: var(--grey); font-size: 14px; max-width: calc(100vw - 32px); z-index: 1900; }
 .keys { color: var(--line); font-size: 13px; padding: 0 16px; margin-top: 4px; }
 .keys kbd { font: inherit; color: var(--grey); }
+#rain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.hud, .keys, #board { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { #board .card, #board .cursor { transition: none; } #board .card.no { animation: none; } }
 .calm #board .card, .calm #board .cursor { transition: none; }
 .calm #board .card.no { animation: none; }
 </style>
 </head>
 <body>
+<canvas id="rain" aria-hidden="true"></canvas>
 <header class="hud">
   <a class="mark marquee" href="../sheet/" title="the deck sheet">COLD DECK</a>
   <span class="case">CASE No. <b id="case">00000</b></span>
@@ -54,7 +57,9 @@ body { overflow: hidden; touch-action: none; }
   <form id="goto"><label for="num">open case</label><input id="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off"><button>Open</button></form>
   <span class="group"><button id="undo" title="take back the last move (U)">Undo</button>
     <label><input id="auto" type="checkbox"> auto up</label>
-    <label title="no slides, no turning, no shaking (on by itself when the system asks for reduced motion)"><input id="still" type="checkbox"> still</label></span>
+    <label title="no slides, no turning, no shaking (on by itself when the system asks for reduced motion)"><input id="still" type="checkbox"> still</label>
+    <label title="the cards' sounds and the rain's"><input id="sound" type="checkbox"> sound</label>
+    <label title="rain on the window: heard and, unless still, seen"><input id="rainy" type="checkbox"> rain</label></span>
   <span class="clock grey"><span id="time">0:00</span> · <span id="moves">0 moves</span></span>
 </header>
 <div class="keys" aria-hidden="true"><kbd>← → ↑ ↓</kbd> move · <kbd>Enter</kbd> pick up / put down · <kbd>M</kbd> best place · <kbd>Esc</kbd> put back · <kbd>D</kbd> draw · <kbd>A</kbd> all up · <kbd>U</kbd> undo · <kbd>N</kbd> new case</div>
@@ -67,6 +72,8 @@ body { overflow: hidden; touch-action: none; }
 </div>
 <script type="module">
 import { makeTable } from '../js/table.js';
+import { sound } from '../js/sound.js';
+import { startRain } from '../js/rain.js';
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(5, '0');
 const clock = (ms) => { const t = Math.floor(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
@@ -82,6 +89,8 @@ const hud = {
     $('auto').checked = i.auto;
     $('still').checked = i.still || i.systemStill;
     $('still').disabled = i.systemStill;
+    const p = T.prefs;
+    $('sound').checked = p.sound; $('rainy').checked = p.rain;
   },
   closed(on) {
     const i = T.info;
@@ -89,7 +98,11 @@ const hud = {
     if (on) $('report').textContent = `Case No. ${pad(i.seed)}, draw ${i.draw}: ${i.moves} moves in ${clock(i.time)}.`;
   },
 };
-const T = makeTable($('board'), hud);
+const T = makeTable($('board'), hud, sound);
+sound.set(T.prefs);
+// browsers let sound start only after the player does something
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => sound.wake(), { capture: true });
+startRain($('rain'), () => T.prefs.rain && !document.documentElement.classList.contains('calm'));
 const ask = (q) => T.info.moves === 0 || T.info.closed || confirm(q);
 $('d1').onclick = () => T.info.draw !== 1 && ask('Deal this case again, drawing one?') && T.setDraw(1);
 $('d3').onclick = () => T.info.draw !== 3 && ask('Deal this case again, drawing three?') && T.setDraw(3);
@@ -99,6 +112,8 @@ $('again').onclick = () => ask('Deal this case again from the start?') && T.rede
 $('undo').onclick = () => T.takeBack();
 $('auto').onchange = (e) => T.setAuto(e.target.checked);
 $('still').onchange = (e) => T.setStill(e.target.checked);
+$('sound').onchange = (e) => T.setSound('sound', e.target.checked);
+$('rainy').onchange = (e) => T.setSound('rain', e.target.checked);
 $('goto').onsubmit = (e) => {
   e.preventDefault();
   const n = parseInt($('num').value, 10);

@@ -45,6 +45,8 @@ and the back on one page, at 1×, 2× or 3×; click a card (or Enter) to turn it
 | `docs/cold-deck/js/rules.js` | the rules of Klondike, pure: deal, legal, apply, undo, bestMove, autoMove, won, replay |
 | `docs/cold-deck/js/table.js` | the table: layout, click and drag, auto up, undo, the history and the save |
 | `docs/cold-deck/play/` | the game page: the case, the draw, the clock and the moves |
+| `docs/cold-deck/js/sound.js` | the rain bed and the cards' sounds, in WebAudio; `sound.level()` for the mix |
+| `docs/cold-deck/js/rain.js` | the rain on the window, drawn behind the table |
 | `docs/cold-deck/js/solve.js` | a depth-first solver over the moves that can make progress |
 | `cold-deck/tests/rules.test.mjs` | the rules' tests (`node --test cold-deck/tests/`) |
 | `cold-deck/tools/check.mjs` | the golden check |
@@ -153,6 +155,40 @@ The whole game plays without a mouse. The table takes the focus when the page op
   slides, turns or shakes: a card turning up swaps its face at once (as on the deck sheet), and the cursor jumps.
   The setting is kept in this browser; under the system's setting the box is ticked and locked.
 
+## Phase 4: rain and the cards' sounds
+
+All the sound is made in the page with WebAudio (`docs/cold-deck/js/sound.js`), from two seconds of noise: no
+files. It starts with the first click or key, as browsers require.
+
+- **The rain.** The noise darkened through two bands, the street (300–1,400 Hz) and the glass (1.8–6 kHz). Each band
+  breathes on its own slow LFO as the wind turns, and now and then a drop lands on the ledge.
+- **The cards** are paper, not clicks: short bursts of filtered noise, a little different every time.
+  - *place*: paper on paper, and the felt under it;
+  - *flip*: a snap, when a card turns up;
+  - *up*: set down firmly on a foundation;
+  - *draw*: a slide off the stock;
+  - *shuffle*: a riffle, on a new deal and when the waste turns back over;
+  - *no*: two dull taps, when a card will not go;
+  - *closed*: a stamp, when the case closes.
+
+  The safe cards going up after a move sound one after another, 70 ms apart.
+- **Levels, measured.** `sound.level()` reads the master in dBFS; this was measured in the page:
+
+  | sound | peak (dBFS) |
+  |---|---|
+  | the rain | −27, RMS −39 |
+  | place / up | −19 / −18 |
+  | flip / draw / shuffle | −20 to −22 |
+  | the stamp | −17 |
+
+  The rain sits 6 to 9 dB under every card.
+- **The rain you see.** Thin slanting streaks in COLD CASE's dark grey, on a canvas behind the table, at about 25
+  frames a second. They stop when the page is **still** (or the system asks for reduced motion). The sound of the
+  rain stays, since it is not motion.
+- **Switches** in the bar, kept in this browser:
+  - **sound**: everything, fading out in about a second;
+  - **rain**: the rain, heard and seen.
+
 ## Next
 
-The rain and the cards' sounds, then the case-closed ending and the menus in Cellframe.
+The case-closed ending and the menus and dialogs in Cellframe, then the polish and the release.
