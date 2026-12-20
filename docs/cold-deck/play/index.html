@@ -74,7 +74,7 @@ body { overflow: hidden; touch-action: none; }
   <form id="goto"><label for="num">open case</label><input id="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off"><button>Open</button></form>
   <span class="group"><button id="undo" title="take back the last move (U)">Undo</button>
     <button id="files" title="the cases closed in this browser (F)">Case files</button>
-    <button id="settings" title="auto up, still, sound, rain (S)">Settings</button></span>
+    <button id="settings" title="auto up, still, sound, rain, the deck (S)">Settings</button></span>
   <span class="clock grey"><span id="time">0:00</span> · <span id="moves">0 moves</span></span>
 </header>
 <div class="keys" aria-hidden="true"><kbd>← → ↑ ↓</kbd> move · <kbd>Enter</kbd> pick up / put down · <kbd>M</kbd> best place · <kbd>Esc</kbd> put back · <kbd>D</kbd> draw · <kbd>A</kbd> all up · <kbd>U</kbd> undo · <kbd>N</kbd> new case · <kbd>F</kbd> case files · <kbd>S</kbd> settings</div>
@@ -196,6 +196,10 @@ async function showSettings() {
     chk('o-still', 't', p.still || sys, sys ? 'Still: the system asks for reduced motion' : 'Still: nothing slides, turns or shakes', sys),
     chk('o-sound', 'o', p.sound, 'Sound: the cards and the rain'),
     chk('o-rain', 'r', p.rain, 'Rain: on the window, heard and seen'),
+    '',
+    'The deck:',
+    `<label data-tui="radio" data-hotkey="p"><input type="radio" name="o-deck" value="paper"${p.deck !== 'ink' ? ' checked' : ''}> Paper: the first deck, ink on paper</label>`,
+    `<label data-tui="radio" data-hotkey="k"><input type="radio" name="o-deck" value="ink"${p.deck === 'ink' ? ' checked' : ''}> Black: the cards turned to the dark, a scene behind each suit</label>`,
     '', buttonRow([{ label: 'Done', key: 'd', value: 'done', default: true, cancel: true }]),
   ].join('\n');
   const w = await openWindow({ title: 'SETTINGS', html, still: still() });
@@ -205,6 +209,7 @@ async function showSettings() {
     if (t.id === 'o-still') T.setStill(t.checked);
     if (t.id === 'o-sound') T.setSound('sound', t.checked);
     if (t.id === 'o-rain') T.setSound('rain', t.checked);
+    if (t.name === 'o-deck') T.setDeck(t.value);
   });
   w.win.addEventListener('click', (e) => { if (e.target.closest('button[data-value]')) w.done(); });
 }

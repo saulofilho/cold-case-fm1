@@ -26,6 +26,8 @@ time, and turn the waste back over as often as you like.
 
 ![The whole deck: 52 cards in four rows and the back](../docs/cold-deck/img/deck-sheet.png)
 
+![The black deck: the same 52 cards turned to the dark, a scene behind each suit, and the car at 3 AM on the back](../docs/cold-deck/img/deck-sheet-ink.png)
+
 ## Phase 0: the deck
 
 **[The deck sheet](https://saulofilho.github.io/cold-case-fm1/cold-deck/sheet/)**, or locally
@@ -249,6 +251,30 @@ system's reduced motion they simply appear.
   - `img/thumb.png`: the site's card, `--thumb`;
   - `img/deck-sheet.png`: the whole deck.
 
+## Phase 7: the black deck
+
+A second deck, chosen in Settings (**The deck: Paper / Black**, keys P and K) and on the deck sheet (**deck: paper /
+black**, or `sheet/?deck=ink`). It is the same `deck.js`: `drawCard(rank, suit, 'ink')` draws the paper card and
+turns it to the dark.
+
+- **Colours.** Paper and ink change places, and their half tones with them; grey and blood stay. Spades and clubs
+  are paper on black, hearts and diamonds still blood.
+- **The scenes.** Behind the pips of the number cards and the aces, each suit's scene from COLD CASE, drawn small by
+  code: the shapes in half-dithered grey, the light and the textures in dark.
+  - ♠ the alley: the brick, the street lamp's cone, the door, the wet street;
+  - ♥ the interrogation room from above: the lamp's circle on the tiles, the table, two chairs;
+  - ♦ the office: the blinds, the light through them, the desk and its lamp;
+  - ♣ the Blue Lantern: the curtains of light, the spot, the horn player.
+  The scene keeps a one-pixel moat of black round every pip and index, so they read as clean as on paper.
+- **The ace of spades** is already a picture: on black its cemetery becomes a lit window.
+- **The courts** keep their portraits lit, as if under the desk lamp, on a black card with a grey frame.
+- **The back** is the car at 3 AM: the windscreen, the wipers, rain on the glass, the tail lights ahead in red.
+- **The check** (`check.mjs`) now covers both decks and both backs (106 golden hashes), and on the black deck:
+  - the contrast of the suit colours on the face, by WCAG's measure: red on black 3.63:1 (the floor for graphics
+    is 3:1), paper on black 15.79:1, paper against red 4.35:1;
+  - the moat: no scene pixel touches a pip or an index. Removing the moat on purpose fails 39 cards.
+  The paper deck's hashes did not change.
+
 ## Next
 
-Phase 7, the black deck: ink faces with the six scenes behind the pips, chosen in Settings.
+The deck is done. Open ideas: a scene for the car and the cemetery on a card of their own, a third deck.

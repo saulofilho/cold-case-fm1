@@ -2,11 +2,18 @@
 import { toCanvas } from './pix.js';
 import { drawCard, drawBack, W, H, RANKS, SUITS, COURT } from './deck.js';
 
+// which deck: 'paper' (the first) or 'ink' (the black deck, with the scenes)
+let face = 'paper';
 const cache = new Map();
 let backPix = null;
+export const getFace = () => face;
+export function setFace(f) {
+  f = f === 'ink' ? 'ink' : 'paper';
+  if (f !== face) { face = f; cache.clear(); backPix = null; }
+}
 const front = (rank, suit) => {
   const k = rank * 4 + suit;
-  if (!cache.has(k)) cache.set(k, drawCard(rank, suit));
+  if (!cache.has(k)) cache.set(k, drawCard(rank, suit, face));
   return cache.get(k);
 };
 
@@ -20,8 +27,8 @@ export const cardName = (rank, suit) => {
 export function cardEl(rank, suit, scale, { down = false } = {}) {
   const el = document.createElement('div'), inner = document.createElement('div');
   const s = Math.max(1, Math.round(scale * (window.devicePixelRatio || 1)));
-  backPix ||= drawBack();
-  el.className = 'card' + (down ? ' down' : '');
+  backPix ||= drawBack(face);
+  el.className = 'card' + (down ? ' down' : '') + (face === 'ink' ? ' ink' : '');
   el.style.width = `${W * scale}px`; el.style.height = `${H * scale}px`;
   inner.className = 'inner';
   const f = toCanvas(front(rank, suit), s), b = toCanvas(backPix, s);

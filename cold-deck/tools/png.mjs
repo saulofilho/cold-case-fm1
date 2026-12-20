@@ -1,6 +1,7 @@
 // COLD DECK: pictures of the deck, drawn pixel for pixel in Node (no canvas): for proofs, the README and the site.
 //   node cold-deck/tools/png.mjs [out.png] [scale]             the whole deck and the back
 //     ONLY=12:1,1:0,back COLS=4                                 a proof of some cards
+//     FACE=ink                                                  the black deck
 //   node cold-deck/tools/png.mjs --table SEED MOVES [out] [scale]  a case at the table: SEED dealt, then the first
 //                                                              MOVES moves of the solver's game
 //   node cold-deck/tools/png.mjs --thumb [out] [scale]          two cards fanned on 120 x 120, for the site
@@ -38,9 +39,9 @@ if (args[0] === '--table') {
   pic.blit(drawCard(12, 1), 48, 15);
 } else {
   out = args[0] || 'cold-deck-sheet.png'; s = +(args[1] || 3);
-  const pick = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
-  const cards = allCards().filter((c) => !pick || pick.has(`${c.rank}:${c.suit}`)).map((c) => c.pix);
-  if (!pick || pick.has('back')) cards.push(drawBack());
+  const face = process.env.FACE || 'paper', pick = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
+  const cards = allCards(face).filter((c) => !pick || pick.has(`${c.rank}:${c.suit}`)).map((c) => c.pix);
+  if (!pick || pick.has('back')) cards.push(drawBack(face));
   const G = 6, cols = +(process.env.COLS || 13), rows = Math.ceil(cards.length / cols);
   pic = new Pix(cols * (W + G) + G, rows * (H + G) + G, INK);
   cards.forEach((p, i) => pic.blit(p, G + (i % cols) * (W + G), G + Math.floor(i / cols) * (H + G)));

@@ -34,9 +34,14 @@ footer { margin-top: 48px; color: var(--grey); font-size: 14px; border-top: 1px 
     in ink, hearts and diamonds in blood. Nothing else on a card's face is red.</p>
   <p><a href="../play/">Play the cases →</a></p>
   <div class="tools" role="group" aria-label="card size">
-    size <button data-scale="1">1×</button><button data-scale="2">2×</button><button data-scale="3">3×</button>
+    deck <button data-face="paper">paper</button><button data-face="ink">black</button>
+    · size <button data-scale="1">1×</button><button data-scale="2">2×</button><button data-scale="3">3×</button>
     <span>· click a card (or Enter) to turn it over · <button id="all">turn them all</button></span>
   </div>
+  <p id="inknote" class="lede" hidden>The black deck: the same cards turned to the dark. Spades and clubs in paper,
+    hearts and diamonds still in blood. Behind the pips, each suit's scene from COLD CASE, kept dim: the alley for
+    spades, the interrogation room for hearts, the office for diamonds, the Blue Lantern for clubs. The courts keep
+    their faces lit, as if under the desk lamp; the back is the car at 3 AM, tail lights ahead.</p>
   <div id="suits"></div>
   <section class="signature" aria-label="the back and the signature card">
     <figure><div id="back"></div><figcaption>The back. Rain on the black, a lattice in dark dither, the mark, and one
@@ -51,9 +56,10 @@ footer { margin-top: 48px; color: var(--grey); font-size: 14px; border-top: 1px 
 </main>
 <script type="module">
 import { SUITS, SUIT_GLYPH, CITY, COURT, isRed, RANKS } from '../js/deck.js';
-import { cardEl, cardName } from '../js/cardview.js';
+import { cardEl, cardName, setFace, getFace } from '../js/cardview.js';
 
 let scale = Number(localStorage.getItem('cold-deck.sheet.scale')) || (innerWidth < 900 ? 1 : 2);
+setFace(new URLSearchParams(location.search).get('deck') || localStorage.getItem('cold-deck.sheet.face') || 'paper');
 
 function turnable(el, label) {
   el.tabIndex = 0;
@@ -68,6 +74,9 @@ function turnable(el, label) {
 
 function draw() {
   document.querySelectorAll('[data-scale]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.scale === scale)));
+  document.querySelectorAll('[data-face]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.face === getFace())));
+  document.body.classList.toggle('inkdeck', getFace() === 'ink');
+  document.getElementById('inknote').hidden = getFace() !== 'ink';
   const root = document.getElementById('suits');
   root.textContent = '';
   SUITS.forEach((name, suit) => {
@@ -91,6 +100,9 @@ function draw() {
     box.append(turnable(cardEl(r, s, big, { down }), cardName(r, s)));
   }
 }
+document.querySelectorAll('[data-face]').forEach((b) => b.addEventListener('click', () => {
+  setFace(b.dataset.face); localStorage.setItem('cold-deck.sheet.face', b.dataset.face); draw();
+}));
 document.querySelectorAll('[data-scale]').forEach((b) => b.addEventListener('click', () => {
   scale = +b.dataset.scale; localStorage.setItem('cold-deck.sheet.scale', scale); draw();
 }));

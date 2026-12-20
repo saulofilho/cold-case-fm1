@@ -430,7 +430,8 @@ function tear(P) {
   }
 }
 
-export function drawCard(rank, suit) {
+// face: 'paper' (the first deck) or 'ink' (the black deck: the same card turned to the dark, a scene behind it)
+export function drawCard(rank, suit, face = 'paper') {
   const P = paper();
   if (rank === 12 && suit === 1) tear(P);
   edge(P);
@@ -438,11 +439,108 @@ export function drawCard(rank, suit) {
   else if (rank <= 10) numberCard(P, rank, suit);
   else court(P, rank, suit);
   index(P, rank, suit);
-  return P;
+  return face === 'ink' ? toInk(P, rank, suit) : P;
 }
 
+// ---- the black deck ----
+// Paper and ink change places (and their half tones with them); grey and blood stay. The courts keep their
+// portraits lit, as if under the desk lamp, on a black card. Behind the pips of the number cards and the aces,
+// the suit's scene in dark dither, held off by a one-pixel moat of black round every pip and index, so they read
+// as clean on the dark as they did on paper.
+const SWAP = [T, INK, PAPER, GREY, RED, SHADE, DARK];
+export const SCENE_OF = ['alley', 'interrogation', 'office', 'club']; // ♠ the night, ♥ the station, ♦ the book, ♣ the Lantern
+function toInk(P, rank, suit) {
+  const Q = new Pix(W, H);
+  const lit = rank > 10 ? (x, y) => x > 10 && x < 53 && y > 2 && y < 87 : () => false; // the portraits, kept as they are
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const k = y * W + x, c = P.d[k];
+    Q.d[k] = lit(x, y) ? c : SWAP[c];
+  }
+  if (rank > 10) { Q.frame(10, 2, 44, 86, GREY); return Q; }
+  if (rank === 1 && suit === 0) return Q; // the ace of spades is already a picture: the cemetery, now a lit window
+  const S = new Pix(W, H);
+  SCENES[SCENE_OF[suit]](S);
+  const bare = (x, y) => Q.get(x, y) === INK;
+  for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+    if (!S.get(x, y) || !bare(x, y)) continue;
+    let moat = true;
+    for (let j = -1; j <= 1 && moat; j++) for (let i = -1; i <= 1; i++) if (!bare(x + i, y + j)) { moat = false; break; }
+    if (moat) Q.d[y * W + x] = S.get(x, y);
+  }
+  return Q;
+}
+
+// the scenes, after COLD CASE's six sets, drawn small on a 64 x 90 card: the shapes in half-dithered grey, the
+// light and the textures in dark. Rain falls through them.
+const LIT = 9; // how much of grey's dither is set: enough to see the shape, never as bright as a pip
+const gl = (S, x0, y0, x1, y1) => S.line(x0, y0, x1, y1, GREY, LIT);
+const gf = (S, x, y, w, h) => { gl(S, x, y, x + w - 1, y); gl(S, x, y + h - 1, x + w - 1, y + h - 1); gl(S, x, y, x, y + h - 1); gl(S, x + w - 1, y, x + w - 1, y + h - 1); };
+function streaks(S, seed, n, area = () => true) {
+  const R = rng(seed);
+  for (let k = 0; k < n; k++) {
+    const x = Math.floor(R() * W), y = Math.floor(R() * H), l = 2 + Math.floor(R() * 4);
+    for (let i = 0; i < l; i++) if (area(x + (i >> 1), y + i)) S.set(x + (i >> 1), y + i, DARK);
+  }
+}
+const SCENES = {
+  // the alley: brick on the right, the street lamp's cone, a door, a wet line of street
+  alley(S) {
+    for (let y = 6; y < 74; y += 6) for (let x = 40; x < 62; x++) if ((x + (y % 12 ? 0 : 3)) % 7) S.set(x, y, DARK);
+    for (let y = 6; y < 74; y++) S.set(39, y, DARK);
+    gl(S, 14, 12, 14, 74); gl(S, 14, 11, 19, 11); S.rect(17, 12, 4, 2, GREY);
+    for (let y = 15; y < 74; y++) { const w = (y - 14) * 0.42; S.rect(Math.round(19 - w), y, Math.round(2 * w), 1, DARK, 3 + Math.min(4, (74 - y) >> 3)); }
+    gf(S, 28, 52, 8, 22);
+    gl(S, 2, 74, W - 3, 74);
+    for (let x = 4; x < W - 4; x += 3) S.set(x, 76 + (x % 4), DARK);
+    streaks(S, 21, 40);
+  },
+  // the interrogation room from above: the lamp's circle on a tiled floor, the table, two chairs
+  interrogation(S) {
+    for (let y = 4; y < H - 4; y++) for (let x = 4; x < W - 4; x++) {
+      const d = Math.hypot(x - 32, y - 45);
+      if ((x % 8 === 0 || y % 8 === 0) && d > 20) S.set(x, y, DARK, 9);
+      if (d > 19 && d < 21) S.set(x, y, DARK);
+    }
+    gf(S, 20, 36, 24, 18); S.rect(21, 37, 22, 16, DARK, 3);
+    gf(S, 27, 26, 10, 7); gf(S, 27, 57, 10, 7);
+    gl(S, 32, 4, 32, 24);
+  },
+  // the office: the window's blinds, the light falling through them, the desk and its lamp
+  office(S) {
+    gf(S, 5, 8, 22, 34);
+    for (let y = 11; y < 41; y += 3) S.rect(6, y, 20, 1, DARK);
+    gl(S, 16, 9, 16, 41);
+    for (let y = 11; y < 41; y += 3) S.line(27, y, 58, y + 26, DARK, 6);
+    gl(S, 4, 66, W - 5, 66); S.line(8, 67, 8, 86, DARK, 8); S.line(55, 67, 55, 86, DARK, 8);
+    S.poly([[44, 58], [54, 58], [51, 53], [47, 53]], GREY, LIT); gl(S, 49, 58, 49, 66);
+    for (let y = 59; y < 66; y++) S.rect(49 - (y - 58), y, 2 * (y - 58) + 1, 1, DARK, 4);
+    streaks(S, 11, 16, (x, y) => x > 5 && x < 26 && y > 8 && y < 41);
+  },
+  // the club: curtains of light, the spot on the stage, the horn player's shape, the floor
+  club(S) {
+    for (let x = 4; x < 22; x += 3) for (let y = 4; y < 70; y += 2 + (x % 3)) S.set(x, y, DARK);
+    for (let y = 4; y < 72; y++) { const w = 3 + (y - 4) * 0.22; S.rect(Math.round(46 - w), y, Math.round(2 * w), 1, DARK, 4); }
+    S.ell(46, 34, 3, 3.5, GREY, LIT); S.rect(43, 38, 7, 18, GREY, LIT); S.rect(44, 56, 2, 16, GREY, LIT); S.rect(47, 56, 2, 16, GREY, LIT);
+    gl(S, 40, 44, 36, 52); S.ell(36, 53, 2, 1.5, GREY, LIT);
+    gl(S, 2, 72, W - 3, 72);
+    for (let x = 6; x < 30; x += 7) S.frame(x, 76, 4, 2, DARK);
+  },
+  // the car at 3 AM: the windscreen, the wipers' arcs, rain on the glass (the black deck's back)
+  car(S) {
+    S.poly([[8, 14], [56, 14], [60, 62], [4, 62]], DARK, 3);
+    gl(S, 8, 14, 56, 14); gl(S, 56, 14, 60, 62); gl(S, 8, 14, 4, 62);
+    gl(S, 2, 66, W - 3, 66);
+    for (let a = 0; a < 1.3; a += 0.03) { S.set(18 + Math.cos(a + 1.9) * 22, 66 - Math.sin(a + 1.9) * 22, DARK); S.set(44 + Math.cos(a) * 22 - 22, 66 - Math.sin(a) * 22, DARK); }
+    S.rect(26, 10, 12, 4, GREY, LIT);
+    for (let a = 0; a < Math.PI; a += 0.05) S.set(32 + Math.cos(a) * 20, 88 - Math.sin(a) * 14, GREY); // the wheel
+    streaks(S, 33, 50, (x, y) => y > 14 && y < 62);
+  },
+};
+
 // ---- the back: rain on black, a lattice in dark dither, the mark, one torn red heart ----
-export function drawBack() {
+// The black deck's back is the car at 3 AM instead of the lattice, the tail lights ahead in red.
+export function drawBack(face = 'paper') {
+  if (face === 'ink') return inkBack();
   const P = paper(INK);
   edge(P, GREY);
   P.frame(3, 3, W - 6, H - 6, PAPER);
@@ -463,8 +561,22 @@ export function drawBack() {
   return P;
 }
 
-export const allCards = () => {
+function inkBack() {
+  const P = paper(INK);
+  edge(P, GREY);
+  P.frame(3, 3, W - 6, H - 6, GREY);
+  const S = new Pix(W, H);
+  SCENES.car(S);
+  for (let y = 5; y < H - 5; y++) for (let x = 5; x < W - 5; x++) if (S.get(x, y)) P.set(x, y, S.get(x, y));
+  P.rect(22, 38, 4, 2, RED); P.rect(38, 38, 4, 2, RED); // the tail lights ahead
+  P.rect(14, 46, 36, 28, INK); P.frame(14, 46, 36, 28, PAPER);
+  marquee(P, 'COLD', 18, 49, PAPER);
+  marquee(P, 'DECK', 18, 61, PAPER);
+  return P;
+}
+
+export const allCards = (face = 'paper') => {
   const out = [];
-  for (let suit = 0; suit < 4; suit++) for (let rank = 1; rank <= 13; rank++) out.push({ rank, suit, pix: drawCard(rank, suit) });
+  for (let suit = 0; suit < 4; suit++) for (let rank = 1; rank <= 13; rank++) out.push({ rank, suit, pix: drawCard(rank, suit, face) });
   return out;
 };

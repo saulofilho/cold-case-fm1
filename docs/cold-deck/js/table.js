@@ -1,7 +1,7 @@
 // COLD DECK: the table. Lays the rules' state out on the page, and turns clicks and drags into moves.
 // Everything the player does is a move in rules.js; the page only draws the state and keeps the history.
 import { deal, apply, undo, legal, lifted, bestMove, autoMove, won, rankOf, suitOf } from './rules.js';
-import { cardEl, cardName } from './cardview.js';
+import { cardEl, cardName, setFace } from './cardview.js';
 import { W, H, SUIT_GLYPH, isRed } from './deck.js';
 
 const SAVE = 'cold-deck.game.v1';
@@ -11,7 +11,8 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 export function makeTable(board, hud, sfx = { play() {} }) {
   let s, hist = [], seed, draw, elapsed = 0, runningSince = 0, closed = false;
   let scale = 1, g = null;
-  const prefs = { auto: true, still: false, sound: true, rain: true, ...JSON.parse(localStorage.getItem(PREFS) || '{}') };
+  const prefs = { auto: true, still: false, sound: true, rain: true, deck: 'paper', ...JSON.parse(localStorage.getItem(PREFS) || '{}') };
+  setFace(prefs.deck);
   // no motion when the system asks for less, or when the player turns it off here
   const calm = () => prefs.still || reduced.matches;
   const setCalm = () => document.documentElement.classList.toggle('calm', calm());
@@ -382,6 +383,7 @@ export function makeTable(board, hud, sfx = { play() {} }) {
     setAuto: (on) => { prefs.auto = on; localStorage.setItem(PREFS, JSON.stringify(prefs)); if (on) { const step = { moves: [], recs: [] }; for (let a = autoMove(s); a; a = autoMove(s)) { step.moves.push(a); step.recs.push(apply(s, a)); } if (step.moves.length) { hist.push(step); voice(step); after(); } } },
     setSound: (k, on) => { prefs[k] = on; localStorage.setItem(PREFS, JSON.stringify(prefs)); sfx.set?.(prefs); hud.update(); },
     get prefs() { return { ...prefs }; },
+    setDeck: (f) => { prefs.deck = f === 'ink' ? 'ink' : 'paper'; localStorage.setItem(PREFS, JSON.stringify(prefs)); setFace(prefs.deck); build(); hud.update(); },
     setStill: (on) => { prefs.still = on; localStorage.setItem(PREFS, JSON.stringify(prefs)); setCalm(); },
     get state() { return s; },
     get info() { return { seed, draw, moves: hist.length, time: time(), closed, auto: prefs.auto, still: prefs.still, systemStill: reduced.matches, canUndo: hist.length > 0 }; },
