@@ -95,7 +95,7 @@ it with `--update` and commit the new `golden.txt` with the change.
 node --test cold-deck/tests/
 ```
 
-Sixteen tests:
+Sixteen tests (and three more for the casebook, in `casebook.test.mjs`):
 
 - the deal is deterministic and pinned (a change to the shuffle would renumber every case);
 - every card is dealt once, in the right shape;
