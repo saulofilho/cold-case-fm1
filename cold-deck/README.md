@@ -5,6 +5,25 @@ deck a cheat swaps onto the table; here every deal is a case number, and the sam
 cards. Vanilla JS, no build step. The pages live in [`docs/cold-deck/`](../docs/cold-deck/); the tools and checks
 here. (The plan, `PLAN.md`, stays local, like the firmware's.)
 
+**[Play](https://saulofilho.github.io/cold-case-fm1/cold-deck/play/)** ·
+[the deck sheet](https://saulofilho.github.io/cold-case-fm1/cold-deck/sheet/) ·
+[about](https://saulofilho.github.io/cold-case-fm1/cold-deck/) · locally <http://localhost:9153/cold-deck/>
+(launch config `cold-deck`).
+
+![A case at the table, forty moves in](../docs/cold-deck/img/table.png)
+
+## How to play
+
+Klondike: build the four foundations up by suit from the ace to the king. On the seven piles, cards go down one rank
+at a time in alternate colours, and only a king goes to an empty pile. Draw from the stock one card or three at a
+time, and turn the waste back over as often as you like.
+
+- **Mouse or touch:** click a card (or a run) and it goes to the best place; or drag it. Click the stock to draw.
+- **Keyboard:** arrows to move, Enter to pick up and put down, M best place, Esc put back, D draw, A all up,
+  U undo, N new case, F case files, S settings.
+- **The case number** is the deal: open any number from the bar, or share one and get the same cards.
+- **Settings:** auto up (safe cards go up by themselves), still (no motion), sound, rain.
+
 ![The whole deck: 52 cards in four rows and the back](../docs/cold-deck/img/deck-sheet.png)
 
 ## Phase 0: the deck
@@ -41,6 +60,7 @@ and the back on one page, at 1×, 2× or 3×; click a card (or Enter) to turn it
 | `docs/cold-deck/js/glyphs.js` | MARQUEE as bit masks (generated: `node cold-deck/tools/glyphs.mjs`) |
 | `docs/cold-deck/js/cardview.js` | a card on the page: front and back canvases, the 3D turn (after HOLOTYPE) |
 | `docs/cold-deck/style.css` | the shared page style; the turn is a swap under `prefers-reduced-motion` |
+| `docs/cold-deck/index.html` | the landing page |
 | `docs/cold-deck/sheet/` | the deck sheet |
 | `docs/cold-deck/js/rules.js` | the rules of Klondike, pure: deal, legal, apply, undo, bestMove, autoMove, won, replay |
 | `docs/cold-deck/js/table.js` | the table: layout, click and drag, auto up, undo, the history and the save |
@@ -52,7 +72,7 @@ and the back on one page, at 1×, 2× or 3×; click a card (or Enter) to turn it
 | `docs/cold-deck/js/solve.js` | a depth-first solver over the moves that can make progress |
 | `cold-deck/tests/rules.test.mjs` | the rules' tests (`node --test cold-deck/tests/`) |
 | `cold-deck/tools/check.mjs` | the golden check |
-| `cold-deck/tools/png.mjs` | the whole deck as a PNG, pixel for pixel (`ONLY=12:1,back COLS=4` for a proof of some cards) |
+| `cold-deck/tools/png.mjs` | pictures, pixel for pixel: the deck (`ONLY=12:1,back COLS=4` for some cards), `--table SEED MOVES`, `--thumb` |
 
 ### The golden check
 
@@ -215,7 +235,20 @@ system's reduced motion they simply appear.
 - The page's keys rest while a window is open; the window has the keyboard (arrows between buttons, the letters,
   Enter, Esc), and focus goes back where it was when it closes.
 
+## Phase 6: polish and release
+
+- **Small screens.** Under 560 px wide the table uses the width with half the gap and the cards grow, from 43 to
+  49 px on a 375 px phone. When whole device pixels would lose more than a tenth of the size, the cards scale
+  freely instead. Under 640 px the bar packs into tight rows and drops the key line, the "open case" label and
+  Deal again.
+- **The landing page** at `docs/cold-deck/` (`/cold-deck/` on Pages), with the table picture and the links.
+- **Linked from COLD CASE.** The site's games are now THREE GAMES, with a COLD DECK card (`img/thumb.png`); the
+  main README has a COLD DECK paragraph next to THE FILES.
+- **Pictures drawn by code**, pixel for pixel, by `cold-deck/tools/png.mjs`:
+  - `img/table.png`: case 1, forty moves in, `--table 1 40`;
+  - `img/thumb.png`: the site's card, `--thumb`;
+  - `img/deck-sheet.png`: the whole deck.
+
 ## Next
 
-The polish and the release: small screens, links from the COLD CASE site, screenshots. Then the black deck with the
-scenes.
+Phase 7, the black deck: ink faces with the six scenes behind the pips, chosen in Settings.
