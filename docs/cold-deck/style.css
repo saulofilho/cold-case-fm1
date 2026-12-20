@@ -1,0 +1,28 @@
+/* COLD DECK: shared page style. COLD CASE's paper #ece6d6 on ink #0b0b0c, grey #8d887d, blood #d3121c. */
+@font-face { font-family: "PRECINCT"; src: url(../type/fonts/precinct.woff) format("woff"); }
+@font-face { font-family: "MARQUEE"; src: url(../type/fonts/marquee.woff) format("woff"); }
+:root { --ink: #0b0b0c; --paper: #ece6d6; --blood: #d3121c; --blood-text: #ea2e36; --grey: #8d887d; --line: #3b3832; }
+* { box-sizing: border-box; }
+html { background: var(--ink); color: var(--paper); }
+body { margin: 0; font: 16px/1.5 "PRECINCT", ui-monospace, Menlo, monospace; -webkit-font-smoothing: none; }
+a { color: var(--paper); }
+:focus-visible { outline: 2px solid var(--blood-text); outline-offset: 3px; }
+.marquee { font-family: "MARQUEE", "PRECINCT", monospace; font-weight: normal; letter-spacing: .08em; }
+.kick { color: var(--grey); letter-spacing: .28em; text-transform: uppercase; font-size: 16px; }
+.red { color: var(--blood-text); }
+button { font: inherit; background: var(--ink); color: var(--paper); border: 1px solid var(--grey); padding: 2px 10px; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+
+/* a card that turns over (after HOLOTYPE): .card > .inner > canvas.front + canvas.back */
+.card { position: relative; perspective: 900px; cursor: pointer; flex: none; }
+.card .inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3, .1, .2, 1); }
+.card.down .inner { transform: rotateY(180deg); }
+.card canvas { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; image-rendering: pixelated; }
+.card canvas.back { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .card .inner { transition: none; transform: none !important; }
+  .card canvas { backface-visibility: visible; transform: none; }
+  .card canvas.back { display: none; }
+  .card.down canvas.back { display: block; }
+  .card.down canvas.front { display: none; }
+}

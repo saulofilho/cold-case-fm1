@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COLD DECK · the deck sheet</title>
+<link rel="icon" type="image/png" href="../../img/favicon.png">
+<link rel="stylesheet" href="../style.css">
+<style>
+main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
+h1 { font-size: 64px; line-height: 1; margin: 10px 0 0; }
+.lede { max-width: 760px; margin: 14px 0 0; }
+.tools { display: flex; gap: 8px; align-items: center; margin: 22px 0 6px; color: var(--grey); flex-wrap: wrap; }
+.suit { margin-top: 34px; }
+.suit h2 { font-size: 16px; font-weight: normal; letter-spacing: .2em; margin: 0 0 4px; text-transform: uppercase; }
+.suit h2 .city { color: var(--grey); letter-spacing: .06em; text-transform: none; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.court { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 22px; margin: 10px 0 0; color: var(--grey); font-size: 14px; max-width: 900px; }
+.court b { color: var(--paper); font-weight: normal; }
+.court .red { color: var(--blood-text); }
+.signature { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; margin-top: 44px; border-top: 1px solid var(--line); padding-top: 28px; }
+.signature figure { margin: 0; }
+.signature figcaption { color: var(--grey); font-size: 14px; max-width: 260px; margin-top: 8px; }
+footer { margin-top: 48px; color: var(--grey); font-size: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="kick">COLD CASE · a deck for one</div>
+  <h1 class="marquee">COLD DECK</h1>
+  <p class="lede">A cold deck is the stacked deck a cheat swaps onto the table. This one was printed by Otto Lisk,
+    who prints the city's playing cards, and its court is the people of the case files. Fifty-two cards and a back, no
+    jokers, every pixel drawn by code. The pips keep their old shapes so the game reads at a glance: spades and clubs
+    in ink, hearts and diamonds in blood. Nothing else on a card's face is red.</p>
+  <div class="tools" role="group" aria-label="card size">
+    size <button data-scale="1">1×</button><button data-scale="2">2×</button><button data-scale="3">3×</button>
+    <span>· click a card (or Enter) to turn it over · <button id="all">turn them all</button></span>
+  </div>
+  <div id="suits"></div>
+  <section class="signature" aria-label="the back and the signature card">
+    <figure><div id="back"></div><figcaption>The back. Rain on the black, a lattice in dark dither, the mark, and one
+      red heart with a corner torn off.</figcaption></figure>
+    <figure><div id="ace"></div><figcaption>The ace of spades, the maker's card: the spade is a window on the
+      cemetery in the rain, a grave-digger's spade stuck in the earth. LISK &amp; SONS · PRINTERS.</figcaption></figure>
+    <figure><div id="queen"></div><figcaption>The queen of hearts is Mina Corso's card from THE FILES, FILE 008:
+      she left one where each job was done. Her card is missing a corner.</figcaption></figure>
+  </section>
+  <footer>Drawn by <code>docs/cold-deck/js/deck.js</code> into 64 × 90 pixels; ranks in MARQUEE, COLD CASE's
+    title letters. <code>node cold-deck/tools/check.mjs</code> checks every card against its golden hash.</footer>
+</main>
+<script type="module">
+import { SUITS, SUIT_GLYPH, CITY, COURT, isRed, RANKS } from '../js/deck.js';
+import { cardEl, cardName } from '../js/cardview.js';
+
+let scale = Number(localStorage.getItem('cold-deck.sheet.scale')) || (innerWidth < 900 ? 1 : 2);
+
+function turnable(el, label) {
+  el.tabIndex = 0;
+  el.setAttribute('role', 'button');
+  const say = () => el.setAttribute('aria-label', el.classList.contains('down') ? 'card back, press to turn over' : label);
+  say(); el.say = say;
+  const turn = () => { el.classList.toggle('down'); say(); };
+  el.addEventListener('click', turn);
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
+  return el;
+}
+
+function draw() {
+  document.querySelectorAll('[data-scale]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.scale === scale)));
+  const root = document.getElementById('suits');
+  root.textContent = '';
+  SUITS.forEach((name, suit) => {
+    const sec = document.createElement('section');
+    sec.className = 'suit';
+    sec.innerHTML = `<h2><span class="${isRed(suit) ? 'red' : ''}">${SUIT_GLYPH[suit]} ${name}</span> <span class="city">· ${CITY[suit]}</span></h2>`;
+    const row = document.createElement('div');
+    row.className = 'row';
+    for (let rank = 1; rank <= 13; rank++) row.append(turnable(cardEl(rank, suit, scale), cardName(rank, suit)));
+    const court = document.createElement('div');
+    court.className = 'court';
+    court.innerHTML = COURT[suit].map(([, who, line], i) =>
+      `<div><span class="${isRed(suit) ? 'red' : ''}">${['J', 'Q', 'K'][i]}${SUIT_GLYPH[suit]}</span> <b>${who}</b>, ${line}</div>`).join('');
+    sec.append(row, court);
+    root.append(sec);
+  });
+  const big = Math.max(scale + 1, 3);
+  for (const [id, r, s, down] of [['back', 1, 0, true], ['ace', 1, 0, false], ['queen', 12, 1, false]]) {
+    const box = document.getElementById(id);
+    box.textContent = '';
+    box.append(turnable(cardEl(r, s, big, { down }), cardName(r, s)));
+  }
+}
+document.querySelectorAll('[data-scale]').forEach((b) => b.addEventListener('click', () => {
+  scale = +b.dataset.scale; localStorage.setItem('cold-deck.sheet.scale', scale); draw();
+}));
+document.getElementById('all').addEventListener('click', () => {
+  const cards = [...document.querySelectorAll('#suits .card')];
+  const down = !cards.every((c) => c.classList.contains('down'));
+  cards.forEach((c, i) => setTimeout(() => (c.classList.toggle('down', down), c.say()), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : i * 12));
+});
+draw();
+</script>
+</body>
+</html>
