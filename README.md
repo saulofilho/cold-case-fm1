@@ -318,6 +318,8 @@ COLD CASE is free software under the GNU General Public License, version 3 only.
 Kuroshita (@kurogedelic), Hügelton Instruments, and continues the FM-1 firmware work of Ariel Muchnik and isod89;
 it also carries code by Emilie Gillet, Charles Vestal, Juan Jiant, Kerem Kilic, PatttF, Erica Synths and others.
 Every source and its licence is in [LICENSING.md](LICENSING.md). The art, the scenes and the words are original.
+The effect-pad table on the site is drawn in text cells with [Cellframe](https://github.com/saulofilho/cellframe),
+the same author's TUI kit, copied into `docs/vendor/cellframe/`.
 
 "M-VAVE" and "FM-1" are trademarks of their respective owners; COLD CASE is not affiliated with them. Changes are in
 [CHANGELOG.md](CHANGELOG.md).
