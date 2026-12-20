@@ -101,6 +101,10 @@ its corner torn. Every deal is a case number. **[Play a case](https://saulofilho
 or see the [deck sheet](https://saulofilho.github.io/cold-case-fm1/cold-deck/sheet/); the notes, tools and tests are
 in [`cold-deck/`](cold-deck/).
 
+![COLD DECK on paper: the ace of spades (LISK & SONS), the detective, Mina Corso's torn queen of hearts, the seven of hearts, Benny Kraus, Nina Shaw and the back](docs/cold-deck/img/cards-paper.png)
+
+![The black deck: the same cards turned to the dark, a scene behind the pips, and the car at 3 AM on the back](docs/cold-deck/img/cards-ink.png)
+
 **The film.** A promo video for all of COLD CASE (the firmware, the site and THE FILES): a 30-second teaser and a
 film of about 3½ minutes, no narration, captioned, every sound the firmware's or the game's own. The first cut is
 made (in the browser, from the emulator, the site and the game's film mode; the scene of the FM-1 in hand is still to

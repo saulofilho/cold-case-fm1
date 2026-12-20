@@ -249,7 +249,9 @@ system's reduced motion they simply appear.
 - **Pictures drawn by code**, pixel for pixel, by `cold-deck/tools/png.mjs`:
   - `img/table.png`: case 1, forty moves in, `--table 1 40`;
   - `img/thumb.png`: the site's card, `--thumb`;
-  - `img/deck-sheet.png`: the whole deck.
+  - `img/deck-sheet.png`: the whole deck;
+  - `img/cards-paper.png` and `img/cards-ink.png`: seven cards of each deck for the main README,
+    `ONLY=1:0,13:0,12:1,11:2,12:3,7:1,back COLS=7` (and `FACE=ink`).
 
 ## Phase 7: the black deck
 
