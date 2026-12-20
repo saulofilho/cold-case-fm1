@@ -30,7 +30,7 @@ export function makeTable(board, hud, sfx = { play() {} }) {
       hist.push({ moves, recs });
     }
     closed = won(s);
-    build(); save(); hud.update(); hud.closed(closed);
+    build(); save(); hud.update(); hud.dealt?.(); hud.closed(closed);
     if (!groups.length) sfx.play('shuffle');
   }
   const newCase = (d = draw) => {
@@ -79,7 +79,7 @@ export function makeTable(board, hud, sfx = { play() {} }) {
       closed = true;
       elapsed = time(); runningSince = 0;
       sfx.play('closed', 0.35);
-      hud.closed(true);
+      hud.closed(true, { fresh: true });
     }
     render(); save(); hud.update();
   }

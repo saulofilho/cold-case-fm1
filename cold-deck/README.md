@@ -47,6 +47,8 @@ and the back on one page, at 1×, 2× or 3×; click a card (or Enter) to turn it
 | `docs/cold-deck/play/` | the game page: the case, the draw, the clock and the moves |
 | `docs/cold-deck/js/sound.js` | the rain bed and the cards' sounds, in WebAudio; `sound.level()` for the mix |
 | `docs/cold-deck/js/rain.js` | the rain on the window, drawn behind the table |
+| `docs/cold-deck/js/dialogs.js` | Cellframe windows on a desk: `dialog`, `ask`, `openWindow` |
+| `docs/cold-deck/js/casebook.js` | the cases closed in this browser, and the line filed with each |
 | `docs/cold-deck/js/solve.js` | a depth-first solver over the moves that can make progress |
 | `cold-deck/tests/rules.test.mjs` | the rules' tests (`node --test cold-deck/tests/`) |
 | `cold-deck/tools/check.mjs` | the golden check |
@@ -189,6 +191,31 @@ files. It starts with the first click or key, as browsers require.
   - **sound**: everything, fading out in about a second;
   - **rain**: the rain, heard and seen.
 
+## Phase 5: case closed, and the windows
+
+Menus and questions are Cellframe windows (`docs/vendor/cellframe`, the `cold-case` theme), on a desk that darkens
+the table while one is open (`js/dialogs.js`). They open with Cellframe's exploding frame. Under **still** or the
+system's reduced motion they simply appear.
+
+- **The questions.** Leaving a case with moves on it, dealing it again or changing the draw asks first, in a
+  window, with Yes (Y, Enter) and No (N, Esc). Nothing is asked of a case not yet touched or already closed.
+- **Case closed.** When the last card goes up:
+  - the stamp sounds and the table darkens;
+  - the case report comes up on paper (the `pop` tone): the case number, when it was filed, the draw, the moves,
+    the time, and this case's best before tonight;
+  - under the report, the line the detective files with it. There are twelve lines, and the case number picks one,
+    so a case always ends the same way (*"The queen of hearts had a corner missing. So did the story."*).
+  - Then **CASE CLOSED** is slammed across the report in MARQUEE red, unless the table is still.
+  - The buttons: Next case, Deal again, Case files, Close.
+  - A case closed on an earlier visit shows its report again on reload, without filing it twice.
+- **The casebook** (`js/casebook.js`, `localStorage`). Every case closed in this browser: number, draw, moves, time,
+  when. **Case files** (the bar, or F) lists the last twelve, with the count, the fastest and the fewest moves.
+- **Settings** (the bar, or S) moved out of the bar into a window: auto up, still, sound, rain, each with its key
+  letter.
+- The page's keys rest while a window is open; the window has the keyboard (arrows between buttons, the letters,
+  Enter, Esc), and focus goes back where it was when it closes.
+
 ## Next
 
-The case-closed ending and the menus and dialogs in Cellframe, then the polish and the release.
+The polish and the release: small screens, links from the COLD CASE site, screenshots. Then the black deck with the
+scenes.

@@ -6,6 +6,9 @@
 <title>COLD DECK</title>
 <link rel="icon" type="image/png" href="../../img/favicon.png">
 <link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../../vendor/cellframe/cellframe.css">
+<link rel="stylesheet" href="../../vendor/cellframe/themes.css">
+<script defer src="../../vendor/cellframe/cellframe.js"></script>
 <style>
 body { overflow: hidden; touch-action: none; }
 .hud { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 16px 8px; border-bottom: 1px solid var(--line); }
@@ -28,22 +31,27 @@ body { overflow: hidden; touch-action: none; }
 .slot.red { color: #4a1014; }
 .slot[data-slot=stock] { cursor: pointer; }
 .slot.again { color: var(--grey); border-color: var(--grey); }
-.closed { position: fixed; inset: auto 0 24px; margin: 0 auto; width: max-content; max-width: 92vw; background: var(--paper); color: var(--ink); padding: 14px 22px; text-align: center; z-index: 2000; display: none; }
-.closed.on { display: block; }
-.closed .marquee { font-size: 34px; color: var(--blood); }
-.closed button { background: var(--ink); color: var(--paper); border-color: var(--ink); margin-top: 8px; }
 #board:focus { outline: none; }
 #board .cursor { position: absolute; z-index: 1500; pointer-events: none; outline: 2px solid var(--blood-text); outline-offset: 2px; border-radius: 4px; transition: left .1s, top .1s; }
 #board .cursor.carry { outline-style: dashed; }
 #board .card.picked { translate: 0 -6px; filter: drop-shadow(0 6px 6px #000c); }
+#board.over .card { filter: brightness(.55); }
 .say { position: fixed; left: 16px; bottom: 10px; color: var(--grey); font-size: 14px; max-width: calc(100vw - 32px); z-index: 1900; }
 .keys { color: var(--line); font-size: 13px; padding: 0 16px; margin-top: 4px; }
 .keys kbd { font: inherit; color: var(--grey); }
 #rain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
 .hud, .keys, #board { position: relative; z-index: 1; }
-@media (prefers-reduced-motion: reduce) { #board .card, #board .cursor { transition: none; } #board .card.no { animation: none; } }
-.calm #board .card, .calm #board .cursor { transition: none; }
-.calm #board .card.no { animation: none; }
+/* Cellframe's windows sit on a desk over everything; it darkens the table while one is open */
+.deck-desk { position: fixed; inset: 0; z-index: 3000; background: transparent; pointer-events: none; transition: background .3s; }
+.deck-desk.dim { background: rgb(0 0 0 / .55); pointer-events: auto; }
+.deck-desk > .tui { pointer-events: auto; }
+/* the stamp, slammed onto the case report */
+.stamp { position: fixed; z-index: 3100; pointer-events: none; font-family: "MARQUEE", monospace; color: var(--blood); border: 3px double var(--blood);
+  padding: 4px 12px 2px; font-size: 34px; letter-spacing: .1em; rotate: -9deg; mix-blend-mode: multiply; opacity: .92; animation: slam .26s cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes slam { from { scale: 2.4; opacity: 0; } 60% { opacity: 1; } to { scale: 1; opacity: .92; } }
+@media (prefers-reduced-motion: reduce) { #board .card, #board .cursor { transition: none; } #board .card.no, .stamp { animation: none; } }
+.calm #board .card, .calm #board .cursor, .calm .deck-desk { transition: none; }
+.calm #board .card.no, .calm .stamp { animation: none; }
 </style>
 </head>
 <body>
@@ -53,30 +61,30 @@ body { overflow: hidden; touch-action: none; }
   <span class="case">CASE No. <b id="case">00000</b></span>
   <span class="group" role="group" aria-label="draw"><span class="grey">draw</span>
     <button id="d1" title="draw one card at a time">1</button><button id="d3" title="draw three cards at a time">3</button></span>
-  <span class="group"><button id="new">New case</button><button id="again" title="deal this case again">Deal again</button></span>
+  <span class="group"><button id="new" title="a new case (N)">New case</button><button id="again" title="deal this case again">Deal again</button></span>
   <form id="goto"><label for="num">open case</label><input id="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off"><button>Open</button></form>
   <span class="group"><button id="undo" title="take back the last move (U)">Undo</button>
-    <label><input id="auto" type="checkbox"> auto up</label>
-    <label title="no slides, no turning, no shaking (on by itself when the system asks for reduced motion)"><input id="still" type="checkbox"> still</label>
-    <label title="the cards' sounds and the rain's"><input id="sound" type="checkbox"> sound</label>
-    <label title="rain on the window: heard and, unless still, seen"><input id="rainy" type="checkbox"> rain</label></span>
+    <button id="files" title="the cases closed in this browser (F)">Case files</button>
+    <button id="settings" title="auto up, still, sound, rain (S)">Settings</button></span>
   <span class="clock grey"><span id="time">0:00</span> · <span id="moves">0 moves</span></span>
 </header>
-<div class="keys" aria-hidden="true"><kbd>← → ↑ ↓</kbd> move · <kbd>Enter</kbd> pick up / put down · <kbd>M</kbd> best place · <kbd>Esc</kbd> put back · <kbd>D</kbd> draw · <kbd>A</kbd> all up · <kbd>U</kbd> undo · <kbd>N</kbd> new case</div>
+<div class="keys" aria-hidden="true"><kbd>← → ↑ ↓</kbd> move · <kbd>Enter</kbd> pick up / put down · <kbd>M</kbd> best place · <kbd>Esc</kbd> put back · <kbd>D</kbd> draw · <kbd>A</kbd> all up · <kbd>U</kbd> undo · <kbd>N</kbd> new case · <kbd>F</kbd> case files · <kbd>S</kbd> settings</div>
 <div id="board"></div>
 <div class="say" id="say" role="status" aria-live="polite"></div>
-<div class="closed" id="closed" role="status" aria-live="polite">
-  <div class="marquee">CASE CLOSED</div>
-  <div id="report"></div>
-  <button id="next">Next case</button>
-</div>
 <script type="module">
 import { makeTable } from '../js/table.js';
 import { sound } from '../js/sound.js';
 import { startRain } from '../js/rain.js';
+import { ask as askBox, openWindow, buttonRow, anyOpen } from '../js/dialogs.js';
+import { file, read, stats, lineFor } from '../js/casebook.js';
+
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(5, '0');
 const clock = (ms) => { const t = Math.floor(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+const still = () => document.documentElement.classList.contains('calm');
+const escape = (l) => l.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+let ending = null, filed = false;
+
 const hud = {
   live: $('say'),
   update() {
@@ -86,51 +94,138 @@ const hud = {
     $('moves').textContent = `${i.moves} move${i.moves === 1 ? '' : 's'}`;
     $('time').textContent = clock(i.time);
     $('undo').disabled = !i.canUndo;
-    $('auto').checked = i.auto;
-    $('still').checked = i.still || i.systemStill;
-    $('still').disabled = i.systemStill;
-    const p = T.prefs;
-    $('sound').checked = p.sound; $('rainy').checked = p.rain;
   },
-  closed(on) {
-    const i = T.info;
-    $('closed').classList.toggle('on', on);
-    if (on) $('report').textContent = `Case No. ${pad(i.seed)}, draw ${i.draw}: ${i.moves} moves in ${clock(i.time)}.`;
+  dealt() { filed = false; closeEnding(); $('board').classList.remove('over'); hud.live.textContent = ''; },
+  closed(on, { fresh = false } = {}) {
+    $('board').classList.toggle('over', on);
+    if (!on) return closeEnding();
+    // a case goes in the casebook once, the first time it closes after its deal
+    let result = null;
+    if (fresh && !filed) { const i = T.info; result = file(localStorage, { seed: i.seed, draw: i.draw, moves: i.moves, ms: i.time }); filed = true; }
+    setTimeout(() => showEnding(result), fresh && !still() ? 900 : 0);
   },
 };
 const T = makeTable($('board'), hud, sound);
 sound.set(T.prefs);
-// browsers let sound start only after the player does something
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => sound.wake(), { capture: true });
-startRain($('rain'), () => T.prefs.rain && !document.documentElement.classList.contains('calm'));
-const ask = (q) => T.info.moves === 0 || T.info.closed || confirm(q);
-$('d1').onclick = () => T.info.draw !== 1 && ask('Deal this case again, drawing one?') && T.setDraw(1);
-$('d3').onclick = () => T.info.draw !== 3 && ask('Deal this case again, drawing three?') && T.setDraw(3);
-$('new').onclick = () => ask('Leave this case for a new one?') && T.newCase();
-$('next').onclick = () => T.newCase();
-$('again').onclick = () => ask('Deal this case again from the start?') && T.redeal();
+startRain($('rain'), () => T.prefs.rain && !still());
+
+// ---- the questions, in Cellframe windows ----
+const ask = async (q) => T.info.moves === 0 || T.info.closed || askBox(q, { still: still() });
+const leave = (q, then) => async () => { if (await ask(q)) then(); };
+
+// ---- case closed: the report on paper, and the stamp ----
+async function showEnding(result) {
+  if (ending || !T.info.closed) return;
+  ending = {};
+  const i = T.info, now = new Date();
+  const filedAt = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + ', ' + now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  let best = '';
+  if (result) best = result.first ? 'the first time this case closed' : `${clock(result.best.ms)}, ${result.best.moves} moves${result.entry.ms < result.best.ms ? ' (beaten tonight)' : ''}`;
+  const lines = [
+    `FILED   ${filedAt}`,
+    `DRAW    ${i.draw === 1 ? 'one card' : 'three cards'}`,
+    `MOVES   ${i.moves}`,
+    `TIME    ${clock(i.time)}`,
+    ...(best ? [`BEST    ${best}`] : []),
+    '---',
+    lineFor(i.seed),
+    '', '', '', '',
+  ];
+  const html = lines.map(escape).join('\n') + '\n' + buttonRow([
+    { label: 'Next case', key: 'n', value: 'next', default: true }, { label: 'Deal again', key: 'd', value: 'again' },
+    { label: 'Case files', key: 'f', value: 'files' }, { label: 'Close', key: 'c', value: 'close', cancel: true },
+  ]);
+  const w = await openWindow({ title: `CASE No. ${pad(i.seed)}`, html, tone: 'pop', still: still() });
+  Object.assign(ending, w);
+  w.win.setAttribute('aria-label', `Case closed. Case number ${pad(i.seed)}, ${i.moves} moves in ${clock(i.time)}. ${lineFor(i.seed)}`);
+  // the stamp, across the lower right of the report, over the blank lines
+  const r = w.win.getBoundingClientRect(), st = document.createElement('div');
+  st.className = 'stamp'; st.textContent = 'CASE CLOSED'; st.setAttribute('aria-hidden', 'true');
+  document.body.append(st);
+  const sr = { width: st.offsetWidth, height: st.offsetHeight }; // its own size, not mid-slam
+  const row = w.win.querySelector('button[data-value]').getBoundingClientRect();
+  Object.assign(st.style, { left: `${r.right - sr.width - r.width * 0.07}px`, top: `${row.top - sr.height - 4}px` });
+  ending.stamp = st;
+  hud.live.textContent = `Case closed. ${lineFor(i.seed)}`;
+  w.win.addEventListener('click', (e) => { const b = e.target.closest('button[data-value]'); if (b) act(b.dataset.value); });
+  w.win.addEventListener('cf-close', () => { st.remove(); ending = null; });
+}
+function closeEnding() { if (!ending) return; const e = ending; ending = null; e.stamp?.remove(); return e.done?.(); }
+async function act(v) {
+  await closeEnding();
+  if (v === 'next') T.newCase();
+  else if (v === 'again') T.redeal();
+  else if (v === 'files') showFiles();
+}
+
+// ---- the case files ----
+async function showFiles() {
+  if (anyOpen()) return;
+  const book = read(localStorage), st = stats(book);
+  const rows = book.closed.slice(-12).reverse();
+  const col = (s, n) => String(s).padEnd(n);
+  const lines = st.count ? [
+    `${st.count} closed, ${st.cases} different case${st.cases === 1 ? '' : 's'}`,
+    `fastest ${clock(st.fastest.ms)} (No. ${pad(st.fastest.seed)}) · fewest moves ${st.fewest.moves} (No. ${pad(st.fewest.seed)})`,
+    '---',
+    `${col('CASE', 7)}${col('DRAW', 6)}${col('MOVES', 7)}${col('TIME', 7)}FILED`,
+    ...rows.map((e) => `${col(pad(e.seed), 7)}${col(e.draw, 6)}${col(e.moves, 7)}${col(clock(e.ms), 7)}${new Date(e.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`),
+  ] : ['No case closed yet in this browser.', 'The first one goes in here.'];
+  const html = [...lines.map(escape), '', buttonRow([{ label: 'Close', key: 'c', value: 'close', default: true, cancel: true }])].join('\n');
+  const w = await openWindow({ title: 'CASE FILES', html, still: still() });
+  w.win.addEventListener('click', (e) => { if (e.target.closest('button[data-value]')) w.done(); });
+}
+
+// ---- settings ----
+async function showSettings() {
+  if (anyOpen()) return;
+  const p = T.prefs, sys = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const chk = (id, key, on, text, dis) => `<label data-tui="check" data-hotkey="${key}"><input type="checkbox" id="${id}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}> ${text}</label>`;
+  const html = [
+    chk('o-auto', 'a', p.auto, 'Auto up: safe cards go up by themselves'),
+    chk('o-still', 't', p.still || sys, sys ? 'Still: the system asks for reduced motion' : 'Still: nothing slides, turns or shakes', sys),
+    chk('o-sound', 'o', p.sound, 'Sound: the cards and the rain'),
+    chk('o-rain', 'r', p.rain, 'Rain: on the window, heard and seen'),
+    '', buttonRow([{ label: 'Done', key: 'd', value: 'done', default: true, cancel: true }]),
+  ].join('\n');
+  const w = await openWindow({ title: 'SETTINGS', html, still: still() });
+  w.win.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.id === 'o-auto') T.setAuto(t.checked);
+    if (t.id === 'o-still') T.setStill(t.checked);
+    if (t.id === 'o-sound') T.setSound('sound', t.checked);
+    if (t.id === 'o-rain') T.setSound('rain', t.checked);
+  });
+  w.win.addEventListener('click', (e) => { if (e.target.closest('button[data-value]')) w.done(); });
+}
+
+// ---- the bar ----
+$('d1').onclick = () => T.info.draw !== 1 && leave('Deal this case again, drawing one?', () => T.setDraw(1))();
+$('d3').onclick = () => T.info.draw !== 3 && leave('Deal this case again, drawing three?', () => T.setDraw(3))();
+$('new').onclick = leave('Leave this case for a new one?', () => T.newCase());
+$('again').onclick = leave('Deal this case again from the start?', () => T.redeal());
 $('undo').onclick = () => T.takeBack();
-$('auto').onchange = (e) => T.setAuto(e.target.checked);
-$('still').onchange = (e) => T.setStill(e.target.checked);
-$('sound').onchange = (e) => T.setSound('sound', e.target.checked);
-$('rainy').onchange = (e) => T.setSound('rain', e.target.checked);
+$('files').onclick = () => showFiles();
+$('settings').onclick = () => showSettings();
 $('goto').onsubmit = (e) => {
   e.preventDefault();
   const n = parseInt($('num').value, 10);
-  if (n > 0 && ask(`Leave this case for case No. ${pad(n)}?`)) { T.open(n); $('num').value = ''; }
+  if (n > 0) leave(`Leave this case for case No. ${pad(n)}?`, () => { T.open(n); $('num').value = ''; })();
 };
 addEventListener('keydown', (e) => {
-  if (e.target.closest('input, button, form')) return;
+  if (anyOpen() || e.target.closest('input, button, form, .tui')) return;
   if (e.key === 'u' || e.key === 'U' || ((e.metaKey || e.ctrlKey) && e.key === 'z')) { e.preventDefault(); T.takeBack(); }
   else if (e.metaKey || e.ctrlKey || e.altKey) return;
   else if (e.key === 'd' || e.key === 'D') T.play({ t: 'draw' });
   else if (e.key === 'a' || e.key === 'A') T.allUp();
-  else if (e.key === 'n' || e.key === 'N') { if (ask('Leave this case for a new one?')) T.newCase(); }
+  else if (e.key === 'n' || e.key === 'N') leave('Leave this case for a new one?', () => T.newCase())();
+  else if (e.key === 'f' || e.key === 'F') showFiles();
+  else if (e.key === 's' || e.key === 'S') showSettings();
   else if (e.target === document.body && /^Arrow|^Enter$/.test(e.key)) { e.preventDefault(); $('board').focus(); }
 });
 setInterval(() => { $('time').textContent = clock(T.info.time); }, 500);
-T.load();
-$('board').focus({ preventScroll: true });
+addEventListener('DOMContentLoaded', () => { T.load(); $('board').focus({ preventScroll: true }); });
 </script>
 </body>
 </html>
