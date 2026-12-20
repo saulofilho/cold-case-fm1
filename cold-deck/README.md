@@ -43,6 +43,8 @@ and the back on one page, at 1×, 2× or 3×; click a card (or Enter) to turn it
 | `docs/cold-deck/style.css` | the shared page style; the turn is a swap under `prefers-reduced-motion` |
 | `docs/cold-deck/sheet/` | the deck sheet |
 | `docs/cold-deck/js/rules.js` | the rules of Klondike, pure: deal, legal, apply, undo, bestMove, autoMove, won, replay |
+| `docs/cold-deck/js/table.js` | the table: layout, click and drag, auto up, undo, the history and the save |
+| `docs/cold-deck/play/` | the game page: the case, the draw, the clock and the moves |
 | `docs/cold-deck/js/solve.js` | a depth-first solver over the moves that can make progress |
 | `cold-deck/tests/rules.test.mjs` | the rules' tests (`node --test cold-deck/tests/`) |
 | `cold-deck/tools/check.mjs` | the golden check |
@@ -101,7 +103,35 @@ Sixteen tests:
 
 Turning the colour rule round makes half of them fail.
 
+## Phase 2: the table
+
+**[Play](https://saulofilho.github.io/cold-case-fm1/cold-deck/play/)**, or locally
+<http://localhost:9153/cold-deck/play/>. `?case=412&draw=3` opens a case.
+
+- **The layout.** The stock, the waste and the four foundations (♠ ♥ ♦ ♣, in that order) on top, the seven piles
+  under them. The size follows the window, in whole device pixels where it can, so the pixel art stays sharp. A
+  long pile closes up to fit the height. In draw-3 the waste fans its top three cards.
+- **Moving cards.**
+  - Click a card (or a face-up run) and it goes to the best place `bestMove` finds; when there is none, it shakes.
+  - Or drag it: a press that moves more than five pixels lifts the run, and it lands on the pile it overlaps most
+    that will take it, or slides back.
+  - Click the stock to draw; when the stock is empty, click its place (↻) to turn the waste back over.
+  - Pointer events, so the mouse, a pen and touch all work.
+- **Auto up** (on by default; a checkbox): after each move, every *safe* card goes up to its foundation.
+  - **Undo** (the button, U, or Ctrl/⌘-Z) takes back a move together with the cards that went up after it.
+- **The case.** The case number (five digits), the draw (1 or 3), New case (a random number from 1 to 99,999),
+  Deal again, and Open case for a number of your own. Changing the draw deals the same case again, and so does
+  Deal again.
+- **Clock and moves.** The clock starts at the first move and stops when the case closes; moves count the steps on
+  the table (undo takes one back).
+- **The save.** After every move the case goes to `localStorage` as its number, its draw, the moves and the time;
+  a reload plays the moves back and picks up where it was (the clock waits for the next move).
+- **Closing a case.** When the last card goes up: CASE CLOSED, with the case number, the draw, the moves and the
+  time, and Next case. (The proper noir ending comes in Phase 5.)
+- `docs/cold-deck/js/table.js` lays the state out and turns pointer input into moves. All the rules stay in
+  `rules.js`.
+
 ## Next
 
-The table: the layout, click-to-move and drag, auto-move and undo, the timer and move count, then the keyboard,
-the rain and the case-closed ending, phase by phase.
+The keyboard and reduced motion, then the rain and the cards' sounds, then the case-closed ending and the menus
+in Cellframe.

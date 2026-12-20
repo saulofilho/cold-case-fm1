@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COLD DECK</title>
+<link rel="icon" type="image/png" href="../../img/favicon.png">
+<link rel="stylesheet" href="../style.css">
+<style>
+body { overflow: hidden; touch-action: none; }
+.hud { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 16px 8px; border-bottom: 1px solid var(--line); }
+.hud .mark { font-size: 26px; text-decoration: none; line-height: 1; }
+.hud .case { letter-spacing: .12em; }
+.hud .case b { font-weight: normal; color: var(--paper); }
+.hud .grey, .hud label { color: var(--grey); }
+.hud .group { display: flex; gap: 4px; align-items: center; }
+.hud form { display: flex; gap: 4px; align-items: center; margin: 0; }
+.hud input[type=text] { font: inherit; width: 6.5ch; background: var(--ink); color: var(--paper); border: 1px solid var(--grey); padding: 1px 6px; }
+.hud .clock { margin-left: auto; letter-spacing: .08em; }
+.hud button:disabled { opacity: .4; cursor: default; }
+#board { position: relative; margin: 12px 16px 0; user-select: none; -webkit-user-select: none; }
+#board .card { position: absolute; transition: left .16s ease-out, top .16s ease-out; }
+#board.still .card, #board .card.lifted { transition: none; }
+#board .card.lifted { cursor: grabbing; filter: drop-shadow(0 8px 10px #000c); }
+#board .card.no { animation: no .22s; }
+@keyframes no { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
+.slot { position: absolute; border: 1px dashed var(--line); border-radius: 4px; display: grid; place-items: center; color: var(--line); font-size: 28px; }
+.slot.red { color: #4a1014; }
+.slot[data-slot=stock] { cursor: pointer; }
+.slot.again { color: var(--grey); border-color: var(--grey); }
+.closed { position: fixed; inset: auto 0 24px; margin: 0 auto; width: max-content; max-width: 92vw; background: var(--paper); color: var(--ink); padding: 14px 22px; text-align: center; z-index: 2000; display: none; }
+.closed.on { display: block; }
+.closed .marquee { font-size: 34px; color: var(--blood); }
+.closed button { background: var(--ink); color: var(--paper); border-color: var(--ink); margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { #board .card { transition: none; } }
+</style>
+</head>
+<body>
+<header class="hud">
+  <a class="mark marquee" href="../sheet/" title="the deck sheet">COLD DECK</a>
+  <span class="case">CASE No. <b id="case">00000</b></span>
+  <span class="group" role="group" aria-label="draw"><span class="grey">draw</span>
+    <button id="d1" title="draw one card at a time">1</button><button id="d3" title="draw three cards at a time">3</button></span>
+  <span class="group"><button id="new">New case</button><button id="again" title="deal this case again">Deal again</button></span>
+  <form id="goto"><label for="num">open case</label><input id="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off"><button>Open</button></form>
+  <span class="group"><button id="undo" title="take back the last move (U)">Undo</button>
+    <label><input id="auto" type="checkbox"> auto up</label></span>
+  <span class="clock grey"><span id="time">0:00</span> · <span id="moves">0 moves</span></span>
+</header>
+<div id="board" aria-label="the table"></div>
+<div class="closed" id="closed" role="status" aria-live="polite">
+  <div class="marquee">CASE CLOSED</div>
+  <div id="report"></div>
+  <button id="next">Next case</button>
+</div>
+<script type="module">
+import { makeTable } from '../js/table.js';
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(5, '0');
+const clock = (ms) => { const t = Math.floor(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+const hud = {
+  update() {
+    const i = T.info;
+    $('case').textContent = pad(i.seed);
+    $('d1').setAttribute('aria-pressed', String(i.draw === 1)); $('d3').setAttribute('aria-pressed', String(i.draw === 3));
+    $('moves').textContent = `${i.moves} move${i.moves === 1 ? '' : 's'}`;
+    $('time').textContent = clock(i.time);
+    $('undo').disabled = !i.canUndo;
+    $('auto').checked = i.auto;
+  },
+  closed(on) {
+    const i = T.info;
+    $('closed').classList.toggle('on', on);
+    if (on) $('report').textContent = `Case No. ${pad(i.seed)}, draw ${i.draw}: ${i.moves} moves in ${clock(i.time)}.`;
+  },
+};
+const T = makeTable($('board'), hud);
+const ask = (q) => T.info.moves === 0 || T.info.closed || confirm(q);
+$('d1').onclick = () => T.info.draw !== 1 && ask('Deal this case again, drawing one?') && T.setDraw(1);
+$('d3').onclick = () => T.info.draw !== 3 && ask('Deal this case again, drawing three?') && T.setDraw(3);
+$('new').onclick = () => ask('Leave this case for a new one?') && T.newCase();
+$('next').onclick = () => T.newCase();
+$('again').onclick = () => ask('Deal this case again from the start?') && T.redeal();
+$('undo').onclick = () => T.takeBack();
+$('auto').onchange = (e) => T.setAuto(e.target.checked);
+$('goto').onsubmit = (e) => {
+  e.preventDefault();
+  const n = parseInt($('num').value, 10);
+  if (n > 0 && ask(`Leave this case for case No. ${pad(n)}?`)) { T.open(n); $('num').value = ''; }
+};
+addEventListener('keydown', (e) => {
+  if (e.target.closest('input, button, form')) return;
+  if (e.key === 'u' || e.key === 'U' || ((e.metaKey || e.ctrlKey) && e.key === 'z')) { e.preventDefault(); T.takeBack(); }
+  else if (e.key === 'd' || e.key === 'D') T.play({ t: 'draw' });
+});
+setInterval(() => { $('time').textContent = clock(T.info.time); }, 500);
+T.load();
+</script>
+</body>
+</html>
