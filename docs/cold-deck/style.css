@@ -19,6 +19,12 @@ button[aria-pressed="true"] { background: var(--paper); color: var(--ink); borde
 .card.down .inner { transform: rotateY(180deg); }
 .card canvas { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; image-rendering: pixelated; }
 .card canvas.back { transform: rotateY(180deg); }
+/* .calm on <html> is the page's own switch (the play page sets it from the system or the player) */
+.calm .card .inner { transition: none; transform: none !important; }
+.calm .card canvas { backface-visibility: visible; transform: none; }
+.calm .card canvas.back { display: none; }
+.calm .card.down canvas.back { display: block; }
+.calm .card.down canvas.front { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .card .inner { transition: none; transform: none !important; }
   .card canvas { backface-visibility: visible; transform: none; }

@@ -131,7 +131,28 @@ Turning the colour rule round makes half of them fail.
 - `docs/cold-deck/js/table.js` lays the state out and turns pointer input into moves. All the rules stay in
   `rules.js`.
 
+## Phase 3: the keyboard and reduced motion
+
+The whole game plays without a mouse. The table takes the focus when the page opens.
+
+| key | what it does |
+|---|---|
+| ← → | move the cursor along a row: stock, waste, the four foundations; or the seven piles |
+| ↑ ↓ | between the rows; in a pile, up and down its face-up cards, to pick a whole run or part of one |
+| Enter or Space | pick the cards under the cursor up, then put them down on the pile under it. On the stock: draw, or turn the waste back over |
+| M | send the cards under the cursor to the best place, as a click does |
+| Esc | put picked cards back |
+| D | draw · A every card that can go up now (to finish a case) · U undo · N new case |
+
+- **The cursor** is a red outline, dashed while it carries cards. The cards it carries rise a little. It shows only
+  while the keyboard is in use; a click hides it.
+- **Spoken.** Each step is read out by a status line, also shown at the bottom left. For example: "pile 6, 5 of
+  spades, 5 face down", "picked up 3 cards from 9 of spades", "it will not go there", "took back a move". The table is
+  an `application` region whose label explains the keys, and every card is labelled by name, or "face down".
+- **Reduced motion.** When the system asks for reduced motion, or the player ticks **still** in the bar, nothing
+  slides, turns or shakes: a card turning up swaps its face at once (as on the deck sheet), and the cursor jumps.
+  The setting is kept in this browser; under the system's setting the box is ticked and locked.
+
 ## Next
 
-The keyboard and reduced motion, then the rain and the cards' sounds, then the case-closed ending and the menus
-in Cellframe.
+The rain and the cards' sounds, then the case-closed ending and the menus in Cellframe.

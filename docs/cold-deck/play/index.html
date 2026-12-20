@@ -32,7 +32,16 @@ body { overflow: hidden; touch-action: none; }
 .closed.on { display: block; }
 .closed .marquee { font-size: 34px; color: var(--blood); }
 .closed button { background: var(--ink); color: var(--paper); border-color: var(--ink); margin-top: 8px; }
-@media (prefers-reduced-motion: reduce) { #board .card { transition: none; } }
+#board:focus { outline: none; }
+#board .cursor { position: absolute; z-index: 1500; pointer-events: none; outline: 2px solid var(--blood-text); outline-offset: 2px; border-radius: 4px; transition: left .1s, top .1s; }
+#board .cursor.carry { outline-style: dashed; }
+#board .card.picked { translate: 0 -6px; filter: drop-shadow(0 6px 6px #000c); }
+.say { position: fixed; left: 16px; bottom: 10px; color: var(--grey); font-size: 14px; max-width: calc(100vw - 32px); z-index: 1900; }
+.keys { color: var(--line); font-size: 13px; padding: 0 16px; margin-top: 4px; }
+.keys kbd { font: inherit; color: var(--grey); }
+@media (prefers-reduced-motion: reduce) { #board .card, #board .cursor { transition: none; } #board .card.no { animation: none; } }
+.calm #board .card, .calm #board .cursor { transition: none; }
+.calm #board .card.no { animation: none; }
 </style>
 </head>
 <body>
@@ -44,10 +53,13 @@ body { overflow: hidden; touch-action: none; }
   <span class="group"><button id="new">New case</button><button id="again" title="deal this case again">Deal again</button></span>
   <form id="goto"><label for="num">open case</label><input id="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="9" autocomplete="off"><button>Open</button></form>
   <span class="group"><button id="undo" title="take back the last move (U)">Undo</button>
-    <label><input id="auto" type="checkbox"> auto up</label></span>
+    <label><input id="auto" type="checkbox"> auto up</label>
+    <label title="no slides, no turning, no shaking (on by itself when the system asks for reduced motion)"><input id="still" type="checkbox"> still</label></span>
   <span class="clock grey"><span id="time">0:00</span> · <span id="moves">0 moves</span></span>
 </header>
-<div id="board" aria-label="the table"></div>
+<div class="keys" aria-hidden="true"><kbd>← → ↑ ↓</kbd> move · <kbd>Enter</kbd> pick up / put down · <kbd>M</kbd> best place · <kbd>Esc</kbd> put back · <kbd>D</kbd> draw · <kbd>A</kbd> all up · <kbd>U</kbd> undo · <kbd>N</kbd> new case</div>
+<div id="board"></div>
+<div class="say" id="say" role="status" aria-live="polite"></div>
 <div class="closed" id="closed" role="status" aria-live="polite">
   <div class="marquee">CASE CLOSED</div>
   <div id="report"></div>
@@ -59,6 +71,7 @@ const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(5, '0');
 const clock = (ms) => { const t = Math.floor(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 const hud = {
+  live: $('say'),
   update() {
     const i = T.info;
     $('case').textContent = pad(i.seed);
@@ -67,6 +80,8 @@ const hud = {
     $('time').textContent = clock(i.time);
     $('undo').disabled = !i.canUndo;
     $('auto').checked = i.auto;
+    $('still').checked = i.still || i.systemStill;
+    $('still').disabled = i.systemStill;
   },
   closed(on) {
     const i = T.info;
@@ -83,6 +98,7 @@ $('next').onclick = () => T.newCase();
 $('again').onclick = () => ask('Deal this case again from the start?') && T.redeal();
 $('undo').onclick = () => T.takeBack();
 $('auto').onchange = (e) => T.setAuto(e.target.checked);
+$('still').onchange = (e) => T.setStill(e.target.checked);
 $('goto').onsubmit = (e) => {
   e.preventDefault();
   const n = parseInt($('num').value, 10);
@@ -91,10 +107,15 @@ $('goto').onsubmit = (e) => {
 addEventListener('keydown', (e) => {
   if (e.target.closest('input, button, form')) return;
   if (e.key === 'u' || e.key === 'U' || ((e.metaKey || e.ctrlKey) && e.key === 'z')) { e.preventDefault(); T.takeBack(); }
+  else if (e.metaKey || e.ctrlKey || e.altKey) return;
   else if (e.key === 'd' || e.key === 'D') T.play({ t: 'draw' });
+  else if (e.key === 'a' || e.key === 'A') T.allUp();
+  else if (e.key === 'n' || e.key === 'N') { if (ask('Leave this case for a new one?')) T.newCase(); }
+  else if (e.target === document.body && /^Arrow|^Enter$/.test(e.key)) { e.preventDefault(); $('board').focus(); }
 });
 setInterval(() => { $('time').textContent = clock(T.info.time); }, 500);
 T.load();
+$('board').focus({ preventScroll: true });
 </script>
 </body>
 </html>
