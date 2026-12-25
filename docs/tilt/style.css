@@ -1,0 +1,29 @@
+/* TILT: the page. COLD CASE's paper on ink, and blood. */
+@font-face { font-family: "PRECINCT"; src: url(../type/fonts/precinct.woff) format("woff"); }
+@font-face { font-family: "MARQUEE"; src: url(../type/fonts/marquee.woff) format("woff"); }
+:root { --ink: #0b0b0c; --paper: #ece6d6; --blood: #d3121c; --soft: #5a564c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--paper); font: 16px/1.4 "PRECINCT", ui-monospace, Menlo, monospace; -webkit-font-smoothing: none; }
+body { display: grid; place-items: center; height: 100dvh; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#view { grid-area: 1 / 1; image-rendering: pixelated; display: block; }
+#sheet { grid-area: 1 / 1; z-index: 2; background: var(--paper); color: var(--ink); padding: 20px 26px 22px; width: min(430px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; outline: 2px solid var(--ink); outline-offset: 0; box-shadow: 0 0 0 4px var(--paper), 0 0 0 10px var(--ink); touch-action: auto; }
+#sheet.play { display: none; }
+#sheet h2 { font: 32px/1 "MARQUEE", monospace; letter-spacing: .06em; margin: 0 0 12px; text-transform: uppercase; }
+#sheet.title h2 { font-size: 96px; margin: 2px 0 4px; }
+#sheet h2 i { color: var(--blood); font-style: normal; }
+#sheet p { margin: 0 0 12px; }
+#sheet .big { font: 48px/1 "MARQUEE", monospace; margin: 0 0 10px; }
+.menu { display: grid; gap: 6px; margin-top: 16px; }
+button { font: inherit; text-align: left; background: none; border: 0; color: var(--ink); padding: 7px 10px; cursor: pointer; }
+.menu button { border: 1px solid var(--ink); }
+.menu button:hover, .menu button:focus-visible { background: var(--ink); color: var(--paper); outline: none; }
+.menu a { color: var(--ink); padding: 4px 10px; }
+.menu a:focus-visible { outline: 2px solid var(--ink); }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0 0 12px; }
+dt { white-space: nowrap; } dd { margin: 0; color: var(--soft); }
+ol { list-style: none; padding: 0; margin: 0; } ol li { display: flex; justify-content: space-between; padding: 1px 8px; } ol li.you { background: var(--ink); color: var(--paper); }
+#pause { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 8px; z-index: 1; color: var(--paper); border: 1px solid var(--soft); background: var(--ink); min-width: 44px; min-height: 44px; text-align: center; display: none; }
+body[data-mode=play] #pause { display: block; }
+#pause:focus-visible { outline: 2px solid var(--paper); }
+@media (max-aspect-ratio: 95/100) { #pause { top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); opacity: .7; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

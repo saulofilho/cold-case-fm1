@@ -52,6 +52,8 @@
   `the-files/film/cut.html` cuts them in the browser (each take levelled, recorded in real time) into a film of
   about 3:40 and a 30-second teaser, with captions timed from the cut; `the-files/film/takes.py` keeps the takes in
   `build/film/`. The FM-1 in hand is still to be filmed: the emulator stands in for it.
+- TILT, noir pinball (`docs/tilt/`, tests in `tilt/`): six scenes and a chase on one table, with THE FILES' scenes and
+  band. Linked from the site, now FOUR GAMES, and the README.
 
 ## 1.0 (2026-12-05)
 

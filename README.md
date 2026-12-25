@@ -105,6 +105,12 @@ in [`cold-deck/`](cold-deck/).
 
 ![The black deck: the same cards turned to the dark, a scene behind the pips, and the car at 3 AM on the back](docs/cold-deck/img/cards-ink.png)
 
+**TILT.** Noir pinball in the same city: six scenes, then he runs. Whatever is red, hit it. The band plays the night and
+the ball plays along. **[Start the night](https://saulofilho.github.io/cold-case-fm1/tilt/)**; the rules, notes and tests
+are in [`tilt/`](tilt/).
+
+![TILT: three balls in the chase, the man hiding under the lamps](docs/tilt/img/play.gif)
+
 **The film.** A promo video for all of COLD CASE (the firmware, the site and THE FILES): a 30-second teaser and a
 film of about 3½ minutes, no narration, captioned, every sound the firmware's or the game's own. The first cut is
 made (in the browser, from the emulator, the site and the game's film mode; the scene of the FM-1 in hand is still to

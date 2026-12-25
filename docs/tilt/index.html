@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TILT · pinball in the COLD CASE city</title>
+<meta name="description" content="Noir pinball in one bit and one red. Six scenes, one night, one man on the run. Whatever is red, hit it.">
+<meta name="theme-color" content="#0b0b0c">
+<meta property="og:title" content="TILT · pinball in the COLD CASE city">
+<meta property="og:description" content="Noir pinball in one bit and one red. Whatever is red, hit it.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://saulofilho.github.io/cold-case-fm1/tilt/img/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1 class="sr">TILT, pinball in the COLD CASE city</h1>
+<canvas id="view" role="img" aria-label="A pinball table: a rainy city at night, drawn in black and white, with whatever the scene wants in red"></canvas>
+<button id="pause" aria-label="Pause">II</button>
+<main id="sheet"></main>
+<div id="live" class="sr" aria-live="polite"></div>
+<!-- the scenes and the band are THE FILES' engine, as it is -->
+<script src="../the-files/engine/draw.js"></script>
+<script src="../the-files/engine/sets.js"></script>
+<script src="../the-files/engine/band.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
